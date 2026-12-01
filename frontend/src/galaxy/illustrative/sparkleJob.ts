@@ -71,9 +71,10 @@ export function sparklePoints(params: IllParams, frame: IllFrame | null, templat
   const skeleton = skeletonOn(params) ? armsSkeleton(frame, params) : null;
   const tail = params.skeltail ?? 0.05;
   const grainFade = params.skelgrainfade ?? 1.5;
+  const grainSpread = params.skelgrainspread ?? 1;
   if (!built || shape.count <= 0) return null;
   const plane = lanes ? { data: lanes, width: ILL_MAP.width, height: ILL_MAP.height, rHi: built.grid.rHi } : null;
-  const ridgeExact = skeleton ? (r: number, phi: number) => grainDensity(ridgeAt(skeleton, r, phi), tail, grainFade) : null;
+  const ridgeExact = skeleton ? (r: number, phi: number) => grainDensity(ridgeAt(skeleton, r, phi), tail, grainFade, grainSpread) : null;
   // S110 (A2, the cost): with the table on, the ridge read off it here - for the places and for the bar's cream alike
   // (each a read per point before) - and buildSparkle given the cheap read (its own table then not built).
   const tableOn = (shape.table ?? 0) > 0;
@@ -128,7 +129,7 @@ export function sparkleKey(params: IllParams, frame: IllFrame | null, frameToken
     // armMapFor's own key (arms.ts: its shape and the strength)
     JSON.stringify(shapeOf(params, frame)),
     params.strength ?? 1,
-    skeletonOn(params) ? [JSON.stringify(skeletonParamsOf(params)), params.skeltail ?? 0.05, params.skelgrainfade ?? 1.5] : null,
+    skeletonOn(params) ? [JSON.stringify(skeletonParamsOf(params)), params.skeltail ?? 0.05, params.skelgrainfade ?? 1.5, params.skelgrainspread ?? 1] : null,
     // S109: the bar's grain (barGrain's inputs; the bar's own geometry is the frame's)
     (params.sparklebar ?? 0) > 0 ? [params.sparklebar, params.barsize ?? 1, params.barthin ?? 1, params.barsharp ?? 2] : null,
     // S109 (A2): the bar grain's cream

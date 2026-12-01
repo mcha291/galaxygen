@@ -114,6 +114,14 @@ export interface SkeletonParams {
   ovalReach?: number;
   /** ...and gone from this many on (smoothly between). */
   ovalFade?: number;
+  /**
+   * S112 (A, the starved stretch past the bar's tips): the two majors' band widened by 1 + this at their start, held
+   * for the first third of `tipTurns` and eased back to the arm's own width by `tipTurns` (turns along the arm) - the
+   * goal's arms leave the bar's tips as its broadest bands. 0 none (until S112).
+   */
+  tipSwell?: number;
+  /** S112 (A): the swell's length, turns along the major from its start. */
+  tipTurns?: number;
 }
 
 /** S109 (A2): the skeleton's oval round the bar (SkeletonParams.oval): the bar's angle, the squash q, its two radii, kpc. */
@@ -513,6 +521,7 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
       major.rayRing = sampleAtTurn(turned, Math.min(last, 2 * hugTurn));
       major.rayEnd = sampleAtTurn(turned, Math.min(last, 2 * hugTurn + Math.PI / 2));
     }
+    if ((p.tipSwell ?? 0) > 0) swellTip(major, sense, p.tipSwell ?? 0, p.tipTurns ?? 0.5);
     arms.push(major);
   }
   // The lesser arms: between the majors in the log-spiral phase, nudged to the pieces' strongest phase near there.
@@ -571,6 +580,28 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
     sk.oval = { angle: g.bar.angle, q: Math.max(0.2, q), r1, r2 };
   }
   return sk;
+}
+
+/**
+ * S112 (A): a major's band widened at its start (SkeletonParams.tipSwell): both sides' width multipliers times
+ * 1 + swell, full over the first third of `turns` (turns along the arm from its start), eased back to 1 by `turns`.
+ * The tables are made (at 1) where the arm had none.
+ */
+function swellTip(a: SkelArm, sense: number, swell: number, turns: number): void {
+  const turned = turnedOf(a, sense);
+  const len = TAU * Math.max(0.02, turns);
+  if (!a.wIn || !a.wOut) {
+    a.wIn = new Float64Array(a.n).fill(1);
+    a.wOut = new Float64Array(a.n).fill(1);
+  }
+  let wMax = 1;
+  for (let i = 0; i < a.n; i++) {
+    const g = 1 + swell * (1 - smooth01(len / 3, len, turned[i]));
+    a.wIn[i] *= g;
+    a.wOut[i] *= g;
+    wMax = Math.max(wMax, a.wIn[i], a.wOut[i]);
+  }
+  a.wMax = wMax;
 }
 
 /** A major's crest azimuth (unwrapped) at ln R, carried on at its end pitch outside its table. */
@@ -1125,9 +1156,10 @@ export function sampleRidges(sk: Skeleton, count: number, seed: number, spread =
  * about one ridge width, a sparse tail further, all times the ridge's strength to the power `fadePow`. `tail` the
  * tail's level against the crest's.
  */
-export function grainDensity(hit: RidgeHit, tail: number, fadePow: number): number {
+export function grainDensity(hit: RidgeHit, tail: number, fadePow: number, spread = 1): number {
   if (!(hit.distance < Infinity) || hit.strength <= 0) return 0;
-  const x = hit.distance / Math.max(1e-3, hit.width);
+  // S112 (A): `spread` widens the crest's and the shoulder's sigmas (the grain over the band's whole width); 1 S111's.
+  const x = hit.distance / Math.max(1e-3, hit.width * spread);
   const v = Math.exp(-0.5 * (x / 0.3) ** 2) * 0.7 + 0.3 * Math.exp(-0.5 * (x / 0.7) ** 2) + tail * Math.exp(-0.5 * (x / 2) ** 2);
   return Math.min(1, v * (hit.patch ?? 1)) * Math.pow(hit.strength, fadePow);
 }
