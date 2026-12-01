@@ -369,3 +369,50 @@ describe("S112 (A): the majors broad at the bar's tips, the grain spread", () =>
     expect(grainDensity(hit(0.6), 0.05, 1.5, 1)).toBeCloseTo(grainDensity(hit(0.6), 0.05, 1.5), 12);
   });
 });
+
+describe("S113 (A): arms that swell and thin, spurs as forks", () => {
+  it("swells both sides' widths together along the arm and moves neither the crest nor the strength nor the length", () => {
+    const plain = buildSkeleton({ pieces, bar }, { spurs: 0 });
+    const sk = buildSkeleton({ pieces, bar }, { spurs: 0, swell: 0.6, swellScale: 4 });
+    for (let k = 0; k < sk.arms.length; k++) {
+      const a = sk.arms[k];
+      const b = plain.arms[k];
+      expect(Array.from(a.phi)).toEqual(Array.from(b.phi));
+      expect(Array.from(a.strength)).toEqual(Array.from(b.strength));
+      expect(a.r1).toBe(b.r1);
+      expect(a.wIn && a.wOut).toBeTruthy();
+      let lo = Infinity;
+      let hi = 0;
+      for (let i = 0; i < a.n; i++) {
+        // No raggedness: the two sides are one width.
+        expect(a.wIn![i]).toBeCloseTo(a.wOut![i], 12);
+        lo = Math.min(lo, a.wIn![i]);
+        hi = Math.max(hi, a.wIn![i]);
+      }
+      expect(lo).toBeGreaterThanOrEqual(0.3);
+      expect(lo).toBeLessThan(0.95);
+      expect(hi).toBeGreaterThan(1.05);
+      expect(hi).toBeLessThanOrEqual(1.6 + 1e-9);
+    }
+  });
+
+  it("is absent at 0 and at the old spur values: the key and the skeleton are S112's", () => {
+    expect(skeletonParamsOf({ skelswell: 0, skelspurlevel: 0.5, skelspurlen: 1 })).toEqual(skeletonParamsOf({}));
+    expect("swell" in skeletonParamsOf({ skelswell: 0.4 })).toBe(true);
+    const a = buildSkeleton({ pieces, bar }, { spurs: 4 });
+    const b = buildSkeleton({ pieces, bar }, { spurs: 4, spurLevel: 0.5, spurLength: 1 });
+    expect(b.arms.map((x) => [x.r0, x.r1, Array.from(x.strength)])).toEqual(a.arms.map((x) => [x.r0, x.r1, Array.from(x.strength)]));
+  });
+
+  it("makes a spur a fork: stronger and longer, leaving its arm at the same place", () => {
+    const a = buildSkeleton({ pieces, bar }, { spurs: 4 }).arms.filter((x) => x.kind === "spur");
+    const b = buildSkeleton({ pieces, bar }, { spurs: 4, spurLevel: 1, spurLength: 2 }).arms.filter((x) => x.kind === "spur");
+    for (let k = 0; k < a.length; k++) {
+      expect(b[k].r0).toBe(a[k].r0);
+      expect(b[k].phi[0]).toBe(a[k].phi[0]);
+      expect(Math.log(b[k].r1 / b[k].r0)).toBeCloseTo(2 * Math.log(a[k].r1 / a[k].r0), 9);
+      expect(Math.max(...b[k].strength)).toBeGreaterThan(Math.max(...a[k].strength));
+      expect(Math.max(...b[k].strength)).toBeLessThanOrEqual(1);
+    }
+  });
+});

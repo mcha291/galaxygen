@@ -54,6 +54,9 @@ export function skeletonParamsOf(p: IllParams): SkeletonParams {
     breaks: p.skelbreaks ?? 1,
     // S112 (A): the majors broad where they leave the bar's tips (absent at 0, so the key is S111's).
     ...((p.skeltipswell ?? 0) > 0 ? { tipSwell: p.skeltipswell, tipTurns: p.skeltipturns ?? 0.5 } : {}),
+    // S113 (A): the swell along the arms and the spurs as forks (absent at their old values, so the key is S112's).
+    ...((p.skelswell ?? 0) > 0 ? { swell: p.skelswell, swellScale: p.skelswellsize ?? 5 } : {}),
+    ...((p.skelspurlevel ?? 0.5) !== 0.5 || (p.skelspurlen ?? 1) !== 1 ? { spurLevel: p.skelspurlevel ?? 0.5, spurLength: p.skelspurlen ?? 1 } : {}),
   };
 }
 

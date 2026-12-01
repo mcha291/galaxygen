@@ -122,6 +122,20 @@ export interface SkeletonParams {
   tipSwell?: number;
   /** S112 (A): the swell's length, turns along the major from its start. */
   tipTurns?: number;
+  /**
+   * S113 (A, irregular arms): each arm swells and thins along its length - both sides' widths together times
+   * 1 + swell * a fixed noise in the arc length at the wavelength `swellScale` kpc (held above 0.3); absent or 0 none.
+   * The crest, the strength and the arm's length are untouched (S112's fade, breaks and patches shortened the outer
+   * arms and moved the regions).
+   */
+  swell?: number;
+  swellScale?: number;
+  /**
+   * S113 (A, forks): a spur's strength as this share of its parent's where it leaves it (0.5 until S113: faint
+   * branches), and its length times this - a strong long spur reads as a fork of its arm. Absent: 0.5 and 1.
+   */
+  spurLevel?: number;
+  spurLength?: number;
 }
 
 /** S109 (A2): the skeleton's oval round the bar (SkeletonParams.oval): the bar's angle, the squash q, its two radii, kpc. */
@@ -443,7 +457,9 @@ function patchTables(n: number, lnR0: number, dlnR: number, tanp: Float64Array, 
   const share = Math.min(1, Math.max(0, p.patch ?? 0));
   const ragged = Math.min(0.9, Math.max(0, p.ragged ?? 0));
   const grow = p.widthGrow ?? 0;
-  if (share <= 0 && ragged <= 0 && grow === 0) return { patch: null, wIn: null, wOut: null, arc: null };
+  const swell = Math.min(1.5, Math.max(0, p.swell ?? 0));
+  const Ls = Math.max(0.2, p.swellScale ?? 5);
+  if (share <= 0 && ragged <= 0 && grow === 0 && swell <= 0) return { patch: null, wIn: null, wOut: null, arc: null };
   const L = Math.max(0.05, p.patchScale ?? 0.7);
   // S109 (A3): the ragged sides' own wavelength (L / 2 until S109).
   const Lr = Math.max(0.05, p.raggedScale ?? L / 2);
@@ -461,7 +477,9 @@ function patchTables(n: number, lnR0: number, dlnR: number, tanp: Float64Array, 
     arc[i] = s;
     const u = Math.min(1, Math.max(0, 0.5 + 0.65 * noise2(s / L + 0.71, key ^ 0x2a17)));
     patch[i] = Math.min(1, 1 - share + share * 2.2 * u * u);
-    const m = grow === 0 ? 1 : Math.min(2.5, Math.max(0.4, Math.pow(Math.exp(lnR0 + i * dlnR) / WIDTH_REF, grow)));
+    let m = grow === 0 ? 1 : Math.min(2.5, Math.max(0.4, Math.pow(Math.exp(lnR0 + i * dlnR) / WIDTH_REF, grow)));
+    // S113 (A): the swell - both sides together, a slow noise along the arm.
+    if (swell > 0) m *= Math.max(0.3, 1 + swell * noise2(s / Ls + 11.3, key ^ 0x7a31));
     wIn[i] = m * Math.max(0.1, 1 + ragged * noise2(s / Lr + 3.3, key ^ 0x6c3));
     wOut[i] = m * Math.max(0.1, 1 + ragged * noise2(s / Lr + 7.9, key ^ 0x4e1));
   }
@@ -567,9 +585,9 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
     const f = 0.3 + 0.45 * laneRandom(key, 1);
     const i = Math.round(f * (parent.n - 1));
     const rs = Math.exp(parent.lnR0 + i * parent.dlnR);
-    const length = 0.12 + 0.14 * laneRandom(key, 2);
+    const length = (0.12 + 0.14 * laneRandom(key, 2)) * Math.max(0.2, p.spurLength ?? 1);
     const spurPitch = pitchDeg * (2 + laneRandom(key, 3));
-    arms.push(tabulate("spur", rs, rs * Math.exp(length), parent.phi[i], spurPitch, sense, 0.5 * parent.strength[i] + 0.1, p.width * 0.7, { ...p, fade: 0.6, drift: p.drift * 0.5, kink: 0 }, key, 0.15, pitchAt));
+    arms.push(tabulate("spur", rs, rs * Math.exp(length), parent.phi[i], spurPitch, sense, Math.min(1, Math.max(0, p.spurLevel ?? 0.5) * parent.strength[i] + 0.1), p.width * 0.7, { ...p, fade: 0.6, drift: p.drift * 0.5, kink: 0 }, key, 0.15, pitchAt));
   }
   const sk: Skeleton = { arms, sense, pitchDeg, width: p.width };
   if ((p.foot ?? 0) > 0) sk.foot = p.foot;

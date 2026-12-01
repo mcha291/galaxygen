@@ -414,6 +414,14 @@ export const arms: IllFeature = {
       about: "The fine grain's colour from the sparkle's blue-white toward the goal's lavender-white by this share (its brightness kept); the bright share (the clumps' cores) keeps the blue-white. Illustrative (S110).",
     },
     {
+      key: "sparkleteal", label: "sparkle turquoise", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      about: "Clouds of the grain's points (about a third of the disc, by a fixed smooth noise of the viewer's own at the size below) turned toward turquoise by this share, each point's brightness kept: the goal's turquoise mottle in its stipple; 0 none. Colour for appearance (S113).",
+    },
+    {
+      key: "sparkletealsize", label: "turquoise cloud size", min: 50, max: 3000, step: 10, unit: "pc", default: 400,
+      about: "The turquoise clouds' wavelength, pc. Colour for appearance (S113).",
+    },
+    {
       key: "sparklebunchbright", label: "bunch brightness", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1.2 },
       about: "The points in a bunch brighter (up to 1 + this at the noise's peak), those between dimmer; 0 none. Illustrative (S106).",
     },
@@ -586,6 +594,22 @@ export const arms: IllFeature = {
       about: "How far along each major arm (turns from its start) its broad foot reaches; full over the first third. Illustrative (S112).",
     },
     {
+      key: "skelswell", label: "arms swell and thin", min: 0, max: 1.5, step: 0.01, unit: "", default: 0,
+      about: "Each arm's band (glow, grain, and what reads the skeleton: the lanes, the regions) wider and narrower along its length by up to this share, both sides together, by a fixed slow noise of the viewer's own (the wavelength below); the crest and the arm's length untouched; 0 one width. Illustrative (S113).",
+    },
+    {
+      key: "skelswellsize", label: "swell wavelength", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 5,
+      about: "The swells' wavelength along the arm, kpc. Illustrative (S113).",
+    },
+    {
+      key: "skelspurlevel", label: "spur strength", min: 0, max: 1, step: 0.01, unit: "", default: 0.5,
+      about: "A spur's strength as a share of its arm's where it leaves it: near 1 a spur is a fork of the arm, not a faint branch. Illustrative (S113).",
+    },
+    {
+      key: "skelspurlen", label: "spur length", min: 0.2, max: 4, step: 0.01, unit: "x", default: 1,
+      about: "The spurs' length multiplied: longer spurs run on beside their arm as forks. Illustrative (S113).",
+    },
+    {
       key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.05},
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
@@ -620,6 +644,10 @@ export const arms: IllFeature = {
     {
       key: "skelfanwidth", label: "fans' width", min: 0.1, max: 3, step: 0.01, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.8 },
       about: "The fans' gaussian half-width across the arm, kpc. Illustrative (S112).",
+    },
+    {
+      key: "skelfanclump", label: "fans' structure", min: 0, max: 1, step: 0.01, unit: "", default: 0.5,
+      about: "The share of a fan's added light that follows the arm band's own clumps and edges (the rest a smooth wash over the fan's whole width): at 1 the fan is the band itself, brighter - a thick arm start with structure. Illustrative (S113).",
     },
     {
       key: "skelfangrain", label: "grain in the fans", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.7 },
@@ -716,6 +744,14 @@ export const arms: IllFeature = {
     {
       key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
       about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
+    },
+    {
+      key: "baraddside", label: "added bar's flanks", min: 0, max: 8, step: 0.05, unit: "", default: 0,
+      about: "Above 0, the added bar's light ACROSS it falls as exp(-1.6 d^this), d the distance from its axis over the outline's own half-width there, while along its axis it keeps the edge power above (a flat top to its ends): 2 soft gaussian flanks, higher firmer; 0 one power of the outline's radius for both (at 8 a body cut off along its outline: a hard straight flank). Illustrative (S113).",
+    },
+    {
+      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15,
+      about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {
       key: "baraddwarm", label: "added bar's cream", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.9 },
@@ -914,16 +950,33 @@ export const arms: IllFeature = {
     float n = illArmsBarAddShape.x;
     return pow(pow(X, n) + pow(Y, n), 1.0 / n);
   }
+  // S113 (A, the bar's hard straight edge): illArmsBarAddSide - x the profile's power ACROSS the bar (0: the S112
+  // profile, one power of the outline's radius - at 8 a flat body cut off along the outline, a hard straight flank
+  // against the dark ground), y the tip's least width (a share of the body's). Above 0 the body is
+  // exp(-1.6 (X^sharp + (Y / t(X))^side)): along its axis the flat top of sharp (bright to its ends), across it the
+  // soft power side of the distance over the outline's own half-width t(X) at that place (a lens under a pointed
+  // outline), so the flanks fade softly while the ends stay bright and pointed.
+  uniform vec2 illArmsBarAddSide;
+  float illArmsBarAddBody(vec2 rp) {
+    if (illArmsBarAddSide.x <= 0.0) return exp(-1.6 * pow(illArmsBarAddE(rp), illArmsBarAddShape.y));
+    float x = rp.x * cos(rp.y);
+    float y = rp.x * sin(rp.y);
+    float X = abs(x * cos(illArmsBarAdd.z) + y * sin(illArmsBarAdd.z)) / illArmsBarAdd.x;
+    float Y = abs(y * cos(illArmsBarAdd.z) - x * sin(illArmsBarAdd.z)) / (illArmsBarAdd.x * illArmsBarAdd.y);
+    float n = illArmsBarAddShape.x;
+    float t = max(illArmsBarAddSide.y, pow(max(0.0, 1.0 - pow(min(X, 1.0), n)), 1.0 / n));
+    return exp(-1.6 * (pow(X, illArmsBarAddShape.y) + pow(Y / t, illArmsBarAddSide.x)));
+  }
   // The added bar's body weight at rp (1 at the centre, a fifth on its outline); 0 without it.
   float illArmsBarAddW(vec2 rp) {
     if (illArmsBarAdd.x <= 0.0 || illArmsBarAdd.w <= 0.0 || rp.x > 2.4 * illArmsBarAdd.x) return 0.0;
-    return exp(-1.6 * pow(illArmsBarAddE(rp), illArmsBarAddShape.y));
+    return illArmsBarAddBody(rp);
   }
   vec3 illArmsBarGlow(vec2 rp) {
     if (illArmsBarAdd.x <= 0.0 || illArmsBarAdd.w <= 0.0 || rp.x > 2.4 * illArmsBarAdd.x) return vec3(0.0);
     float e = illArmsBarAddE(rp);
     float c = e / illArmsBarAddShape.w;
-    return illArmsBarAdd.w * exp(-1.6 * pow(e, illArmsBarAddShape.y)) * (illArmsBarAddTint + illArmsBarAddShape.z * exp(-c * c) * illArmsBarAddCore);
+    return illArmsBarAdd.w * illArmsBarAddBody(rp) * (illArmsBarAddTint + illArmsBarAddShape.z * exp(-c * c) * illArmsBarAddCore);
   }
   // S112 (the fans at the bar's tips; armsSkeleton.ts fanAt, line for line): illArmsFan - x the gain (0 none), y the
   // fan's length (rad of winding from each major's start), z its gaussian half-width across the arm, kpc;
@@ -933,6 +986,8 @@ export const arms: IllFeature = {
   uniform vec2 illArmsFanAt;
   uniform float illArmsFanR[${2 * FAN_SAMPLES}];
   uniform vec3 illArmsFanTint;
+  // S113 (A): the share of a fan's light that follows the band's own clumps (0.5 until S113).
+  uniform float illArmsFanClump;
   float illArmsFanW(vec2 rp) {
     if (illArmsFan.x <= 0.0) return 0.0;
     float d = mod(illArmsFanAt.y * (rp.y - illArmsFanAt.x), 6.28318531);
@@ -951,7 +1006,7 @@ export const arms: IllFeature = {
     vec3 glow = illArmsBarGlow(rp);
     float fan = illArmsFanW(rp);
     // (The fan carries the band's own clumps: half of it by the band's share.)
-    if (fan > 0.002) { float b = illMap(rp).b; glow += illArmsFan.x * fan * (0.5 + 0.5 * b * b) * illArmsFanTint; }
+    if (fan > 0.002) { float b = illMap(rp).b; glow += illArmsFan.x * fan * mix(1.0, b * b, illArmsFanClump) * illArmsFanTint; }
     return glow;
   }
   float illArmsYoung(vec2 rp) {
@@ -1085,6 +1140,7 @@ export function fanUniforms(p: IllParams, frame: IllFrame | null) {
     illArmsFanAt: [fan?.phi0 ?? 0, fan?.sense ?? 1] as [number, number],
     illArmsFanR: fan?.radii ?? new Array<number>(2 * FAN_SAMPLES).fill(0),
     illArmsFanTint: tint(FAN_WHITE, 1),
+    illArmsFanClump: Math.min(1, Math.max(0, p.skelfanclump ?? 0.5)),
   };
 }
 
@@ -1104,6 +1160,7 @@ export function barAddUniforms(p: IllParams, frame: IllFrame | null) {
   return {
     illArmsBarAdd: [gain > 0 ? reach : 0, Math.min(1, (bar?.axisRatio ?? 0.4) * (p.baraddq ?? 1)), bar?.angle ?? 0, gain] as [number, number, number, number],
     illArmsBarAddShape: [Math.max(1, p.baraddpoint ?? 2), Math.max(0.5, p.baraddsharp ?? 2), Math.max(0, p.baraddcore ?? 0), Math.max(0.02, p.baraddcoresize ?? 0.35)] as [number, number, number, number],
+    illArmsBarAddSide: [Math.max(0, p.baraddside ?? 0), Math.min(1, Math.max(0.02, p.baraddtip ?? 0.15))] as [number, number],
     illArmsBarAddTint: tint(BAR_CREAM, p.baraddwarm ?? 0.4),
     illArmsBarAddCore: tint(BAR_CORE, 1),
   };
