@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { AfterBloomPass, hasAfterBloom, withAfterBloom } from "./afterBloom";
 import { ILL_AFTER_BLOOM } from "./feature";
-import { type SparkPlace, SHARP_FRAGMENT, placeSparks, sharpPoints, sharpVertex } from "./sharpSparks";
+import { type SparkPlace, SHARP_FRAGMENT, SPARK_BLUE, SPARK_WARM, placeSparks, sharpPoints, sharpVertex, sparkFlux } from "./sharpSparks";
 
 const PLACE: SparkPlace = { count: 100, from: 2.5, to: 7, inner: 0.15, slope: 1.2, range: 30, seed: 11, hug: 1, lean: 0 };
 
@@ -89,6 +89,30 @@ describe("the sharp sparks (S112)", () => {
     const lean = placeSparks({ ...PLACE, lean: 4 }, () => 1);
     const mean = (w: Float32Array) => w.reduce((t, v) => t + v, 0) / w.length;
     expect(mean(lean.weight)).toBeGreaterThan(mean(flat.weight));
+  });
+
+  it("come in groups about their centres", () => {
+    const s = placeSparks({ ...PLACE, group: 5, groupSize: 0.05 }, null);
+    // The nearest neighbour of a grouped spark is far nearer than of a single one.
+    const nearest = (p: { x: Float32Array; y: Float32Array }) => {
+      const d: number[] = [];
+      for (let i = 0; i < p.x.length; i += 1) {
+        let m = Infinity;
+        for (let j = 0; j < p.x.length; j += 1) if (j !== i) m = Math.min(m, Math.hypot(p.x[i] - p.x[j], p.y[i] - p.y[j]));
+        d.push(m);
+      }
+      return d.sort((a, b) => a - b)[d.length >> 1];
+    };
+    expect(nearest(s)).toBeLessThan(0.5 * nearest(placeSparks(PLACE, null)));
+  });
+
+  it("carry their light, blue-white with a share warm, times the fall-off", () => {
+    const s = { x: new Float32Array([1, 2, 3, 4]), y: new Float32Array(4), weight: new Float32Array([1, 2, 3, 4]) };
+    const allBlue = sparkFlux(s, 10, 0, 11, () => 1);
+    expect(Array.from(allBlue.slice(0, 3))).toEqual(SPARK_BLUE.map((c) => Math.fround(c * 10)));
+    expect(allBlue[3 * 3 + 2]).toBeCloseTo(SPARK_BLUE[2] * 40, 4);
+    const allWarm = sparkFlux(s, 10, 1, 11, (r) => (r > 2.5 ? 0.5 : 1));
+    expect(allWarm[3 * 3]).toBeCloseTo(SPARK_WARM[0] * 40 * 0.5, 4);
   });
 
   it("draw with FluxPoints' own dust, on the after-bloom bit, without a sampler of their own", () => {
