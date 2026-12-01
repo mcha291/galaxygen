@@ -123,6 +123,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "splitSeparation", label: "split width", min: 10, max: 600, step: 5, unit: "pc", default: 120, about: "How far the two threads of a split part at its middle, pc (each 0.7-1.3 of it, to either side). Illustrative (S107)." },
   { key: "majorFeather", label: "majors' feathers", min: 0.2, max: 4, step: 0.05, unit: "×", default: 1, perTemplate: { milky_way: 1.6 }, about: "On the skeleton's two major arms, the feathers this many times as close together. Illustrative (S107)." },
   { key: "spurDepth", label: "spurs' lanes", min: 0, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0 }, about: "On the skeleton, a spur's lane at this share of an arm's depth: a spur leaves its arm into the gap between the arms, and its lane with it; 1 as on any arm, 0 none. Illustrative (S110)." },
+  { key: "rust", label: "lane rust", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The ink's colour drawn toward a fixed rust-brown (red passed, blue held back): 0 the grains' law at the redness above, 1 the rust. Colour for appearance (S112)." },
   // S112 (B): the Milky Way's lanes broken into knots and threads, fading with their arm's light.
   { key: "lightPow", label: "skeleton lanes: arm light power", min: 0, max: 6, step: 0.05, unit: "power", default: 1, about: "On the skeleton, a lane's depth follows its ridge's strength to this power (1 as before): higher, the lane fades out where its arm fades. Illustrative (S112)." },
   { key: "lanePatch", label: "skeleton lanes: on the bright stretches", min: 0, max: 4, step: 0.05, unit: "power", default: 0, about: "On the skeleton, a lane's depth follows the arm's clumps (its patchy light) to this power: the lane plainest where the arm is bright; 0 none. Illustrative (S112)." },
@@ -237,6 +238,7 @@ export const lanes: IllFeature = {
   uniform float illLanesHard;
   uniform float illLanesMottle;
   uniform float illLanesGrain;
+  uniform float illLanesRust;
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
   // mottle's. Integers only, so it is the same on every GPU; no clock, no frame.
   float illLanesHash(ivec2 p) {
@@ -281,6 +283,9 @@ export const lanes: IllFeature = {
     float av = illLanesDepth * illLanesInk * illLanesShape(rp);
     if (av <= 0.0) return vec3(1.0);
     vec3 law = max(vec3(cloudExt.g) + illLanesRed * (cloudExt - vec3(cloudExt.g)), vec3(0.02 * cloudExt.g));
+    // S112 (B): the ink's law drawn toward a fixed rust-brown one (red passed, blue held), so a lane over the arms'
+    // blue-white reads rust to red-brown rather than olive-grey; 0 the grains' law as above.
+    if (illLanesRust > 0.0) law = mix(law, cloudExt.g * vec3(0.3, 1.0, 1.8), min(illLanesRust, 1.0));
     return exp(-av * law);
   }
 `,
@@ -302,6 +307,7 @@ export const lanes: IllFeature = {
       illLanesHard: p.hardness ?? DEFAULTS.hardness,
       illLanesMottle: p.mottle ?? DEFAULTS.mottle,
       illLanesGrain: (p.grain ?? DEFAULTS.grain) * 1e-3,
+      illLanesRust: p.rust ?? DEFAULTS.rust,
     };
   },
 };
