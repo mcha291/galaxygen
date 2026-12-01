@@ -52,6 +52,8 @@ export function skeletonParamsOf(p: IllParams): SkeletonParams {
     mottle: p.skelmottle ?? 0,
     foot: p.skelfoot ?? 0,
     breaks: p.skelbreaks ?? 1,
+    // S112 (A): the majors broad where they leave the bar's tips (absent at 0, so the key is S111's).
+    ...((p.skeltipswell ?? 0) > 0 ? { tipSwell: p.skeltipswell, tipTurns: p.skeltipturns ?? 0.5 } : {}),
   };
 }
 

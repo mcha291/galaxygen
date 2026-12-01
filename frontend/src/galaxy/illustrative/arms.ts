@@ -576,6 +576,14 @@ export const arms: IllFeature = {
       about: "The skeleton's ridge width grows outward as (R / 8 kpc) to this power (held within 0.4-2.5 of the ridge width), so the arms keep one share of their spacing, which grows outward; 0 one width throughout. Illustrative (S109).",
     },
     {
+      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0,
+      about: "The two major arms' band (glow, grain, and what reads the skeleton) widened by 1 + this where they leave the bar's tips, eased back to the arm's own width along the next turns (below); 0 none. Illustrative (S112).",
+    },
+    {
+      key: "skeltipturns", label: "broad tips' length", min: 0.05, max: 1.5, step: 0.01, unit: "turn", default: 0.5,
+      about: "How far along each major arm (turns from its start) its broad foot reaches; full over the first third. Illustrative (S112).",
+    },
+    {
       key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.05},
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
@@ -586,6 +594,10 @@ export const arms: IllFeature = {
     {
       key: "skelgrainfade", label: "grain fade", min: 0, max: 4, step: 0.05, unit: "", default: 1.5,
       about: "The skeleton's grain thins with the ridge's strength to this power (so it breaks up at the arms' outer ends). Illustrative (S106).",
+    },
+    {
+      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1,
+      about: "The skeleton's grain laid across this many times its band's width (its crest and shoulder widened together): above 1 the stipple over the band's whole width. Illustrative (S112).",
     },
     {
       key: "skelflat", label: "model arms out", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
