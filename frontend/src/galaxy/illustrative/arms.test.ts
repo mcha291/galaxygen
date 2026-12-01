@@ -24,7 +24,7 @@ import {
 import { ILL_MAP } from "./feature";
 import { FAN_SAMPLES, SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, fanAt, fanOf } from "./armsSkeleton";
 import { buildSkeleton } from "./skeleton";
-import { buildSparkle, brightness, shareAt, sparkleFlux, type SparkleShape } from "./armsSparkle";
+import { SPARKLE_TEAL, buildSparkle, brightness, shareAt, sparkleFlux, tealShare, tealTint, type SparkleShape } from "./armsSparkle";
 import { MARCH_PATCHES, illDefaults, illGlsl, illustrativeFragment, occurrences } from "./index";
 
 const G: ArmGrid = { nR: 120, nPhi: 180, rHi: 30 };
@@ -410,6 +410,52 @@ describe("the glow hook (S112: the added bar and the fans)", () => {
     // The template without the bar's drawing keeps every uniform's off value: nothing of it moves.
     expect(illDefaults("ngc_4414")["arms.baradd"]).toBe(0);
     expect(illDefaults("ngc_4414")["arms.skelfan"]).toBe(0);
+  });
+
+  it("S113: the added bar's soft flanks are off at 0 (the S112 profile) and the fans' structure share is S112's by default", () => {
+    const off = barAddUniforms({ baradd: 5 }, barred as never);
+    expect(off.illArmsBarAddSide).toEqual([0, 0.15]);
+    expect(barAddUniforms({ baradd: 5, baraddside: 2.5, baraddtip: 0.3 }, barred as never).illArmsBarAddSide).toEqual([2.5, 0.3]);
+    expect(fanUniforms({}, null).illArmsFanClump).toBe(0.5);
+    expect(fanUniforms({ skelfanclump: 1 }, null).illArmsFanClump).toBe(1);
+    // The other template draws neither: its values are the controls' off values.
+    expect(illDefaults("ngc_4414")["arms.baraddside"]).toBe(0);
+    expect(illDefaults("ngc_4414")["arms.sparkleteal"]).toBe(0);
+    expect(illDefaults("ngc_4414")["arms.skelswell"]).toBe(0);
+  });
+
+  it("S113: the turquoise mottle turns clouds of points toward turquoise and keeps each point's light", () => {
+    let on = 0;
+    let off = 0;
+    for (let i = 0; i < 400; i++) {
+      const t = tealShare(0.37 * i - 60, 0.11 * i + 3, 0.4);
+      expect(t).toBeGreaterThanOrEqual(0);
+      expect(t).toBeLessThanOrEqual(1);
+      if (t > 0.99) on += 1;
+      if (t === 0) off += 1;
+    }
+    // Clouds with plain grain between: both states are common.
+    expect(on).toBeGreaterThan(20);
+    expect(off).toBeGreaterThan(100);
+    // Another galaxy, other clouds.
+    expect(Array.from({ length: 50 }, (_, i) => tealShare(i * 0.3, 1, 0.4, 7))).not.toEqual(Array.from({ length: 50 }, (_, i) => tealShare(i * 0.3, 1, 0.4, 0)));
+    const positions = new Float32Array(300);
+    for (let i = 0; i < 100; i++) positions.set([0.37 * i - 20, 0, 0.11 * i + 3], 3 * i);
+    const flux = new Float32Array(300).fill(2);
+    const same = flux.slice();
+    tealTint(same, positions, 0, 0.4);
+    expect(Array.from(same)).toEqual(Array.from(flux));
+    tealTint(flux, positions, 1, 0.4);
+    let turned = 0;
+    for (let i = 0; i < 100; i++) {
+      const [r, g, b] = [flux[3 * i], flux[3 * i + 1], flux[3 * i + 2]];
+      expect(0.3 * r + 0.59 * g + 0.11 * b).toBeCloseTo(2, 5);
+      if (tealShare(positions[3 * i], positions[3 * i + 2], 0.4) === 1) {
+        turned += 1;
+        expect(r / g).toBeCloseTo(SPARKLE_TEAL[0] / SPARKLE_TEAL[1], 5);
+      }
+    }
+    expect(turned).toBeGreaterThan(3);
   });
 
   it("weights a fan along the arm from the tip: full at the start, gone by its length, none on the other windings", () => {

@@ -11,7 +11,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Group } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { shapeOf } from "./arms";
-import { sparkleFlux, sparkleTiers, tierIndices } from "./armsSparkle";
+import { sparkleFlux, sparkleTiers, tealTint, tierIndices } from "./armsSparkle";
 import { ILL_MAP, type IllLayerProps } from "./feature";
 import { illFieldDrawn, objectToken, requestSparkle, setSparkleDrawnFor, sparkleHeld } from "./illMapClient";
 import { illChannelCurrent } from "./index";
@@ -104,6 +104,8 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
   // S110 (A1): the fine tier's colour toward the goal's lavender-white by this share (its luminance kept); the bright
   // tier - the clumps' cores - keeps the blue-white.
   const lav = Math.min(1, Math.max(0, params.sparklelav ?? 0));
+  const teal = Math.min(1, Math.max(0, params.sparkleteal ?? 0));
+  const tealSize = (params.sparkletealsize ?? 400) / 1000;
   const tiers = useMemo(() => {
     if (!points || !flux) return null;
     // S110 (A2): the field stars (the buffers' last `field` points) always on the fine sprite, and not counted in the
@@ -122,9 +124,12 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
         const k = SPARKLE_LAV.map((v, ch) => 1 + ((v * lc) / ll / c[ch] - 1) * lav);
         for (let i = 0; i < idx.length; i++) for (let ch = 0; ch < 3; ch++) f[3 * i + ch] *= k[ch];
       }
-      return { positions: pick(points.positions, idx, 3), flux: f };
+      const pos = pick(points.positions, idx, 3);
+      // S113 (A): clouds of turquoise points in the grain (both tiers), each point's light kept.
+      if (teal > 0) tealTint(f, pos, teal, tealSize, context.frame?.header.illReroll ?? 0);
+      return { positions: pos, flux: f };
     });
-  }, [points, flux, bigShare, lav, blue, cyan]);
+  }, [points, flux, bigShare, lav, blue, cyan, teal, tealSize]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
   if (!tiers) return null;
   const sizes = [params.sparklesize ?? 1.5, params.sparklebigsize ?? 3];
   return (

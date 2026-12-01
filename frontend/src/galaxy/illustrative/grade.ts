@@ -28,18 +28,18 @@ const CONTROLS: readonly IllControl[] = [
     key: "knee", label: "shoulder knee", min: 0.3, max: 0.98, step: 0.01, unit: "", default: 0.75, perTemplate: { milky_way: 0.8, ngc_4414: 0.7},
     about: "The stretched brightness (0 to 1) above which the curve rolls off toward full scale and the light drifts to a pale warm white; below it the curve is the stretch as it is. Illustrative.",
   },
-  { key: "saturation", label: "saturation", min: 0, max: 3, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.5, ngc_4414: 1.0 }, about: "Colour about each pixel's luminance: 0 grey, 1 as drawn. Illustrative." },
+  { key: "saturation", label: "saturation", min: 0, max: 3, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.45, ngc_4414: 1.0 }, about: "Colour about each pixel's luminance: 0 grey, 1 as drawn. Illustrative." },
   {
     key: "faint", label: "faint fade", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.1, ngc_4414: 0.12 },
     about: "The stretched brightness below which colour fades (to `faint colour` at nothing): the faintest light goes grey into the sky instead of a saturated fringe. 0 no fade. Illustrative.",
   },
   {
-    key: "faintsat", label: "faint colour", min: 0, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.6, ngc_4414: 1 },
+    key: "faintsat", label: "faint colour", min: 0, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.0, ngc_4414: 1 },
     about: "The share of the saturation left at the faintest light, under the faint fade. Illustrative.",
   },
-  { key: "contrast", label: "grade contrast", min: 0.3, max: 3, step: 0.01, unit: "power", default: 1, perTemplate: { milky_way: 0.85, ngc_4414: 1.2 }, about: "A power on the stretched luminance: above 1 darker faint light. Illustrative." },
+  { key: "contrast", label: "grade contrast", min: 0.3, max: 3, step: 0.01, unit: "power", default: 1, perTemplate: { milky_way: 1.0, ngc_4414: 1.2 }, about: "A power on the stretched luminance: above 1 darker faint light. Illustrative." },
   {
-    key: "black", label: "black level", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.2, ngc_4414: 0.1 },
+    key: "black", label: "black level", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.18, ngc_4414: 0.1 },
     about: "A soft toe on the stretched luminance (each pixel's colour kept): the faint light about this level and under it taken smoothly down to a dark sky. Illustrative.",
   },
   { key: "balance", label: "white balance", min: -1, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: -0.65, ngc_4414: -0.3 }, about: "Toward the warm tint (above 0) or the cool tint (below) over the whole picture. Colour for appearance." },
@@ -48,7 +48,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "Above 0 the bright light toward the warm tint and the faint toward the cool (a warm core against blue arms); below 0 the reverse. Colour for appearance.",
   },
   {
-    key: "pivot", label: "split pivot", min: 0.05, max: 0.95, step: 0.01, unit: "", default: 0.6, perTemplate: { milky_way: 0.7, ngc_4414: 0.65 },
+    key: "pivot", label: "split pivot", min: 0.05, max: 0.95, step: 0.01, unit: "", default: 0.6, perTemplate: { milky_way: 0.45, ngc_4414: 0.65 },
     about: "The stretched brightness (0 to 1) about which the split tone turns from cool to warm, over a quarter either side: high, only the brightest (a bar, a core) warm. Colour for appearance.",
   },
   {

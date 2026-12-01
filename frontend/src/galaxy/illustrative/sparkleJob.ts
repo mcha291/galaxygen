@@ -82,12 +82,17 @@ export function sparklePoints(params: IllParams, frame: IllFrame | null, templat
   if (ridgeExact && tableOn) shape.table = 0;
   // S109 (sparklebar): on the skeleton, a grain over the drawn bar too (its ellipse's profile, the bar light's own).
   const onBar = ridgeLevel ? barGrain(params, frame) : null;
-  const barLevel = ridgeLevel && onBar ? (r: number, phi: number) => Math.max(ridgeLevel(r, phi), onBar(r, phi)) : ridgeLevel;
   // S112 (A, the fans): a grain over each fan's whole width (skelfangrain of a crest's), its points brighter below.
   const fan = skeleton && ((params.skelfangrain ?? 0) > 0 || (params.skelfanbright ?? 0) > 0) ? fanOf(skeleton, params.skelfanturns ?? 0.3) : null;
   const fanWidth = Math.max(0.05, params.skelfanwidth ?? 0.6);
   const fanGrain = Math.min(1, Math.max(0, params.skelfangrain ?? 0));
-  const levelOf = barLevel && fan && fanGrain > 0 ? (r: number, phi: number) => Math.max(barLevel(r, phi), fanGrain * fanAt(fan, fanWidth, r, phi)) : barLevel;
+  // S113 (A, the cost): with the table on, the bar's and the fans' grain - each read exactly at every proposal until
+  // now (a pow and an exp, a mod and an exp) - laid into ONE table of their own beside the ridges' (their larger at each
+  // corner), so a proposal costs two bilinear reads whatever is drawn at the bar's tips.
+  const fanLevel = fan && fanGrain > 0 ? (r: number, phi: number) => fanGrain * fanAt(fan, fanWidth, r, phi) : null;
+  const extraExact = onBar && fanLevel ? (r: number, phi: number) => Math.max(onBar(r, phi), fanLevel(r, phi)) : (onBar ?? fanLevel);
+  const extra = extraExact && tableOn ? tabulated(extraExact, Math.min(shape.rMax, built.grid.rHi)) : extraExact;
+  const levelOf = ridgeLevel && extra ? (r: number, phi: number) => Math.max(ridgeLevel(r, phi), extra(r, phi)) : ridgeLevel;
   // S108: the stream follows the generated galaxy (the frame's reroll, index.ts illSeeded; 0 for the template's own).
   const s = buildSparkle(built.map, built.grid, shape, (SPARKLE_SEED ^ hashString(template ?? "galaxy") ^ (frame?.header.illReroll ?? 0)) >>> 0, built.raw, plane, levelOf);
   if (s.radius.length === 0) return null;

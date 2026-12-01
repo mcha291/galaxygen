@@ -151,6 +151,40 @@ export function bunchNoise(x: number, y: number): number {
   return (2 * octave(x, y, 7919) + octave(2.03 * x + 0.5, 2.03 * y + 0.25, 104729)) / 3;
 }
 
+/** S113 (A, arms.sparkleteal): the grain's turquoise, the goal's mottled clouds in its stipple (over the white point). */
+export const SPARKLE_TEAL: readonly [number, number, number] = [0.5, 1.1, 1.14];
+
+/**
+ * S113 (A): a point's share of the turquoise at the scene's plane point (x, z) kpc - a fixed smooth noise of the
+ * viewer's own at the wavelength `sizeKpc` (bunchNoise, offset by the galaxy's reroll so another galaxy has other
+ * clouds), 0 below its middle and 1 from 0.7 up: clouds of turquoise points with plain grain between, about a third of
+ * the disc.
+ */
+export function tealShare(x: number, z: number, sizeKpc: number, reroll = 0): number {
+  const L = Math.max(0.02, sizeKpc);
+  const off = (reroll % 4096) * 0.731;
+  const n = bunchNoise(x / L + 31.7 + off, z / L + 5.3 - off);
+  const t = Math.min(1, Math.max(0, (n - 0.5) / 0.2));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * S113 (A): the flux buffer `flux` (three values a point) of the points at `positions` (scene x, y, z a point) turned
+ * toward SPARKLE_TEAL by `share` times each point's tealShare, each point's luminance kept. In place.
+ */
+export function tealTint(flux: Float32Array, positions: Float32Array, share: number, sizeKpc: number, reroll = 0): void {
+  const s = Math.min(1, Math.max(0, share));
+  if (!(s > 0)) return;
+  const lt = 0.3 * SPARKLE_TEAL[0] + 0.59 * SPARKLE_TEAL[1] + 0.11 * SPARKLE_TEAL[2];
+  const n = Math.min(flux.length, positions.length) / 3;
+  for (let i = 0; i < n; i++) {
+    const t = s * tealShare(positions[3 * i], positions[3 * i + 2], sizeKpc, reroll);
+    if (t <= 0) continue;
+    const l = 0.3 * flux[3 * i] + 0.59 * flux[3 * i + 1] + 0.11 * flux[3 * i + 2];
+    for (let ch = 0; ch < 3; ch++) flux[3 * i + ch] += ((SPARKLE_TEAL[ch] * l) / lt - flux[3 * i + ch]) * t;
+  }
+}
+
 /** The shared map's lane plane as buildSparkle reads it: RGBA bytes (R the lanes, lanesMap.ts's sqrt(shape / 4)). */
 export interface LanePlane {
   data: ArrayLike<number>;
