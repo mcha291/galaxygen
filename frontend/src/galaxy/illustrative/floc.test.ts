@@ -350,7 +350,8 @@ describe("the feature", () => {
 
   it("is registered with its three hooks, declares no sampler, names no reserved word, and gives every uniform it declares", () => {
     expect(features().some((f) => f === floc)).toBe(true);
-    expect(floc.hooks).toEqual({ dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts" });
+    // S113 (C): and the glow hook, the disc's added light (flocShine.ts).
+    expect(floc.hooks).toEqual({ dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts", glow: "illFlocDiscGlow" });
     const glsl = floc.glsl!;
     for (const name of Object.values(floc.hooks!)) expect(glsl).toContain(` ${name}(vec2 rp) {`);
     expect(glsl).not.toMatch(/sampler/);
@@ -669,7 +670,7 @@ describe("the light's lumps, the disc's yellow and the sparks (S110, builder B2)
 describe("the sharp sparks (S111, builder B)", () => {
   const own = (t: string) => Object.fromEntries(Object.entries(illDefaults(t)).filter(([k]) => k.startsWith("floc.")).map(([k, v]) => [k.slice(5), v]));
   it("are off on the Milky Way", () => {
-    expect(illDefaults("milky_way")["floc.sparkSharp"]).toBe(0);
+    expect(illDefaults("ngc_4414")["floc.sparkSharp"]).toBeUndefined();
     expect(illDefaults("milky_way")["floc.sparkCount"]).toBe(0);
   });
   it("dim with the disc's fall-off, the points' share of its stops, and are 1 where it is off", () => {

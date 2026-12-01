@@ -132,7 +132,8 @@ describe("the base's mend and core (S106, builder E): NGC 4414's underflowed dep
     expect(illDefaults("milky_way")["base.mend"]).toBe(1);
     expect(illDefaults("ngc_4414")["base.mend"]).toBe(1);
     expect(illDefaults("milky_way")["base.core"]).toBe(0);
-    expect(illDefaults("ngc_4414")["base.core"]).toBe(0.6);
+    // S113 (the lead's picks, on lane C's switch-offs and the second reader's finding): 1.5 - the stippled bulge gone, the nucleus still a bright point (2 drowned it in a broad glow).
+    expect(illDefaults("ngc_4414")["base.core"]).toBe(1.5);
     // S109 (B3): NGC 4414's clearing reaches 2 kpc (the nucleus's glow not greyed by the dust round it); the Milky Way's 1.
     expect(illDefaults("ngc_4414")["base.coreRadius"]).toBe(2);
     expect(illDefaults("milky_way")["base.coreRadius"]).toBe(1);

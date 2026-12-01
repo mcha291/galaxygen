@@ -269,3 +269,28 @@ describe("the lanes' knots and threads (S112, B)", () => {
     expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(false);
   });
 });
+
+describe("the lanes kept to their arm's band (S113, B)", () => {
+  const one = piece({ r0: 5, extent: 2.5 });
+  it("leave the map as it was without a mask and at their defaults", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    const b = buildLaneMap(geometry([one]), { ...PLAIN, holdFloor: 0, bandReach: 0, barDrawn: 0 }, 300, 600);
+    expect(b.data).toEqual(a.data);
+    const c = buildLaneMap({ ...geometry([one]), bandMask: () => 1 }, PLAIN, 300, 600);
+    expect(c.data).toEqual(a.data);
+  }, 30_000);
+
+  it("cut the arms' lanes where the mask is 0, and only there", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    const none = buildLaneMap({ ...geometry([one]), bandMask: () => 0 }, PLAIN, 300, 600);
+    expect(none.drawn).toBe(false);
+    // Half the turn kept: the lane on the kept half as before, none on the other.
+    const half = buildLaneMap({ ...geometry([one]), bandMask: (_r, phi) => (phi < Math.PI ? 1 : 0) }, PLAIN, 300, 600);
+    for (let j = 0; j < 600; j += 7) {
+      for (let i = 0; i < 300; i += 3) {
+        const o = j * 300 + i;
+        expect(half.data[o]).toBe((j + 0.5) * ((2 * Math.PI) / 600) < Math.PI ? a.data[o] : 0);
+      }
+    }
+  }, 30_000);
+});

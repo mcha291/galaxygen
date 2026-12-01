@@ -200,6 +200,9 @@ const skeletonVertexShader = (illGlsl: string) => {
   attribute vec3 aLight2;
   attribute vec3 aDir;
   attribute vec4 aTint;
+  // S113 (B): the share of the veil this point carries (0: a nebulosity's envelope, added light only).
+  attribute float aVeil;
+  varying float vVeil;
   uniform vec2 viewPx;
   varying vec3 vLight2;
   varying vec4 vTint;
@@ -242,6 +245,7 @@ const skeletonVertexShader = (illGlsl: string) => {
     vec2 pN = toPx(projectionMatrix * (modelViewMatrix * vec4(position + nrm * kpc, 1.0))) - c0;
     vB0 = lobe(aB0, pT, pN, rpx); vB1 = lobe(aB1, pT, pN, rpx); vB2 = lobe(aB2, pT, pN, rpx); vB3 = lobe(aB3, pT, pN, rpx);
     vTint = aTint;
+    vVeil = aVeil;
     vSeed = vec2(fract(position.x * 7.31 + position.z * 3.17), fract(position.z * 5.83 - position.x * 2.29)) * 97.0;
     float reach = max(max(lobeReach(vB0), lobeReach(vB1)), max(lobeReach(vB2), lobeReach(vB3)));
     reach = max(reach, 3.0 * vCoreSigma);
@@ -269,6 +273,7 @@ const SKELETON_FRAGMENT = /* glsl */ `
   uniform float knRag;
   uniform float knVeil;
   varying float vFade;
+  varying float vVeil;
   float gauss(vec2 o, float s) { return exp(-dot(o, o) / (2.0 * s * s)) / (6.28318531 * s * s); }
   // A lobe already in px (centre xy, sigma z, weight w), y up.
   float lobe(vec2 p, vec4 b) { return b.w > 0.0 ? b.w * gauss(p - b.xy, b.z) : 0.0; }
@@ -312,6 +317,7 @@ const SKELETON_FRAGMENT = /* glsl */ `
       vec4 e = exp(-d2 / (2.0 * bz * bz)) * w / max(wMax, 1e-6);
       cover = clamp(knVeil * max(max(e.x, e.y), max(e.z, e.w)) * min(mottle, 1.0), 0.0, 1.0);
       if (vFade < 1.0) cover *= vFade;
+      cover *= vVeil;
     }
     gl_FragColor = vec4(light, cover);
   }
@@ -439,6 +445,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
       g.setAttribute("aRadius", new BufferAttribute(a.radius, 1));
       g.setAttribute("aDir", new BufferAttribute(a.dir, 3));
       g.setAttribute("aTint", new BufferAttribute(a.tint, 4));
+      g.setAttribute("aVeil", new BufferAttribute(a.veil, 1));
       a.blobs.forEach((b, j) => g.setAttribute(`aB${j}`, new BufferAttribute(b, 4)));
       return g;
     }

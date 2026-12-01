@@ -2580,3 +2580,27 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
 - [viewer] **A mend is judged at both ranges too.** The last pick that took the bare lane off the Milky Way's close
   stand (`lightPow` 4.5, `depth` 1.6) took most of its lanes off the full frame as well; the variants had been read for
   the close stand's finding. Read every mend at the range it was not made for. (S112, D283)
+
+## From S113 (BUILD_VIII rows 138-142: four lanes and five builder passes - Opus and Fable - a reviewer and a documents' writer; the Fable lead and gate)
+
+- [infra] **The GPU is a shared resource.** Four builders capturing beside the owner's own use stalled every capture
+  (3.4 to 5 minutes a frame, past the look tool's 180 s limit), and one lane handed back unfinished. Three builders at
+  most, a warm-up capture first, the limits raisable from the environment. (S113, D284)
+- [infra] **Under load the first capture of a run can be taken before the view has settled.** The merged head's first
+  `milky_way-physical` differed from the baseline and its re-capture matched it exactly: re-capture once before
+  calling a physical frame different. (S113, D284)
+- [viewer] **Build the fast capture path early in a tuning session.** A tool that keeps one page open and lays each
+  variant over the defaults through the paste box took about 3 s a frame against minutes for a page load per frame; it
+  reproduced the look capture's bytes. It ignores variants of `framing.*` (the home view is taken at load). (S113,
+  D284)
+- [viewer] **What will not light as a multiplier on a faint ground must be added.** NGC 4414's star clouds multiplied
+  on the model's faint outskirts gave grey; light added through the `glow` hook lit the outer third (S112's bar was the
+  same lesson). (S113, D284)
+- [viewer] **Light added evenly to the rim flattens a picture.** NGC 4414 lit to its rim lost its fall of light
+  outward and, with its dust softened, its contrast: the close stand read flatter and milkier than S112's though each
+  pass was a gain on its own sheet. Read the contrast against the last session's, not only the brightness against the
+  goal. (S113, D284; the documents' writer's reading)
+- [close] **An agent denied an action by the permission check does not get it done by another agent.** Lane D could
+  not stop its own server; the lead did not stop it for it, and the owner was told. (S113, D284)
+- [close] **A test that pins a default moves in the same commit as the default.** The lead committed `base.core` 2 with
+  `base.test.ts` still pinning 0.6 and mended it one commit later. (S113, D284)

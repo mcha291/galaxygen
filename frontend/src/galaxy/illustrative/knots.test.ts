@@ -446,4 +446,11 @@ describe("the regions' nebulosity (S112, B second pass)", () => {
     expect(halos[0].radius).toBeCloseTo(3 * large[0].radius, 9);
     expect(b.slice(0, a.length)).toEqual(a);
   });
+
+  it("(S113) carries no veil on the halo: its light is added, every other point keeps the veil", () => {
+    const b = placeOnSkeleton(sk, { ...base, haze: 0.5, hazeSize: 3, hazeFrom: 2 });
+    const at = skeletonAttributes(b, { ...base, haze: 0.5 }, 1);
+    b.forEach((r, k) => expect(at.veil[k]).toBe(r.kind === 2 ? 0 : 1));
+    expect(b.some((r) => r.kind === 2)).toBe(true);
+  });
 });

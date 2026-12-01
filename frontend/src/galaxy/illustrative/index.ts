@@ -109,6 +109,7 @@ import { ClampToEdgeWrapping, DataTexture, LinearFilter, RGBAFormat, RepeatWrapp
 
 import { arms } from "./arms";
 import { base } from "./base";
+import { brights } from "./brights";
 import { edge } from "./edge";
 import { ILL_MAP, type IllContext, type IllControl, type IllFeature, type IllFrame, type IllParams, illMeasure, illNow, releaseMemos, wouldBuild } from "./feature";
 import { floc } from "./floc";
@@ -130,7 +131,7 @@ export type Look = "physical" | "illustrative";
 export const LOOKS: readonly Look[] = ["physical", "illustrative"];
 
 /** The registered features, in order. Edited only to add a new file. */
-const FEATURES: IllFeature[] = [grade, edge, speckle, framing, knots, lanes, arms, floc, base, sky, points];
+const FEATURES: IllFeature[] = [grade, edge, speckle, framing, knots, lanes, arms, floc, base, sky, points, brights];
 
 /** The features registered now. */
 export const features = (): readonly IllFeature[] => FEATURES;

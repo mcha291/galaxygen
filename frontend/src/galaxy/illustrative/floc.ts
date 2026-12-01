@@ -41,7 +41,7 @@ import { SHINE_CONTROLS, SHINE_GLSL, shineUniforms } from "./flocShine";
 
 const CONTROLS: readonly IllControl[] = [
   {
-    key: "depth", label: "network depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0, perTemplate: { milky_way: 0, ngc_4414: 3.4},
+    key: "depth", label: "network depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0, perTemplate: { milky_way: 0, ngc_4414: 4},
     about: "The depth at the centre of one full filament of the dust network, magnitudes of A_V; 0 no network. Illustrative.",
   },
   {
@@ -64,11 +64,11 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "blue", label: "clump tint", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { ngc_4414: 0.6 }, about: "The clump glow's colour: 0 the light's own, 1 a blue-white. Colour for appearance." },
   {
-    key: "warmth", label: "inner warmth", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.15},
+    key: "warmth", label: "inner warmth", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.32},
     about: "A cream tint over the inner disc's light, fading outward: the old disc of the photograph. Colour for appearance.",
   },
   { key: "warmYellow", label: "warmth yellow", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1 }, about: "The inner warmth's hue: 0 the S106 cream-orange, 1 a yellow-tan (more green kept, less red added), S110. Colour for appearance." },
-  { key: "warmRadius", label: "warmth radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4.5, perTemplate: { ngc_4414: 4}, about: "The radius at which the warm tint has fallen to 1/e, kpc. Colour for appearance." },
+  { key: "warmRadius", label: "warmth radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4.5, perTemplate: { ngc_4414: 7}, about: "The radius at which the warm tint has fallen to 1/e, kpc. Colour for appearance." },
   { key: "density", label: "filaments", min: 0, max: 12, step: 0.05, unit: "/kpc²", default: 0.5, perTemplate: { ngc_4414: 4 }, about: "Trunk filaments per square kiloparsec where the gas is at its mean (branches and bands come with them). Illustrative." },
   { key: "length", label: "filament length", min: 0.2, max: 5, step: 0.05, unit: "kpc", default: 1.4, about: "A trunk's typical length, kpc (each between 0.45 and 1.75 of it): a short piece of a turn. Illustrative." },
   { key: "width", label: "filament width", min: 30, max: 400, step: 5, unit: "pc", default: 55, perTemplate: { ngc_4414: 40 }, about: "A filament's typical full width at half depth, parsecs (each between 0.6 and 2.2 of it, most thin). Illustrative." },
@@ -104,7 +104,7 @@ const CONTROLS: readonly IllControl[] = [
     key: "style", label: "network style", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1 },
     about: "0: S105's strands and lace on spiral lattices; 1: S106's network drawn in the disc's plane - thin feathered dust threads strung into many narrow spiral arcs, and grainy cream clouds of light between them. Illustrative.",
   },
-  { key: "netScale", label: "dust piece size", min: 60, max: 1500, step: 10, unit: "pc", default: 350, perTemplate: { ngc_4414: 350 }, about: "The plane style: the size of the noise that cuts the threads into pieces, parsecs (a piece is about this long). Illustrative." },
+  { key: "netScale", label: "threads: piece size", min: 60, max: 1500, step: 10, unit: "pc", default: 350, perTemplate: { ngc_4414: 350 }, about: "The plane style: the size of the noise that cuts the threads into pieces, parsecs (a piece is about this long). The threads are drawn only while \"dust drawn\" is above 0 (NGC 4414's is 0: its dust is the mesh, the lanes and the dust clouds), so there this slider moves nothing. Illustrative." },
   { key: "netWarp", label: "dust wiggle", min: 0, max: 3, step: 0.01, unit: "×", default: 0.8, perTemplate: { ngc_4414: 0.7 }, about: "How far the plane is pushed about before the threads are drawn, as a share of their spacing: a thread wanders (much above 1, it curls). Illustrative." },
   { key: "netGaps", label: "dust gaps", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { ngc_4414: 0.42 }, about: "The level of the pieces' noise under which a thread is broken: higher, shorter pieces and wider gaps. Illustrative." },
   { key: "netSoft", label: "dust softness", min: 0.01, max: 0.5, step: 0.01, unit: "", default: 0.12, perTemplate: { ngc_4414: 0.1 }, about: "How softly a piece's ends fade out. Illustrative." },
@@ -114,13 +114,13 @@ const CONTROLS: readonly IllControl[] = [
   { key: "arcStretch", label: "arc length", min: 0.5, max: 10, step: 0.1, unit: "×", default: 3, perTemplate: { ngc_4414: 5 }, about: "A broad arc's length along the spiral over its width. Illustrative." },
   { key: "netDepth", label: "dust drawn", min: 0, max: 4, step: 0.01, unit: "×", default: 1.6, perTemplate: { ngc_4414: 0 }, about: "The plane style's drawn depth, in full filaments (the network depth scales it again, without a rebuild). Illustrative." },
   // S106 second pass (C3): the plane style's threads and the dust's amount by place.
-  { key: "filSpacing", label: "thread spacing", min: 40, max: 1500, step: 5, unit: "pc", default: 220, perTemplate: { ngc_4414: 200 }, about: "The plane style: the spacing of the dust threads across the spiral, parsecs (the finer wisps at half of it). Illustrative." },
+  { key: "filSpacing", label: "threads: spacing", min: 40, max: 1500, step: 5, unit: "pc", default: 220, perTemplate: { ngc_4414: 200 }, about: "The plane style: the spacing of the dust threads across the spiral, parsecs (the finer wisps at half of it). The threads are drawn only while \"dust drawn\" is above 0 (NGC 4414's is 0: its dust is the mesh, the lanes and the dust clouds), so there this slider moves nothing. Illustrative." },
   { key: "filRun", label: "thread run", min: 1, max: 30, step: 0.1, unit: "×", default: 8, perTemplate: { ngc_4414: 6 }, about: "How many times longer along the spiral than their spacing the threads' noise cells are: longer, straighter arcs. Illustrative." },
   { key: "wisps", label: "wisps", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.5, perTemplate: { ngc_4414: 1 }, about: "The finer wisps between the threads, as a share of a thread's depth; 0 none. Illustrative." },
   { key: "haze", label: "dust haze", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.08}, about: "The plane style: a smooth brown haze where the threads gather (the smoky lanes they lie in), as a share of a thread's depth; 0 threads only. Illustrative." },
-  { key: "ringIn", label: "dust ring from", min: 0, max: 1, step: 0.01, unit: "× outer", default: 0.25, perTemplate: { ngc_4414: 0.12 }, about: "The dust comes in to its full amount at this share of the network's outer radius (the nuclear region inside holds the nuclear dust's share of it). Illustrative." },
+  { key: "ringIn", label: "dust ring from", min: 0, max: 1, step: 0.01, unit: "× outer", default: 0.25, perTemplate: { ngc_4414: 0.16 }, about: "The dust comes in to its full amount at this share of the network's outer radius (the nuclear region inside holds the nuclear dust's share of it). Illustrative." },
   { key: "ringOut", label: "dust ring to", min: 0, max: 1, step: 0.01, unit: "× outer", default: 0.7, perTemplate: { ngc_4414: 0.45 }, about: "The dust thins from this share of the outer radius to the outer dust's share of its amount near the edge. Illustrative." },
-  { key: "core", label: "nuclear dust", min: 0, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { ngc_4414: 0.4 }, about: "The dust's amount in the nuclear region, as a share of the ring's. Illustrative." },
+  { key: "core", label: "nuclear dust", min: 0, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { ngc_4414: 0.2 }, about: "The dust's amount in the nuclear region, as a share of the ring's. Illustrative." },
   { key: "rim", label: "outer dust", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { ngc_4414: 0 }, about: "The dust's amount in the outer disc, as a share of the ring's. Illustrative." },
   { key: "nearBias", label: "near-side dust", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.3 }, about: "How much more dust lies toward the near-side azimuth (and less opposite): 1 twice the mean there, none opposite. Illustrative." },
   { key: "nearAz", label: "near-side azimuth", min: 0, max: 360, step: 1, unit: "°", default: 0, perTemplate: { ngc_4414: 300 }, about: "The galactocentric azimuth of the most dust, degrees. Illustrative." },
@@ -131,10 +131,10 @@ const CONTROLS: readonly IllControl[] = [
   { key: "litGrain", label: "light grain", min: 0, max: 3, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0}, about: "The plane style: how far the starlight between the dust is broken into small bright puffs (a multiplier about 1); 0 smooth. Illustrative." },
   { key: "litGrainSize", label: "grain size", min: 10, max: 300, step: 1, unit: "pc", default: 40, perTemplate: { ngc_4414: 12 }, about: "A puff of the light's grain, parsecs (a finer one at under half of it rides on it). Illustrative." },
   { key: "litGrainNear", label: "grain by the dust", min: 0, max: 5, step: 0.05, unit: "×", default: 1.5, perTemplate: { ngc_4414: 0 }, about: "How much stronger the grain is just outside a dust thread (the young light along the arcs). Illustrative." },
-  { key: "cool", label: "outer blue", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.6}, about: "The plane style: a blue-white tint over the outer disc's light, from the outer blue's radius outward (warm cream inside). Colour for appearance." },
-  { key: "coolRadius", label: "outer blue from", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 5, perTemplate: { ngc_4414: 4.5 }, about: "The tint is none at 0.7 of this radius and full at 1.5 of it, kpc. Colour for appearance." },
+  { key: "cool", label: "outer blue", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.45}, about: "The plane style: a blue-white tint over the outer disc's light, from the outer blue's radius outward (warm cream inside). Colour for appearance." },
+  { key: "coolRadius", label: "outer blue from", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 5, perTemplate: { ngc_4414: 5.5 }, about: "The tint is none at 0.7 of this radius and full at 1.5 of it, kpc. Colour for appearance." },
   {
-    key: "cap", label: "dust ceiling", min: 0.1, max: 20, step: 0.05, unit: "mag", default: 20, perTemplate: { ngc_4414: 2.6},
+    key: "cap", label: "dust ceiling", min: 0.1, max: 20, step: 0.05, unit: "mag", default: 20, perTemplate: { ngc_4414: 3.6},
     about: "The veil's depth saturates softly toward this many magnitudes: the thickest dust stays a deep red-brown, never black. Colour for appearance.",
   },
   {
@@ -189,7 +189,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "meshArc", label: "mesh on arcs", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How far the mesh gathers into short flocculent arcs on the spiral (cream disc between); 0 even. Illustrative." },
   { key: "meshArcWidth", label: "mesh arc width", min: 200, max: 4000, step: 10, unit: "pc", default: 900, perTemplate: { ngc_4414: 600 }, about: "A mesh arc's width across the spiral at half the network's outer radius, parsecs (in proportion to the radius). Illustrative." },
   { key: "meshArcRun", label: "mesh arc length", min: 1, max: 12, step: 0.1, unit: "×", default: 3, perTemplate: { ngc_4414: 4 }, about: "A mesh arc's length along the spiral over its width. Illustrative." },
-  { key: "meshHaze", label: "lane smoke", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.4}, about: "A soft mottled brown smoke over the mesh's arcs (the broad lanes the filaments lie in), in full threads; 0 none. Illustrative." },
+  { key: "meshHaze", label: "lane smoke", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.2}, about: "A soft mottled brown smoke over the mesh's arcs (the broad lanes the filaments lie in), in full threads; 0 none. Illustrative." },
   { key: "meshPiece", label: "mesh patches", min: 100, max: 5000, step: 10, unit: "pc", default: 1200, about: "The size of the noise that breaks the mesh into patches with clear disc between, parsecs. Illustrative." },
   { key: "meshGaps", label: "mesh gaps", min: 0, max: 1, step: 0.01, unit: "", default: 0.4, perTemplate: { ngc_4414: 0.27}, about: "The level of the patches' noise under which the mesh is left out: higher, more clear disc. Illustrative." },
   { key: "meshWarp", label: "mesh wiggle", min: 0, max: 1.5, step: 0.01, unit: "×", default: 0.4, perTemplate: { ngc_4414: 1.0 }, about: "How far the mesh's plane is pushed about, as a share of a cell: its filaments bend. Illustrative." },
@@ -221,7 +221,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "laneGaps", label: "dust lane gaps", min: 0, max: 1, step: 0.01, unit: "", default: 0.4, perTemplate: { ngc_4414: 0.47}, about: "The level of the pieces' noise under which a lane is broken: higher, shorter pieces and wider gaps. Illustrative." },
   { key: "laneVary", label: "dust lane strength spread", min: 0, max: 1, step: 0.01, unit: "", default: 0.6, perTemplate: { ngc_4414: 0.7 }, about: "How far the pieces' depth varies from one to the next (0 all alike). Illustrative." },
   { key: "laneBranch", label: "dust lane branches", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.6 }, about: "A second set of lanes at a steeper pitch crossing the first (forks and joins), as a share of their depth; 0 none. Illustrative." },
-  { key: "laneVeil", label: "dust lane veil", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.45 }, about: "A smooth pale tan veil filling each lane, in full threads (the light dust the filaments lie in); 0 none. Illustrative." },
+  { key: "laneVeil", label: "dust lane veil", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.35 }, about: "A smooth pale tan veil filling each lane, in full threads (the light dust the filaments lie in); 0 none. Illustrative." },
   { key: "meshLight", label: "mesh lightness", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 0.3 }, about: "The share of the mesh's depth drawn outside the dark cores (1 as drawn, lower a paler mesh). Illustrative." },
   { key: "coreShare", label: "dark cores", min: 0, max: 0.6, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.35 }, about: "The share of a lane in dark cores, where the mesh keeps its full depth and more; 0 none. Illustrative." },
   { key: "coreSize", label: "dark core size", min: 30, max: 1000, step: 5, unit: "pc", default: 150, perTemplate: { ngc_4414: 140 }, about: "The size of the noise that places the dark cores, parsecs. Illustrative." },
@@ -238,7 +238,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "dustArms", label: "dust arms", min: 0, max: 6, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 4 }, about: "The plane style's drawn dust gathered into this many broad spiral bands (log-spiral arms of the viewer's own), clear zones of starlight between; 0 none (the dust as drawn). Display-only structure of the viewer's own (S109). Illustrative." },
   { key: "dustArmPitch", label: "dust arm pitch", min: 3, max: 45, step: 0.5, unit: "°", default: 18, perTemplate: { ngc_4414: 26}, about: "The dust bands' pitch angle, degrees. (S109) Illustrative." },
   { key: "dustArmWidth", label: "dust arm width", min: 0.05, max: 0.9, step: 0.01, unit: "", default: 0.4, about: "A band's full width as a share of the spacing between bands (a soft edge). (S109) Illustrative." },
-  { key: "dustArmClear", label: "dust between dust arms", min: 0, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { ngc_4414: 0.82}, about: "The share of the drawn dust left between the bands. (S109) Illustrative." },
+  { key: "dustArmClear", label: "dust between dust arms", min: 0, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { ngc_4414: 0.5}, about: "The share of the drawn dust left between the bands. (S109) Illustrative." },
   { key: "dustArmDeep", label: "dust on dust arms", min: 0, max: 3, step: 0.01, unit: "×", default: 1.2, perTemplate: { ngc_4414: 1.3}, about: "The drawn dust's depth on a band's crest, a multiplier. (S109) Illustrative." },
   { key: "dustArmPhase", label: "dust arm phase", min: 0, max: 360, step: 1, unit: "°", default: 0, about: "The dust arms turned about the centre, degrees; a network seed other than its default turns them further by golden-angle steps (a rerolled galaxy's arms lie elsewhere). (S109) Illustrative." },
   { key: "dustArmWander", label: "dust arm wander", min: 0, max: 0.5, step: 0.01, unit: "", default: 0.12, perTemplate: { ngc_4414: 0.5}, about: "How far a band wanders across the spiral, as a share of the spacing. (S109) Illustrative." },
@@ -251,7 +251,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "cloudFall", label: "star clouds by the fall-off", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 2}, about: "The star clouds' number thinned by the disc's fall-off, this share of its stops (the dim outskirts carry few clouds: none left floating alone in the dark); 0 the clouds as drawn. (S109) Illustrative." },
   { key: "dustArmVary", label: "dust arm spread", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.9}, about: "How far the bands differ from one another in width and strength; 0 all alike. (S109) Illustrative." },
   { key: "inkTint", label: "ink brown", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1 }, about: "How far the drawn dust's shade over the starlight goes to a warm sienna brown (its depth kept), in place of the grains' grey-red. (S109) Colour for appearance." },
-  { key: "outerBlue", label: "outer disc blue", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1}, about: "A blue-grey tint over the disc's light growing with the fall-off (none at its start, full at its end). (S109) Colour for appearance." },
+  { key: "outerBlue", label: "outer disc blue", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.3}, about: "A blue-grey tint over the disc's light growing with the fall-off (none at its start, full at its end). (S109) Colour for appearance." },
   // S109 (B3): the star-cloud field - the light between the dust gathered into clumps of all sizes (an intermittent
   // field of several octaves: most of the disc quiet, some places bright heaps, heaps of heaps), drawn in the march.
   { key: "scAmt", label: "star cloud field", min: 0, max: 6, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0}, about: "How much brighter the light is at the heart of a clump of the star-cloud field (1 plus this, toward the clump tint); 0 none. Display-only structure of the viewer's own (S109). Illustrative." },
@@ -274,7 +274,7 @@ const CONTROLS: readonly IllControl[] = [
   // S109 (B4): the star cloud points' brightness capped before the bloom (FluxPoints' illCap, CloudsLayer.tsx): the
   // brightest of them were spread by the bloom into soft round discs; capped they stay crisp points.
   { key: "cloudCap", label: "star cloud brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 3}, about: "The brightest a star cloud point may be (its largest channel in the frame's linear light, before the bloom): the bright ones stay crisp points, not soft discs; 0 none. (S109) Illustrative." },
-  { key: "coreHot", label: "nucleus white core", min: 0, max: 30, step: 0.1, unit: "×", default: 0, perTemplate: { milky_way: 0, ngc_4414: 3}, about: "A small white-hot core inside the nucleus's cream glow: the light lifted by 1 plus this at the centre, bluer than the glow, falling as a gaussian over its radius; 0 none. (S109) Colour for appearance." },
+  { key: "coreHot", label: "nucleus white core", min: 0, max: 30, step: 0.1, unit: "×", default: 0, perTemplate: { milky_way: 0, ngc_4414: 5}, about: "A small white-hot core inside the nucleus's cream glow: the light lifted by 1 plus this at the centre, bluer than the glow, falling as a gaussian over its radius; 0 none. (S109) Colour for appearance." },
   { key: "coreHotRadius", label: "nucleus white core radius", min: 0.005, max: 0.5, step: 0.005, log: true, unit: "kpc", default: 0.04, perTemplate: { ngc_4414: 0.09 }, about: "The white core's radius at 1/e, kpc. (S109) Colour for appearance." },
   // S110 (B2): the light's lumps - soft-edged white clumps of light of many sizes (an irregular field: several octaves
   // of noise over a warped plane, thresholded, so the lumps differ in size, merge into banks and leave real gaps; no
@@ -313,25 +313,24 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.05}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
   { key: "tanFrom", label: "disc yellow from", min: 0, max: 5, step: 0.05, unit: "kpc", default: 0.6, perTemplate: { ngc_4414: 0.6 }, about: "The yellow comes in over this radius, kpc (from half of it): the nucleus keeps its own colour. (S110) Colour for appearance." },
   // S110 (B2): the sparks (flocClouds.ts buildSparks, CloudsLayer.tsx) - a sparse tier of single sharp bright points.
-  { key: "sparkCount", label: "sparks", min: 0, max: 2000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 220}, about: "How many single sharp bright points (blue-white stars and young clusters) lie over the disc, most in its outer zone; 0 none. Display-only, of the viewer's own (S110). Illustrative." },
-  { key: "sparkGain", label: "spark brightness", min: 10, max: 1e9, step: 0.01, log: true, unit: "L☉", default: 30000, perTemplate: { ngc_4414: 3e7 }, about: "The faintest spark's light, L☉ over the white point (the field's scale, with the exposure). (S110) Illustrative." },
-  { key: "sparkRange", label: "spark range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 30, perTemplate: { ngc_4414: 80 }, about: "The brightest spark over the faintest. (S110) Illustrative." },
-  { key: "sparkSlope", label: "spark slope", min: 0.3, max: 4, step: 0.05, unit: "", default: 1.2, perTemplate: { ngc_4414: 1.4 }, about: "The sparks' brightness law's index: smaller, more bright ones. (S110) Illustrative." },
-  { key: "sparkSize", label: "spark size", min: 0.3, max: 3, step: 0.05, unit: "px", default: 0.8, perTemplate: { ngc_4414: 0.8 }, about: "A spark's sprite, pixels: small, a sharp point. (S110) Illustrative." },
+  { key: "sparkCount", label: "sparks", min: 0, max: 2000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 300}, about: "How many single sharp bright points (blue-white stars and young clusters) lie over the disc, most in its outer zone; 0 none. Display-only, of the viewer's own (S110). Illustrative." },
+  { key: "sparkGain", label: "spark brightness", min: 10, max: 1e9, step: 0.01, log: true, unit: "L☉", default: 30000, perTemplate: { ngc_4414: 6e6 }, about: "The faintest spark's light, L☉ over the white point (the field's scale, with the exposure). (S110) Illustrative." },
+  { key: "sparkRange", label: "spark range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 30, perTemplate: { ngc_4414: 1000 }, about: "The brightest spark over the faintest. (S110) Illustrative." },
+  { key: "sparkSlope", label: "spark slope", min: 0.3, max: 4, step: 0.05, unit: "", default: 1.2, perTemplate: { ngc_4414: 0.9 }, about: "The sparks' brightness law's index: smaller, more bright ones. (S110) Illustrative." },
   { key: "sparkFrom", label: "sparks from", min: 0.2, max: 20, step: 0.1, unit: "kpc", default: 5, perTemplate: { ngc_4414: 2.5 }, about: "The outer zone the most of the sparks lie in starts here, kpc. (S110) Illustrative." },
   { key: "sparkTo", label: "sparks to", min: 1, max: 25, step: 0.1, unit: "kpc", default: 12, perTemplate: { ngc_4414: 8.5 }, about: "The sparks' outer zone ends here, kpc. (S110) Illustrative." },
   { key: "sparkInner", label: "inner sparks", min: 0, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { ngc_4414: 0.15 }, about: "The share of the sparks inside the outer zone (cream-white there). (S110) Illustrative." },
-  { key: "sparkCap", label: "spark brightness cap", min: 0, max: 5000, step: 0.1, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "The brightest a spark may be (its largest channel in the frame's linear light, before the bloom): bright sparks stay sharp points, not the bloom's soft discs; 0 none. (S110) Illustrative." },
-  // S111 (B): the sparks drawn sharp (CloudsLayer.tsx SPARK_VERTEX): a tight core at a given peak, near the bloom's
-  // threshold, so the bloom does not spread it into a disc; a faint halo and cross of their own.
-  { key: "sparkSharp", label: "sharp sparks", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1 }, about: "0: the sparks drawn as S110's points (the spark brightness, size and cap); 1: as sharp cores of a given peak brightness with a faint halo and cross of their own, which the bloom does not spread. (S111) Illustrative." },
+  // S113 (D): S110's spark mode (FluxPoints sprites before the bloom; sparkSharp 0, sparkSize, sparkCap) retired - it read
+  // sparkGain at the sharp path's scale and blew the frame out; the sparks are only the sharp ones after the bloom.
   // S112 (D): the sharp sparks after the bloom (sharpSparks.ts): their light a star's (the spark brightness, L_sun, times
   // the field's gain with the exposure), dimmed by the dust and the ink in front; placed by the star clouds' density.
   { key: "sparkVeil", label: "sharp sparks under the ink", min: 0, max: 2, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 1 }, about: "The share of the layer's ink veil (the dust drawn in front of the starlight) a sharp spark takes at its own place: 1 dimmed as the field there, 0 not at all. (S112) Illustrative." },
+  { key: "sparkTint", label: "sharp sparks tinted by the ink", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 0.3 }, about: "The share of the ink veil's colour a sharp spark takes (with the share above): 1 reddened as the field there, 0 only dimmed by the veil's mean, its own blue-white kept. (S113) Illustrative." },
+  { key: "sparkFade", label: "sharp sparks edge-on fade", min: 1, max: 8, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 1 }, about: "The grazing handover's weight on the sharp sparks taken to this power: 1 they fade with the field, more and they are gone well before the plane is edge-on (the 88 degree stand). (S113) Illustrative." },
   { key: "sparkHug", label: "sharp sparks on the clouds", min: 0, max: 6, step: 0.05, unit: "", default: 1, perTemplate: { ngc_4414: 1.5 }, about: "How closely the sharp sparks follow the star clouds' density: 0 evenly over their zone, 1 by the density, more only on the richest clouds. (S112) Illustrative." },
   { key: "sparkLean", label: "bright sparks on rich clouds", min: 0, max: 20, step: 0.1, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How strongly the brightest sharp sparks lean to the richest clouds; 0 brightness independent of place. (S112) Illustrative." },
   { key: "sparkWarm", label: "warm sharp sparks", min: 0, max: 1, step: 0.01, unit: "", default: 0.1, perTemplate: { ngc_4414: 0.1 }, about: "The share of the sharp sparks drawn as warm giants (orange-white); the rest blue-white young stars. (S112) Illustrative." },
-  { key: "sparkGroup", label: "sharp sparks per group", min: 1, max: 12, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 3 }, about: "The sharp sparks come in groups of this many on average (a young association's brightest stars); 1 single sparks. (S112) Illustrative." },
+  { key: "sparkGroup", label: "sharp sparks per group", min: 1, max: 12, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 1.3 }, about: "The sharp sparks come in groups of this many on average (a young association's brightest stars); 1 single sparks. (S112) Illustrative." },
   { key: "sparkGroupSize", label: "sharp spark group size", min: 0.01, max: 1, step: 0.01, unit: "kpc", default: 0.1, perTemplate: { ngc_4414: 0.15 }, about: "A group's gaussian radius, kpc. (S112) Illustrative." },
   { key: "sparkCore", label: "sharp spark core", min: 0.2, max: 3, step: 0.05, unit: "px", default: 0.6, perTemplate: { ngc_4414: 0.45 }, about: "A sharp spark's core, its gaussian radius in pixels of a 1024 px frame. (S111) Illustrative." },
   { key: "sparkHalo", label: "sharp spark halo", min: 0, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "A faint halo of the spark's own, three cores wide; 0 none. (S111) Illustrative." },
@@ -1220,7 +1219,8 @@ ${SHINE_GLSL}
     return veil;
   }
 `,
-  hooks: { dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts" },
+  // S113 (C): glow - the disc's added light (flocShine.ts illFlocDiscGlow).
+  hooks: { dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts", glow: "illFlocDiscGlow" },
   // S109 (B): the points' fall-off fades toward edge-on with the veil's, so field and points stay in step.
   graze: { points: "fade" },
   arrays: FLOC_ARRAYS,

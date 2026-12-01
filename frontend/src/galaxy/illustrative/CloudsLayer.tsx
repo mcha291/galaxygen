@@ -8,7 +8,7 @@ import { type PerspectiveCamera, type ShaderMaterial, Vector2 } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { toScene } from "../positions";
 import { cloudShapeOf, cloudThin, shapeOf, sparkFallOf } from "./floc";
-import { buildClouds, buildSparks, cloudDensity, cloudFlux } from "./flocClouds";
+import { buildClouds, cloudDensity, cloudFlux } from "./flocClouds";
 import { geometryOf } from "./flocMap";
 import { FLOC_VIEW } from "./flocShine";
 import { type IllLayerProps, illMeasure, illNow } from "./feature";
@@ -75,30 +75,13 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
     return { ...r, uniforms: { ...r.uniforms, illPointsLift: { value: 0 } } };
   }, [runtime]);
   lifted.uniforms.illPointsLift.value = context.paramsOf?.("base").pointHeight ?? 0;
-  // S110 (B2): the sparks (flocClouds.ts buildSparks), single sharp points, built once per their shaping values.
+  // S110 (B2), S113 (D): the sparks' shaping values. S110's mode (FluxPoints sprites before the bloom, sparkSharp 0) is
+  // retired: the sparks are only the sharp points after the bloom.
   const spark = {
     count: params.sparkCount ?? 0, from: params.sparkFrom ?? 5, to: params.sparkTo ?? 12, inner: params.sparkInner ?? 0.15,
     slope: params.sparkSlope ?? 1.2, range: params.sparkRange ?? 30, seed: params.seed ?? 11,
   };
-  const sparkKey = JSON.stringify(spark);
-  const sparks = useMemo(() => {
-    if (spark.count <= 0 || shape.style < 0.5 || (params.sparkSharp ?? 0) >= 0.5) return null;
-    const s = buildSparks(spark);
-    const n = s.weight.length;
-    const radius = new Float32Array(n);
-    const azimuth = new Float32Array(n);
-    for (let i = 0; i < n; i += 1) {
-      radius[i] = Math.hypot(s.x[i], s.y[i]);
-      const phi = Math.atan2(s.y[i], s.x[i]);
-      azimuth[i] = phi < 0 ? phi + 2 * Math.PI : phi;
-    }
-    return { s, positions: toScene(radius, azimuth, new Float32Array(n)) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sparkKey, shape.style, params.sparkSharp]);
   const sparkGain = params.sparkGain ?? 30000;
-  // S111 (B), S112 (D): sparkSharp 1 draws the sparks as sharp cores after the bloom (sharpSparks.ts), not through FluxPoints.
-  const sharp = (params.sparkSharp ?? 0) >= 0.5;
-  const sparkFlux = useMemo(() => (sparks && !sharp ? cloudFlux({ ...sparks.s, groups: [] }, sparkGain, blue, warmR) : null), [sparks, sharp, sparkGain, blue, warmR]);
   // S112 (D; sharpSparks.ts): the sharp sparks drawn after the bloom, placed by the star clouds' density, their light a
   // star's (L_sun times the knots' gain: the exposure), dimmed by the dust and the ink in front of them. Their colours:
   // blue-white, a share warm (sparkWarm), times the disc's fall-off (the points' share), times the faintest's light.
@@ -106,7 +89,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0, group: params.sparkGroup ?? 1, groupSize: params.sparkGroupSize ?? 0.1 };
   const placeKey = JSON.stringify([place, shape, cloud]);
   const sharpPoints = useMemo(() => {
-    if (!sharp || !frame || place.count <= 0 || shape.style < 0.5) return null;
+    if (!frame || place.count <= 0 || shape.style < 0.5) return null;
     const s = placeSparks(place, cloudDensity(geometryOf(frame), shape, cloud));
     const n = s.weight.length;
     if (n === 0) return null;
@@ -120,7 +103,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
     const flux = sharpFlux(s, sparkGain, params.sparkWarm ?? 0.1, place.seed, sparkFallOf(params).at);
     return sharpSparkPoints(toScene(radius, azimuth, new Float32Array(n)), flux, runtime);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sharp, frame, placeKey, sparkGain, params.sparkWarm, fallKey, runtime]);
+  }, [frame, placeKey, sparkGain, params.sparkWarm, fallKey, runtime]);
   useEffect(() => () => {
     if (!sharpPoints) return;
     sharpPoints.geometry.dispose();
@@ -136,10 +119,10 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
     updateSharp(
       sharpPoints,
       { bufferX: buffer.x, bufferY: buffer.y, fov: (camera as PerspectiveCamera).fov ?? 45, gain: g, dust: (d as PointDust | null) ?? null },
-      { core: p.sparkCore ?? 0.6, halo: p.sparkHalo ?? 0, cross: p.sparkCross ?? 0, px: buffer.y / SPARK_SIZE_AT, veil: p.sparkVeil ?? 1 },
+      { core: p.sparkCore ?? 0.6, halo: p.sparkHalo ?? 0, cross: p.sparkCross ?? 0, px: buffer.y / SPARK_SIZE_AT, veil: p.sparkVeil ?? 1, tint: p.sparkTint ?? 1, fade: p.sparkFade ?? 1 },
     );
   });
-  if ((!points || !flux) && !(sparks && sparkFlux) && !sharpPoints) return null;
+  if ((!points || !flux) && !sharpPoints) return null;
   return (
     <>
       {points && flux && (
@@ -152,18 +135,6 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
           dust={(dust as PointDust | null) ?? null}
           ill={lifted as never}
           illCap={params.cloudCap ?? 0}
-        />
-      )}
-      {sparks && sparkFlux && (
-        <FluxPoints
-          positions={sparks.positions}
-          flux={sparkFlux}
-          gain={knotsGain}
-          psf={null}
-          spriteSize={params.sparkSize ?? 0.8}
-          dust={(dust as PointDust | null) ?? null}
-          ill={lifted as never}
-          illCap={params.sparkCap ?? 0}
         />
       )}
       {sharpPoints && <primitive object={sharpPoints} />}

@@ -16,7 +16,8 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: 0,
-  timeout: 240_000,
+  // S113: GALAXYGEN_LOOK_TIMEOUT_MS for a loaded machine, with GALAXYGEN_READY_MS (e2e/settings.ts READY).
+  timeout: Number(process.env.GALAXYGEN_LOOK_TIMEOUT_MS ?? 240_000),
   reporter: [["list"]],
   outputDir: "e2e/.output/look-run",
   use: {
