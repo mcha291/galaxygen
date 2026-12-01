@@ -414,5 +414,16 @@ describe("S113 (A): arms that swell and thin, spurs as forks", () => {
       expect(Math.max(...b[k].strength)).toBeGreaterThan(Math.max(...a[k].strength));
       expect(Math.max(...b[k].strength)).toBeLessThanOrEqual(1);
     }
+    // The spur's pitch near its arm's: it runs on beside the arm (0: two to three times the arm's, as before).
+    const base = buildSkeleton({ pieces, bar }, { spurs: 4, drift: 0, kink: 0 });
+    const near = buildSkeleton({ pieces, bar }, { spurs: 4, drift: 0, kink: 0, spurOpen: 1.3 });
+    const tanOf = (deg: number) => Math.tan((deg * Math.PI) / 180);
+    for (const [k, x] of near.arms.filter((y) => y.kind === "spur").entries()) {
+      const wide = base.arms.filter((y) => y.kind === "spur")[k];
+      expect(x.tanp[0]).toBeLessThan(wide.tanp[0]);
+      expect(x.tanp[0]).toBeGreaterThan(tanOf(base.pitchDeg));
+      expect(x.tanp[0]).toBeLessThan(tanOf(base.pitchDeg * 1.3 * 1.16));
+    }
+    expect("spurOpen" in skeletonParamsOf({ skelspuropen: 0 })).toBe(false);
   });
 });
