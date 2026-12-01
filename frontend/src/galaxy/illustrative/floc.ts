@@ -1220,7 +1220,8 @@ ${SHINE_GLSL}
     return veil;
   }
 `,
-  hooks: { dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts" },
+  // S113 (C): glow - the disc's added light (flocShine.ts illFlocDiscGlow).
+  hooks: { dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts", glow: "illFlocDiscGlow" },
   // S109 (B): the points' fall-off fades toward edge-on with the veil's, so field and points stay in step.
   graze: { points: "fade" },
   arrays: FLOC_ARRAYS,

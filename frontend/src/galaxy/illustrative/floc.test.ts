@@ -350,7 +350,8 @@ describe("the feature", () => {
 
   it("is registered with its three hooks, declares no sampler, names no reserved word, and gives every uniform it declares", () => {
     expect(features().some((f) => f === floc)).toBe(true);
-    expect(floc.hooks).toEqual({ dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts" });
+    // S113 (C): and the glow hook, the disc's added light (flocShine.ts).
+    expect(floc.hooks).toEqual({ dustAv: "illFlocAv", youngGain: "illFlocYoung", veil: "illFlocVeil", points: "illFlocPts", glow: "illFlocDiscGlow" });
     const glsl = floc.glsl!;
     for (const name of Object.values(floc.hooks!)) expect(glsl).toContain(` ${name}(vec2 rp) {`);
     expect(glsl).not.toMatch(/sampler/);

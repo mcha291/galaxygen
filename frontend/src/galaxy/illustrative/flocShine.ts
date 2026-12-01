@@ -50,6 +50,20 @@ export const SHINE_CONTROLS: IllControl[] = [
   { key: "shineDust", label: "star clouds: cut by dust", min: 0, max: 3, step: 0.05, default: 1, perTemplate: { ngc_4414: 1 }, about: "How far the drawn dust cuts a cloud's brightening (the dust's own transmission to this power): the dust carves the clouds' edges. Illustrative." },
   { key: "shineWarp", label: "star clouds: wander", min: 0, max: 2, step: 0.01, default: 0.6, perTemplate: { ngc_4414: 0.6 }, about: "How far the strokes wander off the spiral. Illustrative." },
   { key: "shineRich", label: "star clouds: rich sector", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.5 }, about: "More clouds toward the clouds' rich azimuth (the cloud points' own, floc.cloudAz), fewer opposite. Illustrative." },
+  { key: "shineClump", label: "star clouds: clumps", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 1 }, about: "The share of a cloud's brightening gathered into clumps of several sizes, each soft at the pixel (a lognormal field: many faint lumps, few bright ones), its outline made lumpy by the same field; 0 the S112 strokes. S113. Illustrative." },
+  { key: "shineClumpSize", label: "star clouds: clump size", min: 30, max: 1500, step: 10, unit: "pc", default: 260, perTemplate: { ngc_4414: 260 }, about: "The largest clumps' size; finer ones at a half, a quarter and so on ride on them, each shown only where the view resolves it. S113. Illustrative." },
+  { key: "shineClumpPeak", label: "star clouds: clump contrast", min: 0, max: 6, step: 0.05, default: 2.6, perTemplate: { ngc_4414: 2.6 }, about: "How far the clumps stand over the cloud's body: 0 an even cloud, higher a few brilliant clumps in a faint one (the mean kept). S113. Illustrative." },
+  { key: "shineClumpFine", label: "star clouds: fine clumps", min: 0.3, max: 1, step: 0.01, default: 0.8, perTemplate: { ngc_4414: 0.8 }, about: "Each finer octave of clumps this share of the last: 1 as much grain as heap, low only the large heaps. S113. Illustrative." },
+  { key: "shineHold", label: "star clouds: held up outward", min: 0, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.8 }, about: "The share of the disc's fall-off the star clouds do not take: 0 they dim with the disc (grey outskirts), 1 a cloud at the rim adds as much as one in the middle disc. S113. Illustrative." },
+  { key: "shineWhite", label: "star clouds: white", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.6 }, about: "A cloud's light inside the disc from the disc's cream toward a neutral white (the outer clouds' blue is its own slider). S113. Colour for appearance." },
+  { key: "shineClumpEdge", label: "star clouds: lumpy outline", min: 0, max: 1.5, step: 0.01, default: 0.3, perTemplate: { ngc_4414: 0.3 }, about: "How far the clumps' field pushes a cloud's outline in and out (with the clumps on): 0 the strokes' own outline, high a crumbled one. S113. Illustrative." },
+  { key: "shineBody", label: "star clouds: body", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.35 }, about: "The share of a cloud's brightening left as its even body under the clumps: 0 clumps alone on the disc, 1 the even cloud. S113. Illustrative." },
+  { key: "shineEnd", label: "star clouds: end", min: 1, max: 30, step: 0.1, unit: "kpc", default: 30, perTemplate: { ngc_4414: 10.5 }, about: "No star cloud beyond this radius (they thin out over the last sixth of it): the disc ends in its clouds, none stands off it. S113. Illustrative." },
+  { key: "discGlow", label: "disc light: added", min: 0, max: 1, step: 0.005, default: 0, perTemplate: { ngc_4414: 0.25 }, about: "A smooth light ADDED to the disc's own, in units of the starlight at the centre, falling outward more slowly than the disc (the length below): the outer disc a luminous ground the dust is carved into and the star clouds brighten, where a multiplier on the model's faint outskirts gives grey (0 off). S113. Illustrative." },
+  { key: "discGlowScale", label: "disc light: length", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 4, perTemplate: { ngc_4414: 8 }, about: "The added light's e-folding length. S113. Illustrative." },
+  { key: "discGlowFrom", label: "disc light: from", min: 0, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { ngc_4414: 5 }, about: "No added light inside a third of this radius, all of it from it: the core keeps its own light. S113. Illustrative." },
+  { key: "discGlowTo", label: "disc light: to", min: 1, max: 30, step: 0.1, unit: "kpc", default: 30, perTemplate: { ngc_4414: 10.5 }, about: "The added light fades over the last quarter of this radius to nothing at it: the disc ends, no fog stands round it. S113. Illustrative." },
+  { key: "discGlowBlue", label: "disc light: blue outward", min: 0, max: 1.5, step: 0.01, default: 0.8, perTemplate: { ngc_4414: 0.5 }, about: "The added light cream inside and blue-white outward by this share. S113. Colour for appearance." },
   { key: "murk", label: "dust clouds: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.15 }, about: "The dust drawn as dark clouds: soft-edged clumps with lobed outlines along the spiral, gathered on the dust bands, in the dust's own ink (0 off). Illustrative." },
   { key: "murkSize", label: "dust clouds: width", min: 60, max: 3000, step: 10, unit: "pc", default: 350, perTemplate: { ngc_4414: 250 }, about: "A dust cloud's width across the spiral (it varies about two-fold with radius). Illustrative." },
   { key: "murkRun", label: "dust clouds: run", min: 1, max: 8, step: 0.1, unit: "×", default: 2.5, perTemplate: { ngc_4414: 1.5 }, about: "How many times longer along the spiral than across a dust cloud is. Illustrative." },
@@ -76,7 +90,10 @@ export function shineUniforms(v: (k: string) => number, on: boolean, pitch: numb
     illFlocShB: [mref, cref, Math.tan(pitch), v("shineWarp")],
     illFlocShC: [v("shineTex"), v("shineBlue"), v("shineFrom"), v("shineBands")],
     illFlocShD: [v("shineDust"), v("shineRich"), (v("cloudAz") * Math.PI) / 180, size],
-    illFlocShE: [Math.max(v("shineTo"), 0.1), v("shineOuter"), 0, 0],
+    illFlocShE: [Math.max(v("shineTo"), 0.1), v("shineOuter"), v("shineHold"), v("shineWhite")],
+    illFlocShG: [v("shineClumpEdge"), v("shineBody"), Math.max(v("shineEnd"), 0.1), Math.max(v("discGlowTo"), 0.1)],
+    illFlocDiscA: [on ? v("discGlow") : 0, Math.max(v("discGlowScale"), 0.05), v("discGlowFrom"), v("discGlowBlue")],
+    illFlocShF: [v("shineClump"), Math.max(v("shineClumpSize"), 5) * 1e-3, v("shineClumpPeak"), Math.min(1, Math.max(v("shineClumpFine"), 0.1))],
     illFlocMkA: [on ? v("murk") : 0, v("murkCover"), Math.max(v("murkSoft"), 0.01), v("murkLobes")],
     illFlocMkB: [mm, mc, msize, v("murkBands")],
     illFlocBwA: [on ? v("billow") : 0, Math.max(v("billowSize"), 5) * 1e-3, v("billowCrease"), Math.max(v("viewLimit"), 0.1)],
@@ -98,8 +115,18 @@ export const SHINE_GLSL = /* glsl */ `
   uniform vec4 illFlocShB;
   uniform vec4 illFlocShC;
   uniform vec4 illFlocShD;
-  // E: x the clouds' outer radius (kpc; they fade from 0.6 of it), y the share of the gain kept beyond it.
+  // E: x the clouds' outer radius (kpc; they fade from 0.6 of it), y the share of the gain kept beyond it, z the
+  // share of the disc's fall-off the clouds do not take (S113), w their white inside the disc (S113).
   uniform vec4 illFlocShE;
+  // S113 (C): the clumps - x the share of a cloud's brightening gathered into them (0 the S112 strokes), y the largest
+  // size (kpc), z their contrast (the lognormal's exponent), w each finer octave's share of the last.
+  uniform vec4 illFlocShF;
+  // G: x how far the clumps push a cloud's outline, y the share of the brightening left as the cloud's even body,
+  // z the radius no cloud lies beyond (kpc), w the radius the disc's added light ends at (kpc).
+  uniform vec4 illFlocShG;
+  // S113 (C): the disc's added light (the glow hook) - x its amount in units of the centre's starlight (0 off), y
+  // its e-folding length (kpc), z from (kpc), w the blue outward.
+  uniform vec4 illFlocDiscA;
   // The dust's clouds - A: x the depth (threads; 0 off), y the cover, z the edge's softness, w the lobes; B: x arms
   // and y cells a turn of their lattice at 0.5 kpc, z a cloud's width (kpc), w how far they gather on the bands.
   uniform vec4 illFlocMkA;
@@ -183,6 +210,30 @@ export const SHINE_GLSL = /* glsl */ `
     if (v3 > 0.0) lob += 0.12 * v3 * illFlocCrease(illFlocGN(xy / (0.08 * S) + vec2(8.3 + k, 14.9)));
     return vec2(base, lob);
   }
+  // S113 (C): the clumps' field at xy (kpc) - six octaves of gradient noise from S down by halves, the spectrum
+  // nearly flat (each octave fine times the last), each shown only where the view resolves it, the sum brought to one
+  // strength (rms about 0.35) WHATEVER the view resolves: the full frame's few octaves and the close stand's many
+  // carry the same contrast. A cloud's light is its exponential (a lognormal: many faint lumps, a few bright, heaps
+  // of heaps, nothing finer than the view's limit - no glitter).
+  float illFlocClumps(vec2 xy, float S, float fine, float px, float k) {
+    mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+    float a = 0.0;
+    float w2 = 0.0;
+    float lam = S;
+    float g = 1.0;
+    vec2 q = xy;
+    for (int i = 0; i < 6; i++) {
+      float vis = smoothstep(1.0, 3.0, lam / px);
+      q = turn * q;
+      if (vis > 0.0) {
+        a += g * vis * illFlocGN(q / lam + vec2(41.3 + 13.0 * float(i) + k, 7.7 + 5.0 * float(i)));
+        w2 += g * g * vis * vis;
+      }
+      lam *= 0.5;
+      g *= fine;
+    }
+    return w2 > 0.0 ? a / sqrt(w2) : 0.0;
+  }
   // The dust's clouds at rp, in threads (before the feature's depth and ink): dark clumps with soft lobed edges,
   // knotted inside, gathered on the bands (band: illFlocBand's), in the plane style's ring.
   float illFlocMurk(vec2 rp, vec3 band) {
@@ -196,6 +247,17 @@ export const SHINE_GLSL = /* glsl */ `
     if (s <= 0.0) return 0.0;
     float inner = (0.5 + 0.5 * smoothstep(t + illFlocMkA.z, t + illFlocMkA.z + 0.5, f)) * max(1.0 - 2.0 * illFlocMkA.w * c.y, 0.0);
     return illFlocMkA.x * illFlocRingAt(rp) * s * inner;
+  }
+  // S113 (C): the disc's added light at rp (the registry's glow hook: added to the starlight in the stars' layer,
+  // under the model's dust and the drawn ink, so the dust carves it and the star clouds multiply it; faded toward
+  // edge-on by the registry). Smooth: a function of the radius alone, read at every step of the march.
+  vec3 illFlocDiscGlow(vec2 rp) {
+    float r = rp.x;
+    if (illFlocDiscA.x <= 0.0 || r >= rHi) return vec3(0.0);
+    float a = illFlocDiscA.x * exp(-r / illFlocDiscA.y) * smoothstep(0.33 * illFlocDiscA.z, max(illFlocDiscA.z, 0.01), r) * (1.0 - smoothstep(0.75 * illFlocShG.w, illFlocShG.w, r));
+    if (a <= 0.0) return vec3(0.0);
+    float tb = clamp(illFlocDiscA.w * smoothstep(0.3 * illFlocRingA.w, 0.8 * illFlocRingA.w, r), 0.0, 1.0);
+    return a * mix(vec3(1.08, 1.0, 0.86), vec3(0.84, 0.97, 1.24), tb);
   }
   // The light's multiplier at rp: the swells, then the star clouds. band: illFlocBand's (y the bands' level, z the
   // clear zones'); dustT: the drawn dust's transmission there (1 clear).
@@ -224,17 +286,28 @@ export const SHINE_GLSL = /* glsl */ `
       }
       lit *= max(1.0 + illFlocBwA.x * tex, 0.2);
     }
-    float from = illFlocShA.x > 0.0 ? smoothstep(0.5 * illFlocShC.z, max(illFlocShC.z, 0.01), r) * mix(1.0, illFlocShE.y, smoothstep(0.6 * illFlocShE.x, illFlocShE.x, r)) : 0.0;
+    float from = illFlocShA.x > 0.0 ? smoothstep(0.5 * illFlocShC.z, max(illFlocShC.z, 0.01), r) * mix(1.0, illFlocShE.y, smoothstep(0.6 * illFlocShE.x, illFlocShE.x, r)) * (1.0 - smoothstep(0.84 * illFlocShG.z, illFlocShG.z, r)) : 0.0;
     if (from > 0.0) {
       vec2 c = illFlocCloudField(rp, xy, illFlocShB.xy, illFlocShD.w, illFlocScC.z, px);
       float t = 0.6 - 1.2 * illFlocShA.y - 0.3 * illFlocShD.y * cos(rp.y - illFlocShD.z);
       float f = c.x - 1.2 * illFlocShA.w * c.y + 0.35 * illFlocShC.w * (band.z - min(band.y, 1.0));
+      // S113 (C): the clumps (their field once: it makes the outline lumpy and gathers the light inside).
+      float cl = illFlocShF.x > 0.0 ? illFlocClumps(xy, illFlocShF.y, illFlocShF.w, px, illFlocScC.z) : 0.0;
+      f += illFlocShG.x * illFlocShF.x * cl;
       float s = smoothstep(t, t + illFlocShA.z, f);
       if (s > 0.0) {
         float inner = (0.6 + 0.4 * smoothstep(t + illFlocShA.z, t + illFlocShA.z + 0.5, f)) * max(1.0 - 2.0 * illFlocShC.x * c.y, 0.0);
+        if (illFlocShF.x > 0.0) {
+          // The lognormal, its mean kept at 1 (the field's rms 0.35) and its peaks rounded off at six times the mean.
+          float e = exp(illFlocShF.z * cl - 0.061 * illFlocShF.z * illFlocShF.z);
+          inner *= mix(1.0, mix(6.0 * (1.0 - exp(-e / 6.0)), 1.0, illFlocShG.y), illFlocShF.x);
+        }
         float tb = clamp(illFlocShC.y * smoothstep(0.3 * illFlocRingA.w, 0.8 * illFlocRingA.w, r), 0.0, 1.0);
         float cut = illFlocShD.x > 0.0 ? pow(clamp(dustT, 0.0, 1.0), illFlocShD.x) : 1.0;
-        lit *= vec3(1.0) + illFlocShA.x * from * s * inner * cut * mix(vec3(1.0, 0.99, 0.93), vec3(0.8, 0.97, 1.3), tb);
+        // S113 (C): the clouds held up against the disc's fall-off (the veil's last multiplier) by their share of it.
+        float hold = illFlocShE.z > 0.0 && illFlocFall.x > 0.0 ? exp2(illFlocFall.x * illFlocShE.z * illFlocFallT(r)) : 1.0;
+        vec3 inside = mix(vec3(1.0, 0.99, 0.93), vec3(0.86, 1.0, 1.2), illFlocShE.w);
+        lit *= vec3(1.0) + illFlocShA.x * from * s * inner * cut * hold * mix(inside, vec3(0.8, 0.97, 1.3), tb);
       }
     }
     return lit;

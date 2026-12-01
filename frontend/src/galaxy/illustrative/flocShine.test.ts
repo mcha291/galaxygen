@@ -55,7 +55,7 @@ describe("the light carved (S112, lane C)", () => {
   it("declares every uniform above its first use, no sampler, and no screen derivative (the GLSL is in vertex shaders too)", () => {
     const glsl = floc.glsl ?? "";
     expect(glsl).toContain(SHINE_GLSL);
-    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
+    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
       const declared = glsl.indexOf(`uniform vec4 ${name};`);
       expect(declared, name).toBeGreaterThanOrEqual(0);
       const used = glsl.replace(`uniform vec4 ${name};`, " ".repeat(`uniform vec4 ${name};`.length)).indexOf(name);
@@ -69,6 +69,31 @@ describe("the light carved (S112, lane C)", () => {
     // The plane style's ring and the reroll's shift, which the fields read, are declared before them.
     expect(glsl.indexOf("float illFlocRingAt(")).toBeLessThan(glsl.indexOf("float illFlocMurk("));
     expect(glsl.indexOf("uniform vec4 illFlocScC;")).toBeLessThan(glsl.indexOf("float illFlocMurk("));
+  });
+
+  it("gathers a cloud's light into clumps, holds the clouds up outward and whitens them on NGC 4414 only (S113)", () => {
+    const mw = values("milky_way");
+    // The Milky Way draws no star cloud: its gain is 0, and the new terms are at their identities there.
+    expect(mw.illFlocShF[0]).toBe(0);
+    expect(mw.illFlocShE[2]).toBe(0);
+    expect(mw.illFlocShE[3]).toBe(0);
+    const ngc = values("ngc_4414");
+    expect(ngc.illFlocShF[0]).toBeGreaterThan(0);
+    expect(ngc.illFlocShF[1]).toBeGreaterThan(0.005);
+    expect(ngc.illFlocShE[2]).toBeGreaterThan(0);
+    // The clumps' field: every octave under the view's limit, the sum brought to one strength whatever is resolved.
+    const clumps = SHINE_GLSL.slice(SHINE_GLSL.indexOf("float illFlocClumps("), SHINE_GLSL.indexOf("float illFlocMurk("));
+    expect(clumps).toMatch(/smoothstep\(1\.0, 3\.0, lam \/ px\)/);
+    expect(clumps).toMatch(/a \/ sqrt\(w2\)/);
+    // The lognormal's mean is kept (exp(k a) over exp(k^2 sigma^2 / 2), sigma 0.35) and its peaks are rounded off.
+    expect(SHINE_GLSL).toContain("exp(illFlocShF.z * cl - 0.061 * illFlocShF.z * illFlocShF.z)");
+    expect(0.5 * 0.35 * 0.35).toBeCloseTo(0.061, 3);
+    // The hold is a share of the fall-off's own stops (floc.ts illFlocFallT), and nothing where the fall-off is off.
+    expect(SHINE_GLSL).toContain("illFlocShE.z > 0.0 && illFlocFall.x > 0.0 ? exp2(illFlocFall.x * illFlocShE.z * illFlocFallT(r)) : 1.0");
+    const glsl = floc.glsl ?? "";
+    expect(glsl.indexOf("float illFlocFallT(")).toBeLessThan(glsl.indexOf("vec3 illFlocShine("));
+    expect(glsl.indexOf("uniform vec4 illFlocShF;")).toBeLessThan(glsl.indexOf("float illFlocClumps("));
+    expect(glsl.indexOf("float illFlocClumps(")).toBeLessThan(glsl.indexOf("vec3 illFlocShine("));
   });
 
   it("fades every octave by the view's pixel, and moves with a rerolled seed", () => {
