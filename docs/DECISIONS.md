@@ -20762,11 +20762,11 @@ over inter-arm 1.83 / 1.90 / 1.87, dark fraction 0.0066 / 0.0072 / 0.0199, slope
 Δ(B−R) −0.274 / −0.347 / −0.354, A₁ 0.099 / 0.069 / 0.052, A₂ 0.068 / 0.076 / 0.064, arm over inter-arm 2.72 / 2.17 /
 1.96, dark fraction 0.157 / 0.253 / 0.182, slope −2.09 / −2.40 / −2.28, bright points inside 97 / 66 / 104, a 664 /
 444 / 421 px. **Said plainly: by the tool the Milky Way is nearer on the outer colour, A₂ (a little), the dominant m
-(two-fold again), the arm contrast and the slope, and much further on the inner colour (warmer than the goal: −0.172
-against −0.459, the red-pink ring and the cream bar) and therefore on the colour step, and on the dark fraction (three
-times the goal's: the lanes and crescents); NGC 4414 is nearer on the inner and outer colour (the outer now at the
-photograph's), the dark fraction, the slope and the bright points, and further on A₁, A₂ and the arm contrast (1.96
-against 2.72: the dust's contrast lower).**
+(two-fold again) and the arm contrast, and much further on the inner colour (warmer than the goal: −0.172 against
+−0.459, the red-pink ring and the cream bar) and therefore on the colour step, on the dark fraction (three times the
+goal's: the lanes and crescents), a little on the slope and on A₄; NGC 4414 is nearer on the inner and outer colour
+(the outer now at the photograph's), A₂, the dark fraction, the slope and the bright points, and further on A₁, A₃ and
+the arm contrast (1.96 against 2.72: the dust's contrast lower).**
 
 **Not mended, carried in `BRIEF.md` and `BUILD_VIII.md` section 6.** (a) The owner's tuning pass and rulings (#238,
 #239). (b) NGC 4414's dust: crisp, darker knots and cross-links at close range, the arm contrast back (1.96 against
