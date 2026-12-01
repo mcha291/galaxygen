@@ -33,6 +33,7 @@ import { screenRings } from "./ringProfile";
 import { POINTS_ORDER_WITHOUT_REGION, type PointsRegionUniforms, REGION_ORDER, REGION_TRANSMISSION_KEY, patchPointsForRegion } from "./region";
 import { type SpritePsf, psfTexture } from "./psf";
 import { AfterBloomPass, withAfterBloom } from "./illustrative/afterBloom";
+import { ILL_AFTER_BLOOM } from "./illustrative/feature";
 import { GRADE_FRAGMENT, GRADE_VERTEX } from "./illustrative/grade";
 import { rollAfterLookAt } from "./illustrative/framing";
 import { galaxyRenderer } from "./renderer";
@@ -174,6 +175,7 @@ export function GalaxyView({
           <Stars key={i} layer={layer} additive={additive} psf={psf} spriteSize={tuning.spriteSize} />
         ))}
         {hdr && <HdrOutput tuning={tuning} grade={grade} />}
+        {!hdr && grade !== null && <AfterBloomInline />}
         <Picker layers={pickable.length > 0 ? [...layers, ...pickable] : layers} />
         <FrameProbe />
         <RingProbe spriteSize={psf?.size ?? tuning.spriteSize} defaultSprite={psf === null} />
@@ -338,6 +340,23 @@ function ZoomBridge({ reach, standRadius, zoom, onView }: { reach: number; stand
 }
 
 /**
+ * S113 (D): on a canvas without HDR there is no composer and so no pass after the bloom (there is no bloom either): the
+ * illustrative look's objects on the after-bloom bit are drawn with the scene, by the camera seeing that bit as well.
+ * Mounted only under the illustrative look (its grade); the camera's layers restored when it leaves.
+ */
+function AfterBloomInline() {
+  const camera = useThree((s) => s.camera);
+  useLayoutEffect(() => {
+    const mask = camera.layers.mask;
+    camera.layers.enable(ILL_AFTER_BLOOM);
+    return () => {
+      camera.layers.mask = mask;
+    };
+  }, [camera]);
+  return null;
+}
+
+/**
  * Light is additive, so it is summed into a half-float target, where a core of a thousand
  * giants is a thousand times one giant, and tone-mapped once on the way to the screen. Tone-mapping
  * each star as it is drawn would clip it to white before the sum.
@@ -387,6 +406,9 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     return () => {
       gl.toneMapping = before.toneMapping;
       gl.setClearColor(before.clear, before.alpha);
+      // S113 (D): the passes' own resources too (EffectComposer.dispose frees only its targets): the bloom's, the
+      // after-bloom pass's timer queries, the grade's material.
+      for (const pass of composer.passes) pass.dispose();
       composer.dispose();
     };
   }, [gl, composer]);
