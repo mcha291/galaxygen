@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { features, illDefaults, illKey } from "./index";
 import { knots } from "./knots";
-import { modelLightRef, paretoRadius, placeOnSkeleton, skeletonAttributes, skeletonLobes } from "./knotsPlace";
+import { groupGate, modelLightRef, paretoRadius, placeOnSkeleton, saturated, skeletonAttributes, skeletonLobes } from "./knotsPlace";
 import type { Piece } from "./lanesMap";
 import { armAt, buildSkeleton, ridgeAt } from "./skeleton";
 import {
@@ -384,5 +384,47 @@ describe("the complexes and ragged regions (S107, MW2)", () => {
       return d.reduce((s, v) => s + v, 0) / Math.max(1, d.length);
     };
     expect(offCrest(1)).toBeLessThan(0.8 * offCrest(0));
+  });
+});
+
+describe("the regions in groups, saturated, with blue knots at the bar tips (S112, B)", () => {
+  const tanp = Math.tan((12 * Math.PI) / 180);
+  const pieces: Piece[] = [0, 1].flatMap((c) =>
+    [0, 1, 2].map((o) => ({ chain: c, order: o, r0: 5 * Math.exp(o * 0.8 * tanp), phi0: c * Math.PI + 1 + o * 0.8, pitchDeg: 12, extent: 0.8, join: 0 })),
+  );
+  const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
+  const base = { total: 600, gap: 0.15, complexes: 0, barEnds: 8, sparkle: 2, minStrength: 0.1 };
+
+  it("place as before at the new controls' defaults", () => {
+    const a = placeOnSkeleton(sk, base);
+    expect(placeOnSkeleton(sk, { ...base, groups: 0, groupLength: 2, tipPoints: 0, tipGain: 1, tipSpread: 1.5 })).toEqual(a);
+    expect(skeletonAttributes(a, { ...base, sat: 1 }, 1)).toEqual(skeletonAttributes(a, base, 1));
+  });
+
+  it("leave bare stretches: fewer regions, and a gate that is 0 or 1 over most of an arm", () => {
+    const plain = placeOnSkeleton(sk, { ...base, total: 20000 }).filter((r) => r.kind === 0).length;
+    const grouped = placeOnSkeleton(sk, { ...base, total: 20000, groups: 0.6 }).filter((r) => r.kind === 0).length;
+    expect(grouped).toBeLessThan(0.75 * plain);
+    const arm = sk.arms[0];
+    let bare = 0;
+    let n = 0;
+    for (let R = arm.r0; R < arm.r1; R += 0.02, n++) if (groupGate(arm, 0, R, 0.6, 1.5, 7) < 0.5) bare++;
+    expect(bare / n).toBeGreaterThan(0.3);
+    expect(bare / n).toBeLessThan(0.9);
+    expect(groupGate(arm, 0, arm.r0 + 1, 0, 1.5, 7)).toBe(1);
+  });
+
+  it("saturates the pink away from grey, keeping its mean", () => {
+    const c = saturated([1.6, 0.6, 0.8], 2);
+    expect((c[0] + c[1] + c[2]) / 3).toBeCloseTo(1, 9);
+    expect(c[0] - c[1]).toBeGreaterThan(1.0);
+    expect(Math.min(...c)).toBeGreaterThan(0);
+    expect(saturated([1.6, 0.6, 0.8], 1)).toEqual([1.6, 0.6, 0.8]);
+  });
+
+  it("scatters blue-white knots about each bar end", () => {
+    const a = placeOnSkeleton(sk, { ...base, sparkle: 0 }).filter((r) => r.kind === 1).length;
+    const b = placeOnSkeleton(sk, { ...base, sparkle: 0, tipPoints: 20 }).filter((r) => r.kind === 1).length;
+    expect(b - a).toBe(40);
   });
 });

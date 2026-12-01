@@ -252,3 +252,20 @@ describe("the lanes' splits and the majors' feathers (S107, MW2)", () => {
     expect(count(b)).toBeGreaterThan(1.15 * count(a));
   });
 });
+
+describe("the lanes' knots and threads (S112, B)", () => {
+  const one = piece({ r0: 5, extent: 2.5 });
+  it("leave the map as it was at their defaults", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    const b = buildLaneMap(geometry([one]), { ...PLAIN, knot: 0, knotLength: 0.25, lightPow: 1, lanePatch: 0 }, 300, 600);
+    expect(b.data).toEqual(a.data);
+  });
+
+  it("swell a strand into knots and thin it to threads: the deepest texels deeper, more of the lane faint", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    const b = buildLaneMap(geometry([one]), { ...PLAIN, knot: 1.5, knotLength: 0.25 }, 300, 600);
+    const max = (m: ReturnType<typeof buildLaneMap>) => m.data.reduce((n, v) => Math.max(n, v), 0);
+    expect(max(b)).toBeGreaterThan(max(a));
+    expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(false);
+  });
+});
