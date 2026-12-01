@@ -2577,3 +2577,6 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   bundles had been wiped by the system; they were rebuilt in a durable folder outside the repository. (S112, D283)
 - [close] **The 5-hour window, not the weekly quota, paces a many-agent session.** With the week nearly unused, a
   builder pass cost about 8 points of the window; read it before every spawn. (S112, D283)
+- [viewer] **A mend is judged at both ranges too.** The last pick that took the bare lane off the Milky Way's close
+  stand (`lightPow` 4.5, `depth` 1.6) took most of its lanes off the full frame as well; the variants had been read for
+  the close stand's finding. Read every mend at the range it was not made for. (S112, D283)
