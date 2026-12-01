@@ -336,12 +336,20 @@ export interface LaneShape {
   majorFeather?: number;
   /** S110 (A2): on the skeleton's spurs, the lane's depth this share of an arm's (a spur's lane leaves its arm into the gap); absent or 1 as on any arm. */
   spurDepth?: number;
+  /** S112 (B): on the skeleton, the ridge's strength to this power as the lane's weight; absent or 1 as before. */
+  lightPow?: number;
+  /** S112 (B): on the skeleton, the arm's clumps (patchAt) to this power on the lane's weight; absent or 0 none. */
+  lanePatch?: number;
+  /** S112 (B): a strand swelling into dark knots joined by thin threads, this strongly; absent or 0 none. */
+  knot?: number;
+  /** S112 (B): kpc from one knot to the next along a strand. */
+  knotLength?: number;
 }
 
 export const SHAPE_KEYS: readonly (keyof LaneShape)[] = [
   "offset", "width", "strands", "spread", "wiggle", "wiggleLength", "braidLength", "gaps", "gapLength", "clump", "envelope", "followGas", "taper",
   "innerRadius", "outerRadius", "featherSpacing", "featherLength", "featherPitch", "featherDepth", "fray", "barDepth", "barOffset", "barWidth", "barCurve", "barReach", "seed", "trace", "skeleton", "barCurl",
-  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth",
+  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength",
 ];
 
 /** What the map is drawn from: the ridges, the gas contrast to weigh them by, and the bar. */
@@ -697,6 +705,19 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
     });
   }
 
+  // S112 (B): knots and threads - a noise along the strand at `knotLength` kpc; where it is high the strand swells
+  // into a thick dark knot, where low it thins to a faint thread. Absent or 0: nothing changes (the bytes as before).
+  const knot = Math.max(0, shape.knot ?? 0);
+  const knotLength = Math.max(0.02, shape.knotLength ?? 0.25);
+  const knotted = (k: number, s: number, out: Float64Array) => {
+    if (!(knot > 0)) return;
+    const key = laneKey(shape.seed, ridge.chain, k, 12);
+    const v = 0.75 * laneNoise(s / knotLength, key) + 0.25 * laneNoise((2.7 * s) / knotLength + 3.3, key ^ 0x2f6b9a1);
+    const f = smoothstep(-0.25, 0.55, v);
+    out[2] *= Math.exp(0.35 * knot * (f - 0.4));
+    out[3] *= Math.max(0.12, 1 + knot * (f - 0.45));
+  };
+
   for (let k = 0; k < strands; k += 1) {
     const share = 1 / (1 + 0.45 * k);
     line(raster, ridge.n, (i, out) => {
@@ -708,6 +729,7 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
       out[1] = ridge.y[i] + ridge.ny[i] * l;
       out[2] = sigma0 * Math.exp(0.7 * shape.clump * w) * (k === 0 ? 1 : 0.8) * Math.max(0.4, q);
       out[3] = share * ends(i) * broken(k, s) * Math.max(0, 1 + shape.clump * (0.8 * w - 0.2));
+      knotted(k, s, out);
     });
   }
 
@@ -737,6 +759,7 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
         out[1] = ridge.y[i] + ridge.ny[i] * l;
         out[2] = sigma0 * Math.exp(0.7 * shape.clump * w) * 0.75 * Math.max(0.4, q);
         out[3] = Math.min(1, 2.5 * bump) * ends(i) * broken(0, s) * Math.max(0, 1 + shape.clump * (0.8 * w - 0.2));
+        knotted(0, s, out);
       });
     }
   }

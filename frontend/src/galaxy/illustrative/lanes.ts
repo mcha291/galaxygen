@@ -21,7 +21,7 @@
 import { ILL_MAP, ILL_MAP_CHANNELS, type IllControl, type IllContext, type IllFeature, type IllFrame, type IllParams, memoOn } from "./feature";
 import { LANE_ARRAYS, LANE_MAP, type LaneShape, type Ridge, SHAPE_KEYS, buildLaneMap, geometryOf, ridgeOfPoints, ridgeStep, traceRidges } from "./lanesMap";
 import { skeletonParamsOf } from "./armsSkeleton";
-import { type SkeletonParams, buildSkeleton, ridgeLine } from "./skeleton";
+import { type SkeletonParams, buildSkeleton, patchAt, ridgeLine } from "./skeleton";
 import { arms, shapeOf as armShapeOf } from "./arms";
 import { armContrast, armPeaks, gridOf } from "./armsField";
 
@@ -123,6 +123,11 @@ const CONTROLS: readonly IllControl[] = [
   { key: "splitSeparation", label: "split width", min: 10, max: 600, step: 5, unit: "pc", default: 120, about: "How far the two threads of a split part at its middle, pc (each 0.7-1.3 of it, to either side). Illustrative (S107)." },
   { key: "majorFeather", label: "majors' feathers", min: 0.2, max: 4, step: 0.05, unit: "×", default: 1, perTemplate: { milky_way: 1.6 }, about: "On the skeleton's two major arms, the feathers this many times as close together. Illustrative (S107)." },
   { key: "spurDepth", label: "spurs' lanes", min: 0, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0 }, about: "On the skeleton, a spur's lane at this share of an arm's depth: a spur leaves its arm into the gap between the arms, and its lane with it; 1 as on any arm, 0 none. Illustrative (S110)." },
+  // S112 (B): the Milky Way's lanes broken into knots and threads, fading with their arm's light.
+  { key: "lightPow", label: "skeleton lanes: arm light power", min: 0, max: 6, step: 0.05, unit: "power", default: 1, about: "On the skeleton, a lane's depth follows its ridge's strength to this power (1 as before): higher, the lane fades out where its arm fades. Illustrative (S112)." },
+  { key: "lanePatch", label: "skeleton lanes: on the bright stretches", min: 0, max: 4, step: 0.05, unit: "power", default: 0, about: "On the skeleton, a lane's depth follows the arm's clumps (its patchy light) to this power: the lane plainest where the arm is bright; 0 none. Illustrative (S112)." },
+  { key: "knot", label: "knots and threads", min: 0, max: 3, step: 0.05, unit: "", default: 0, about: "A strand's depth and width made to swell into thick dark knots joined by thin threads (on top of the clumping), this strongly; 0 as the clumping alone. Illustrative (S112)." },
+  { key: "knotLength", label: "knot spacing", min: 0.05, max: 2, step: 0.01, unit: "kpc", default: 0.25, about: "The length along a strand from one knot to the next, kpc. Illustrative (S112)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -149,7 +154,7 @@ const mapPlane = memoOn((frame: unknown, template: unknown, skelJson: unknown, .
   const started = now();
   const g = geometryOf(frame as IllFrame);
   if (shape.trace >= 0.5) g.traced = tracedFor(frame as IllFrame, (template as string | null) ?? null, ridgeStep(shape));
-  if ((shape.skeleton ?? 0) >= 0.5 && typeof skelJson === "string") g.skeleton = skeletonRidges(frame as IllFrame, JSON.parse(skelJson) as SkeletonParams, ridgeStep(shape), shape.spurDepth ?? 1);
+  if ((shape.skeleton ?? 0) >= 0.5 && typeof skelJson === "string") g.skeleton = skeletonRidges(frame as IllFrame, JSON.parse(skelJson) as SkeletonParams, ridgeStep(shape), shape.spurDepth ?? 1, shape.lightPow ?? 1, shape.lanePatch ?? 0);
   const map = buildLaneMap(g, shape, ILL_MAP.width, ILL_MAP.height);
   lanesBuild.ms = now() - started;
   lanesBuild.count += 1;
@@ -196,7 +201,7 @@ export const lanesSkeletonKey = (context: IllContext): string => {
  * The arm skeleton's ridges as lanes' ridges (S106, B3): each arm's crest sampled every `step` kpc (skeleton.ts
  * ridgeLine), its strength the depth's weight; `params` the skeleton's (armsSkeleton.ts skeletonParamsOf).
  */
-export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: number, spurDepth = 1): Ridge[] | null {
+export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: number, spurDepth = 1, lightPow = 1, patchPow = 0): Ridge[] | null {
   const sk = lanesSkeleton(frame, JSON.stringify(params));
   if (!sk) return null;
   return sk.arms.map((a, k) => {
@@ -204,6 +209,15 @@ export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: nu
     const r = ridgeOfPoints(2000 + k, l.x, l.y, 0.3, false, false);
     // S110 (A2): a spur's lane at spurDepth of an arm's (1: as any arm, the bytes as before).
     r.weight = Float32Array.from(l.strength);
+    // S112 (B): the lane fading with its arm's light - the ridge's strength to `lightPow` (1 as before) and the arm's
+    // clumps (skeleton.ts patchAt, mean about 1) to `patchPow` (0 none), so no bare cord runs where the arm is faint.
+    if (lightPow !== 1 || patchPow > 0) {
+      for (let i = 0; i < r.weight.length; i++) {
+        const s = Math.max(0, l.strength[i]);
+        const pw = patchPow > 0 ? Math.pow(Math.max(0, patchAt(a, l.r[i])), patchPow) : 1;
+        r.weight[i] = Math.min(1.5, Math.pow(s, Math.max(0, lightPow)) * pw);
+      }
+    }
     if (a.kind === "spur" && spurDepth !== 1) for (let i = 0; i < r.weight.length; i++) r.weight[i] *= Math.max(0, spurDepth);
     return r;
   });
