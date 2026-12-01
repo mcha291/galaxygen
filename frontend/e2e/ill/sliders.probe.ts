@@ -31,8 +31,9 @@ const MOVES: Move[] = [
   { template: "milky_way", label: "arms: skeleton pitch", filter: "skeleton pitch", values: [1.05, 0.95, 1, [1.04, 1.08, 1.12, 1.16, 1.1, 1.04, 1]] },
   { template: "milky_way", label: "dust lanes: strand width", filter: "strand width", values: [50, 40, 45] },
   { template: "milky_way", label: "dust lanes: lane depth", filter: "lane depth", values: [1.8, 1.4, 1.6] },
-  { template: "ngc_4414", label: "flocculent network: thread spacing", filter: "thread spacing", values: [210, 190, 200, [215, 230, 245, 225, 200]] },
-  { template: "ngc_4414", label: "flocculent network: dust piece size", filter: "dust piece size", values: [360, 340, 350] },
+  // S113: NGC 4414 draws no threads since S107 (the two thread sliders, relabelled at S113, move nothing there): two controls that do.
+  { template: "ngc_4414", label: "flocculent network: dust mesh", filter: "dust mesh", values: [1.4, 1.0, 1.2, [1.3, 1.5, 1.7, 1.4, 1.2]] },
+  { template: "ngc_4414", label: "flocculent network: star clouds: gain", filter: "star clouds: gain", values: [5, 6, 5.5] },
 ];
 
 const BOUND = Number(process.env.GALAXYGEN_ILL_STALL_MS ?? "Infinity");
