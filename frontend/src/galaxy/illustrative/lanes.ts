@@ -22,7 +22,7 @@ import { ILL_MAP, ILL_MAP_CHANNELS, type IllControl, type IllContext, type IllFe
 import { LANE_ARRAYS, LANE_MAP, type LaneShape, type Ridge, SHAPE_KEYS, buildLaneMap, geometryOf, ridgeOfPoints, ridgeStep, traceRidges } from "./lanesMap";
 import { skeletonOn, skeletonParamsOf } from "./armsSkeleton";
 import { type SkeletonParams, buildSkeleton, patchAt, ridgeAt, ridgeLine } from "./skeleton";
-import { arms, shapeOf as armShapeOf } from "./arms";
+import { arms, barAddUniforms, shapeOf as armShapeOf } from "./arms";
 import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
@@ -135,6 +135,12 @@ const CONTROLS: readonly IllControl[] = [
   { key: "barDrawn", label: "bar lanes on the drawn bar", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "1: the bar's lanes laid along the bar as the arms draw it in added light (its length and slimness, arms.baraddlen and baraddq); 0 along the model's bar. Illustrative (S113)." },
   { key: "gapSoft", label: "breaks' taper", min: 0.01, max: 0.6, step: 0.01, unit: "", default: 0.1, perTemplate: { milky_way: 0.3 }, about: "How gradually a lane's piece fades into its break (the half-width of the break's edge in the breaking noise): 0.1 as before, higher a longer taper, lower a blunt end. Illustrative (S113)." },
   { key: "skelTaper", label: "skeleton lanes: tapered ends", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "1: on the skeleton, a lane fades over the end taper at both ends of its ridge; 0 none (as before). Illustrative (S113)." },
+  // S114 (B): the ink following the arm's drawn light in the shader (the arms' band share, the shared map's B), so no
+  // lane stands bare of its arm; the drawn bar's lanes exempt.
+  { key: "follow", label: "lanes follow the arm's light", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "A lane's depth scaled by the light the arms draw at its place (their band's share, grain included) by this share: full where its arm is bright, fading with it, gone where no arm is drawn; the drawn bar's own lanes exempt; 0 none. Illustrative (S114)." },
+  { key: "followFrom", label: "follow: no ink below", min: 0, max: 1, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.05 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
+  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 1, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 0.4 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
+  { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -291,6 +297,8 @@ export const lanes: IllFeature = {
   uniform float illLanesMottle;
   uniform float illLanesGrain;
   uniform float illLanesRust;
+  uniform vec3 illLanesFollow;
+  uniform vec3 illLanesFollowBar;
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
   // mottle's. Integers only, so it is the same on every GPU; no clock, no frame.
   float illLanesHash(ivec2 p) {
@@ -313,6 +321,21 @@ export const lanes: IllFeature = {
     float s = illMap(rp).r;
     float shape = ${MAX} * s * s;
     if (shape <= 0.0) return 0.0;
+    // S114 (B): the ink following the arm's drawn light (the arms' band share, the map's B as sqrt), the drawn bar's
+    // ellipse (illLanesFollowBar: x its half-length times the exemption, y the axis ratio, z the angle) exempt.
+    if (illLanesFollow.x > 0.0) {
+      float sb = illMap(rp).b;
+      float g = smoothstep(illLanesFollow.y, illLanesFollow.z, sb * sb);
+      if (illLanesFollowBar.x > 0.0 && rp.x < 1.4 * illLanesFollowBar.x) {
+        float x = rp.x * cos(rp.y);
+        float y = rp.x * sin(rp.y);
+        float X = (x * cos(illLanesFollowBar.z) + y * sin(illLanesFollowBar.z)) / illLanesFollowBar.x;
+        float Y = (y * cos(illLanesFollowBar.z) - x * sin(illLanesFollowBar.z)) / (illLanesFollowBar.x * illLanesFollowBar.y);
+        g = mix(1.0, g, smoothstep(1.0, 1.33, sqrt(X * X + Y * Y)));
+      }
+      shape *= mix(1.0, g, illLanesFollow.x);
+      if (shape <= 0.0) return 0.0;
+    }
     // The mottle: the stroke's depth swelled and thinned over the plane at the grain's length and a third of it, so an
     // inked edge is ragged and a lane has holes and knots at any zoom (the map's texels do not limit it).
     if (illLanesMottle > 0.0) {
@@ -352,8 +375,19 @@ export const lanes: IllFeature = {
       return [mapPlane(context.frame, shape.trace >= 0.5 || skel !== null ? context.template : null, skel, bar, ...SHAPE_KEYS.map((k) => shape[k]))];
     },
   },
-  uniforms: (p) => {
+  uniforms: (p, context) => {
+    const follow = Math.min(1, Math.max(0, p.follow ?? DEFAULTS.follow));
+    const from = p.followFrom ?? DEFAULTS.followFrom;
+    // The drawn bar (arms.ts barAddUniforms at the arms' current sliders): x its half-length, 0 where none is drawn.
+    let bar: [number, number, number] = [0, 0.4, 0];
+    const exempt = p.followBar ?? DEFAULTS.followBar;
+    if (follow > 0 && exempt > 0 && context?.frame) {
+      const a = barAddUniforms(context.paramsOf?.("arms") ?? armsDefaultsOn(context.template), context.frame).illArmsBarAdd;
+      if (a[0] > 0) bar = [a[0] * exempt, Math.max(0.05, a[1]), a[2]];
+    }
     return {
+      illLanesFollow: [follow, from, Math.max(from + 0.01, p.followTo ?? DEFAULTS.followTo)] as [number, number, number],
+      illLanesFollowBar: bar,
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,

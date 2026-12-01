@@ -133,6 +133,10 @@ const CONTROLS: readonly IllControl[] = [
   { key: "haze", label: "skeleton: regions' nebulosity", min: 0, max: 3, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.8 }, about: "A soft pink envelope round each larger region, its light this share of the region's: a ragged nebulosity with the region's dots and core in it; 0 none. Illustrative (S112)." },
   { key: "hazeSize", label: "skeleton: nebulosity size", min: 1, max: 8, step: 0.1, unit: "×", default: 3, about: "The envelope's radius, times its region's. Illustrative (S112)." },
   { key: "hazeFrom", label: "skeleton: nebulosity from", min: 1, max: 8, step: 0.1, unit: "floors", default: 2, about: "Only regions of at least this many floor radii carry the envelope. Illustrative (S112)." },
+  // S114 (B): the inner zone's pink thinned into a few separate bunches.
+  { key: "innerGroups", label: "skeleton: inner bare stretches", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, about: "Inside the inner zone's radius below, about this share of each arm's length carries no bunch (in place of the bare stretches above); 0 as everywhere. Illustrative (S114)." },
+  { key: "innerGroupsR", label: "skeleton: inner zone radius", min: 1, max: 15, step: 0.1, unit: "kpc", default: 6, about: "The inner zone's radius, kpc (a ramp of 1 kpc either side). Illustrative (S114)." },
+  { key: "innerKeep", label: "skeleton: inner bunches kept", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "Inside the inner zone a bunch is kept this share as often: fewer regions there; 1 as everywhere. Illustrative (S114)." },
   { key: "seed", label: "skeleton: seed", min: 1, max: 99, step: 1, default: 7, about: "The placement's fixed seed (the viewer's own). Illustrative (S106)." },
   {
     key: "dust", label: "regions' dust", min: 0, max: 1.5, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4 },

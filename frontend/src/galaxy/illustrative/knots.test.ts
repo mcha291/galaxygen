@@ -454,3 +454,23 @@ describe("the regions' nebulosity (S112, B second pass)", () => {
     expect(b.some((r) => r.kind === 2)).toBe(true);
   });
 });
+
+describe("the inner zone's regions thinned (S114, B)", () => {
+  const tanp = Math.tan((12 * Math.PI) / 180);
+  const pieces: Piece[] = [0, 1].flatMap((c) =>
+    [0, 1, 2].map((o) => ({ chain: c, order: o, r0: 5 * Math.exp(o * 0.8 * tanp), phi0: c * Math.PI + 1 + o * 0.8, pitchDeg: 12, extent: 0.8, join: 0 })),
+  );
+  const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
+  const base = { total: 4000, gap: 0.15, complexes: 0, barEnds: 8, sparkle: 0, minStrength: 0.1, groups: 0.3 };
+  const inside = (rs: { x: number; y: number; kind: number }[], R: number) => rs.filter((r) => r.kind === 0 && Math.hypot(r.x, r.y) < R).length;
+
+  it("place as before at the new controls' defaults", () => {
+    expect(placeOnSkeleton(sk, { ...base, innerGroups: 0, innerGroupsR: 6, innerKeep: 1 })).toEqual(placeOnSkeleton(sk, base));
+  });
+
+  it("leave fewer regions inside the zone and the outer ones much as they were", () => {
+    const a = placeOnSkeleton(sk, base);
+    const b = placeOnSkeleton(sk, { ...base, innerGroups: 0.7, innerGroupsR: 6, innerKeep: 0.5 });
+    expect(inside(b, 5)).toBeLessThan(0.6 * inside(a, 5));
+  });
+});

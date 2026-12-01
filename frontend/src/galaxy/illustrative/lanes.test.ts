@@ -294,3 +294,22 @@ describe("the lanes kept to their arm's band (S113, B)", () => {
     }
   }, 30_000);
 });
+
+describe("the lanes following the arm's drawn light (S114, B)", () => {
+  it("are uniforms: off on NGC 4414 and on by default on the Milky Way, the bar exempt only with a frame", () => {
+    const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+    const ngc = lanes.uniforms!(on("ngc_4414"), { template: "ngc_4414", frame: null }) as Record<string, number[]>;
+    expect(ngc.illLanesFollow[0]).toBe(0);
+    expect(ngc.illLanesFollowBar[0]).toBe(0);
+    const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(mw.illLanesFollow[0]).toBe(1);
+    expect(mw.illLanesFollow[2]).toBeGreaterThan(mw.illLanesFollow[1]);
+    expect(mw.illLanesFollowBar[0]).toBe(0);
+  });
+
+  it("read the arms' band in the GLSL, before the mottle", () => {
+    const g = lanes.glsl ?? "";
+    expect(g).toContain("uniform vec3 illLanesFollow;");
+    expect(g.indexOf("illLanesFollow.x > 0.0")).toBeLessThan(g.indexOf("if (illLanesMottle > 0.0)"));
+  });
+});

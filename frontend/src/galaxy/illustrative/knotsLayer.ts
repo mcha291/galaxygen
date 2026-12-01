@@ -429,6 +429,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
     params.minStrength, params.patchPow, params.complexes, params.complexGain,
     params.spurCrest, params.complexMembers, params.complexSpread, params.satellites, params.halo, params.haloSize,
     params.groups, params.groupLength, params.sat, params.tipPoints, params.tipGain, params.tipSpread, params.haze, params.hazeSize, params.hazeFrom,
+    params.innerGroups, params.innerGroupsR, params.innerKeep,
   ];
   const geometry = useMemo(() => {
     if (!knots) return null;

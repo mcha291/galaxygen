@@ -104,6 +104,11 @@ export function groupGate(a: Skeleton["arms"][number], ai: number, R: number, sh
   return t * t * (3 - 2 * t);
 }
 
+const smooth01 = (t: number): number => {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+};
+
 /** A size from the steep (Pareto) spread: floor u^(-1/slope), clamped to the ceiling. */
 export function paretoRadius(u: number, floor: number, ceiling: number, slope: number): number {
   const r = floor * Math.pow(Math.max(1e-9, u), -1 / Math.max(0.1, slope));
@@ -145,6 +150,13 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
   const groups = Math.min(0.95, Math.max(0, p.groups ?? 0));
   const groupLength = Math.max(0.1, p.groupLength ?? 2);
   const groupSeed = Math.round(p.seed ?? 7);
+  // S114 (B, the inner zone thinned): inside about `innerGroupsR` kpc (a 1 kpc ramp either side) the bare share is
+  // `innerGroups` in place of `groups`, and a bunch there is kept `innerKeep` as often - the inner windings' pink in a
+  // few separate bunches with long bare stretches; innerGroups 0 and innerKeep 1 as before.
+  const innerGroups = Math.min(0.95, Math.max(0, p.innerGroups ?? 0));
+  const innerGroupsR = Math.max(0, p.innerGroupsR ?? 6);
+  const innerKeep = Math.min(1, Math.max(0, p.innerKeep ?? 1));
+  const insideW = (R: number) => 1 - smooth01((R - innerGroupsR + 1) / 2);
   const out: PlacedRegion[] = [];
   const centres: number[] = [];
   let id = 0;
@@ -250,8 +262,11 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     if (f.strength < minStrength) continue;
     const clumps = patchPow > 0 ? Math.pow(patchAt(sk.arms[cand.arm[k]], R), patchPow) : 1;
     // S112 (B): the bunches gathered into groups along each arm, long bare stretches between (groupGate).
-    const grouped = groups > 0 ? groupGate(sk.arms[cand.arm[k]], cand.arm[k], R, groups, groupLength, groupSeed) : 1;
-    const w = grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
+    const inW = innerGroups > 0 || innerKeep < 1 ? insideW(R) : 0;
+    const share = inW > 0 && innerGroups > 0 ? groups + (innerGroups - groups) * inW : groups;
+    const grouped = share > 0 ? groupGate(sk.arms[cand.arm[k]], cand.arm[k], R, share, groupLength, groupSeed) : 1;
+    const thin = inW > 0 ? 1 - (1 - innerKeep) * inW : 1;
+    const w = thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
     if (next() > w) continue;
     // Each candidate's own reach (0.4-1.6 gap): the gaps uneven, not a necklace.
     const reach = gap * (0.4 + 1.2 * next());
