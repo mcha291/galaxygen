@@ -255,7 +255,8 @@ export const READY = {
   /** and has to be lit and the same number this many times running. */
   stillProbes: 3,
   /** The longest a capture waits to become ready: the first load computes the galaxy. */
-  timeoutMs: 180_000,
+  // S113: GALAXYGEN_READY_MS raises it for a capture on a loaded machine (four builders and the owner sharing one GPU).
+  timeoutMs: Number(process.env.GALAXYGEN_READY_MS ?? 180_000),
   /** The longest the camera takes to stand where a template or the test put it: a canvas remade, not a model run. */
   standMs: 30_000,
 };
