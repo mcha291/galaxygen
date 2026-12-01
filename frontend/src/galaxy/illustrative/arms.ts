@@ -266,7 +266,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.7, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.55, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -314,11 +314,11 @@ export const arms: IllFeature = {
       about: "How far past the ring where the model's arms fade out their pattern is carried outward along the arms' own measured winding, kpc, so the arms reach the disc's edge; 0 the model's end. Illustrative.",
     },
     {
-      key: "blue", label: "arm blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.2, ngc_4414: 0.05 },
+      key: "blue", label: "arm blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.5, ngc_4414: 0.05 },
       about: "The arms' light tinted toward blue-white by this share. Illustrative.",
     },
     {
-      key: "cyan", label: "arm cyan", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.15 },
+      key: "cyan", label: "arm cyan", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 },
       about: "The arms' tint and the sparkle's colour turned from blue-white toward cyan-teal by this share; 0 the blue-white. Colour for appearance (S107).",
     },
     {
@@ -414,7 +414,7 @@ export const arms: IllFeature = {
       about: "The fine grain's colour from the sparkle's blue-white toward the goal's lavender-white by this share (its brightness kept); the bright share (the clumps' cores) keeps the blue-white. Illustrative (S110).",
     },
     {
-      key: "sparkleteal", label: "sparkle turquoise", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      key: "sparkleteal", label: "sparkle turquoise", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 },
       about: "Clouds of the grain's points (about a third of the disc, by a fixed smooth noise of the viewer's own at the size below) turned toward turquoise by this share, each point's brightness kept: the goal's turquoise mottle in its stipple; 0 none. Colour for appearance (S113).",
     },
     {
@@ -450,7 +450,7 @@ export const arms: IllFeature = {
       about: "A field star's brightness against the arms' faintest grain point's: below 1 a dimmer tier. Illustrative (S110).",
     },
     {
-      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 1.6, ngc_4414: 3 },
+      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2.0, ngc_4414: 3 },
       about: "The sparkle's brightness falls outward as exp(-R / (this times the published thin-disc scale length)) from the arms' start, as the disc's own light does; 0 no falloff. Illustrative.",
     },
     {
@@ -506,11 +506,11 @@ export const arms: IllFeature = {
       about: "Where the skeleton's major arms end, kpc (the lesser arms a little inside): the winding's extent. Illustrative (S106).",
     },
     {
-      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.2},
+      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.15},
       about: "The outer share of each arm's length (in ln R) over which it fades and breaks into flecks. Illustrative (S106).",
     },
     {
-      key: "skelstart", label: "arms' start", min: 0.3, max: 2, step: 0.01, unit: "× bar", default: 1, perTemplate: { milky_way: 0.6},
+      key: "skelstart", label: "arms' start", min: 0.3, max: 2, step: 0.01, unit: "× bar", default: 1, perTemplate: { milky_way: 0.55},
       about: "Where the major arms leave the bar, times its published half-length (kpc without a bar). Illustrative (S106).",
     },
     {
@@ -530,11 +530,11 @@ export const arms: IllFeature = {
       about: "Where the lesser arms end, as a share of the majors' reach: shorter lessers leave the outer disc to the two major arms. Illustrative (S107).",
     },
     {
-      key: "skelpitchgrow", label: "pitch opening", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.1},
+      key: "skelpitchgrow", label: "pitch opening", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.15},
       about: "The skeleton's pitch grows outward as (R / the arms' start) to this power, so successive windings separate instead of running round as rings; 0 a constant pitch. Illustrative (S107).",
     },
     {
-      key: "skelopen", label: "leave the bar", min: -0.95, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: -0.3},
+      key: "skelopen", label: "leave the bar", min: -0.95, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0},
       about: "The major arms' pitch at the bar's ends multiplied by 1 + this, easing back over the length below, so each major leaves its bar end at a clear angle; below 0 (S109) the majors hug the bar instead - they leave its ends at a lower pitch and run round it close to its ends before opening; 0 none. Illustrative (S107).",
     },
     {
@@ -542,7 +542,7 @@ export const arms: IllFeature = {
       about: "Over how much of a turn (at the skeleton's base pitch) the majors' changed pitch at the bar's ends eases back (the slider above): longer keeps a hugging arm round the bar for longer. Illustrative (S109).",
     },
     {
-      key: "skeloval", label: "oval round the bar", min: 0.3, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 1},
+      key: "skeloval", label: "oval round the bar", min: 0.3, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0.78},
       about: "Near the bar the whole skeleton (glow, grain, lanes, regions) squashed across the bar's axis to this share: the arms round the bar become an oval along it, through its ends and closer to its long sides; 1 none. The viewer's own drawing. Illustrative (S109).",
     },
     {
@@ -594,7 +594,7 @@ export const arms: IllFeature = {
       about: "How far along each major arm (turns from its start) its broad foot reaches; full over the first third. Illustrative (S112).",
     },
     {
-      key: "skelswell", label: "arms swell and thin", min: 0, max: 1.5, step: 0.01, unit: "", default: 0,
+      key: "skelswell", label: "arms swell and thin", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "Each arm's band (glow, grain, and what reads the skeleton: the lanes, the regions) wider and narrower along its length by up to this share, both sides together, by a fixed slow noise of the viewer's own (the wavelength below); the crest and the arm's length untouched; 0 one width. Illustrative (S113).",
     },
     {
@@ -602,12 +602,16 @@ export const arms: IllFeature = {
       about: "The swells' wavelength along the arm, kpc. Illustrative (S113).",
     },
     {
-      key: "skelspurlevel", label: "spur strength", min: 0, max: 1, step: 0.01, unit: "", default: 0.5,
+      key: "skelspurlevel", label: "spur strength", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0.9 },
       about: "A spur's strength as a share of its arm's where it leaves it: near 1 a spur is a fork of the arm, not a faint branch. Illustrative (S113).",
     },
     {
-      key: "skelspurlen", label: "spur length", min: 0.2, max: 4, step: 0.01, unit: "x", default: 1,
+      key: "skelspurlen", label: "spur length", min: 0.2, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.5 },
       about: "The spurs' length multiplied: longer spurs run on beside their arm as forks. Illustrative (S113).",
+    },
+    {
+      key: "skelspuropen", label: "spur pitch", min: 0, max: 4, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 1.4 },
+      about: "Above 0, a spur's pitch as about this multiple of its arm's (near 1.3 it runs on beside the arm, a fork; high it stands off as a spike); 0 two to three times, as before. Illustrative (S113).",
     },
     {
       key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.05},
@@ -634,7 +638,7 @@ export const arms: IllFeature = {
       about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
-      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 2 },
+      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
       about: "A broad white fan of ADDED light along the first stretch of each major arm from the bar's tip (weighted along the arm by the winding turned from its start, across it a gaussian of the width below), this many times the model's starlight at the innermost ring: the arms leave the bar as the picture's brightest light; 0 none. Illustrative (S112).",
     },
     {
@@ -646,7 +650,7 @@ export const arms: IllFeature = {
       about: "The fans' gaussian half-width across the arm, kpc. Illustrative (S112).",
     },
     {
-      key: "skelfanclump", label: "fans' structure", min: 0, max: 1, step: 0.01, unit: "", default: 0.5,
+      key: "skelfanclump", label: "fans' structure", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 1 },
       about: "The share of a fan's added light that follows the arm band's own clumps and edges (the rest a smooth wash over the fan's whole width): at 1 the fan is the band itself, brighter - a thick arm start with structure. Illustrative (S113).",
     },
     {
@@ -726,27 +730,27 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 6.5 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 9 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1.3 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1.2 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
-      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.7 },
+      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.6 },
       about: "The added bar's axis ratio as a multiple of the published bar_axis_ratio. Illustrative (S112).",
     },
     {
-      key: "baraddpoint", label: "added bar's pointed ends", min: 1, max: 3, step: 0.01, unit: "", default: 2, perTemplate: { milky_way: 1.5 },
+      key: "baraddpoint", label: "added bar's pointed ends", min: 1, max: 3, step: 0.01, unit: "", default: 2, perTemplate: { milky_way: 1.8 },
       about: "The added bar's outline as a superellipse of this exponent: 2 an ellipse, below it a lens with pointed ends, 1 a diamond. Illustrative (S112).",
     },
     {
-      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
+      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 6 },
       about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
     },
     {
-      key: "baraddside", label: "added bar's flanks", min: 0, max: 8, step: 0.05, unit: "", default: 0,
+      key: "baraddside", label: "added bar's flanks", min: 0, max: 8, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 3.5 },
       about: "Above 0, the added bar's light ACROSS it falls as exp(-1.6 d^this), d the distance from its axis over the outline's own half-width there, while along its axis it keeps the edge power above (a flat top to its ends): 2 soft gaussian flanks, higher firmer; 0 one power of the outline's radius for both (at 8 a body cut off along its outline: a hard straight flank). Illustrative (S113).",
     },
     {

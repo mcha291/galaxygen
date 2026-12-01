@@ -136,6 +136,8 @@ export interface SkeletonParams {
    */
   spurLevel?: number;
   spurLength?: number;
+  /** S113 (A): a spur's pitch as about this multiple of the arm's (0.85-1.15 of it by the seed); absent or 0: 2 to 3 times, as before. */
+  spurOpen?: number;
 }
 
 /** S109 (A2): the skeleton's oval round the bar (SkeletonParams.oval): the bar's angle, the squash q, its two radii, kpc. */
@@ -586,7 +588,7 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
     const i = Math.round(f * (parent.n - 1));
     const rs = Math.exp(parent.lnR0 + i * parent.dlnR);
     const length = (0.12 + 0.14 * laneRandom(key, 2)) * Math.max(0.2, p.spurLength ?? 1);
-    const spurPitch = pitchDeg * (2 + laneRandom(key, 3));
+    const spurPitch = pitchDeg * ((p.spurOpen ?? 0) > 0 ? (p.spurOpen as number) * (0.85 + 0.3 * laneRandom(key, 3)) : 2 + laneRandom(key, 3));
     arms.push(tabulate("spur", rs, rs * Math.exp(length), parent.phi[i], spurPitch, sense, Math.min(1, Math.max(0, p.spurLevel ?? 0.5) * parent.strength[i] + 0.1), p.width * 0.7, { ...p, fade: 0.6, drift: p.drift * 0.5, kink: 0 }, key, 0.15, pitchAt));
   }
   const sk: Skeleton = { arms, sense, pitchDeg, width: p.width };

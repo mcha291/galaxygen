@@ -57,6 +57,7 @@ export function skeletonParamsOf(p: IllParams): SkeletonParams {
     // S113 (A): the swell along the arms and the spurs as forks (absent at their old values, so the key is S112's).
     ...((p.skelswell ?? 0) > 0 ? { swell: p.skelswell, swellScale: p.skelswellsize ?? 5 } : {}),
     ...((p.skelspurlevel ?? 0.5) !== 0.5 || (p.skelspurlen ?? 1) !== 1 ? { spurLevel: p.skelspurlevel ?? 0.5, spurLength: p.skelspurlen ?? 1 } : {}),
+    ...((p.skelspuropen ?? 0) > 0 ? { spurOpen: p.skelspuropen } : {}),
   };
 }
 
