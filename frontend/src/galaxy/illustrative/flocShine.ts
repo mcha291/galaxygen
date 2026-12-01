@@ -35,12 +35,12 @@ export const SHINE_CONTROLS: IllControl[] = [
   { key: "billow", label: "light: soft swells", min: 0, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.3 }, about: "The light's own soft texture: rounded swells with darker creases between, never finer than a few pixels (0 off). Illustrative." },
   { key: "billowSize", label: "light: swell size", min: 30, max: 2000, step: 10, unit: "pc", default: 300, perTemplate: { ngc_4414: 300 }, about: "The largest swells' size; four finer octaves ride on them, each shown only where the view resolves it. Illustrative." },
   { key: "billowCrease", label: "light: creases", min: 0, max: 1, step: 0.01, default: 0.6, perTemplate: { ngc_4414: 0.6 }, about: "How far the swells are rounded heaps with dark creases (1) rather than a plain mottle (0). Illustrative." },
-  { key: "shine", label: "star clouds: gain", min: 0, max: 8, step: 0.05, default: 0, perTemplate: { ngc_4414: 1.6 }, about: "The star clouds' brightening of the light under them: soft bright strokes along the spiral, cut by the drawn dust (0 off). Illustrative." },
-  { key: "shineSize", label: "star clouds: width", min: 100, max: 3000, step: 10, unit: "pc", default: 600, perTemplate: { ngc_4414: 600 }, about: "A star cloud's width across the spiral (it varies about two-fold with radius). Illustrative." },
-  { key: "shineRun", label: "star clouds: run", min: 1, max: 8, step: 0.1, unit: "×", default: 3, perTemplate: { ngc_4414: 3 }, about: "How many times longer along the spiral than across a star cloud is. Illustrative." },
-  { key: "shineCover", label: "star clouds: cover", min: 0, max: 1, step: 0.01, default: 0.4, perTemplate: { ngc_4414: 0.4 }, about: "The share of the disc under a star cloud. Illustrative." },
-  { key: "shineSoft", label: "star clouds: soft edge", min: 0.02, max: 1, step: 0.01, default: 0.35, perTemplate: { ngc_4414: 0.35 }, about: "The softness of a cloud's own edge (the crisp edges are the dust's). Illustrative." },
-  { key: "shineLobes", label: "star clouds: lobes", min: 0, max: 2, step: 0.01, default: 0.8, perTemplate: { ngc_4414: 0.8 }, about: "How far a cloud's outline is cut into rounded lobes. Illustrative." },
+  { key: "shine", label: "star clouds: gain", min: 0, max: 8, step: 0.05, default: 0, perTemplate: { ngc_4414: 1.9 }, about: "The star clouds' brightening of the light under them: soft bright strokes along the spiral, cut by the drawn dust (0 off). Illustrative." },
+  { key: "shineSize", label: "star clouds: width", min: 100, max: 3000, step: 10, unit: "pc", default: 600, perTemplate: { ngc_4414: 700 }, about: "A star cloud's width across the spiral (it varies about two-fold with radius). Illustrative." },
+  { key: "shineRun", label: "star clouds: run", min: 1, max: 8, step: 0.1, unit: "×", default: 3, perTemplate: { ngc_4414: 2.2 }, about: "How many times longer along the spiral than across a star cloud is. Illustrative." },
+  { key: "shineCover", label: "star clouds: cover", min: 0, max: 1, step: 0.01, default: 0.4, perTemplate: { ngc_4414: 0.36 }, about: "The share of the disc under a star cloud. Illustrative." },
+  { key: "shineSoft", label: "star clouds: soft edge", min: 0.02, max: 1, step: 0.01, default: 0.35, perTemplate: { ngc_4414: 0.45 }, about: "The softness of a cloud's own edge (the crisp edges are the dust's). Illustrative." },
+  { key: "shineLobes", label: "star clouds: lobes", min: 0, max: 2, step: 0.01, default: 0.8, perTemplate: { ngc_4414: 0.9 }, about: "How far a cloud's outline is cut into rounded lobes. Illustrative." },
   { key: "shineTex", label: "star clouds: swells inside", min: 0, max: 1.5, step: 0.01, default: 0.6, perTemplate: { ngc_4414: 0.6 }, about: "How far a cloud's inside is broken into swells with creases. Illustrative." },
   { key: "shineBlue", label: "star clouds: blue outward", min: 0, max: 1.5, step: 0.01, default: 1, perTemplate: { ngc_4414: 1 }, about: "The clouds cream-white inside the disc and blue-white outward by this share. Illustrative." },
   { key: "shineFrom", label: "star clouds: from", min: 0, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { ngc_4414: 1.5 }, about: "No star clouds inside half this radius, all of them from it. Illustrative." },
@@ -160,9 +160,14 @@ export const SHINE_GLSL = /* glsl */ `
     if (w1 > 0.0) n += w1 * illFlocSpiralGN(vec2(rp.y * ref.y * s, ref.x * s * y) / 3.14159265 + w, 2.0 * ref.x * s, 2.0 * ref.y * s, k + 3.3 * (l0 + 1.0));
     return n / sqrt(w1 * w1 + (1.0 - w1) * (1.0 - w1));
   }
+  // A crease of the noise n, zero-mean: its absolute value with the cusp rounded (a soft valley, not a cut line - a
+  // cut line gives a cloud a torn-paper edge at a close stand).
+  float illFlocCrease(float n) {
+    return sqrt(n * n + 0.0144) - 0.31;
+  }
   // A cloud field at rp (xy its place, kpc; S a cloud's width, kpc; k the set's offset; px the view's limit, kpc):
   // x the field to threshold - strokes along the spiral (ref: their lattice) wandering off it, plus a rounder octave,
-  // rms about 0.4; y its lobes - three octaves of creased noise (zero-mean), each shown only where the view resolves
+  // rms about 0.4; y its lobes - three octaves of creased noise (illFlocCrease), each shown only where the view resolves
   // it. The same generator draws the star clouds and the dust's clouds.
   vec2 illFlocCloudField(vec2 rp, vec2 xy, vec2 ref, float S, float k, float px) {
     mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
@@ -173,9 +178,9 @@ export const SHINE_GLSL = /* glsl */ `
     float v2 = smoothstep(1.0, 3.0, 0.18 * S / px);
     float v3 = smoothstep(1.0, 3.0, 0.08 * S / px);
     float lob = 0.0;
-    if (v1 > 0.0) lob += v1 * (abs(illFlocGN(xy / (0.4 * S) + vec2(3.7 + k, 61.1))) - 0.28);
-    if (v2 > 0.0) lob += 0.5 * v2 * (abs(illFlocGN(turn * xy / (0.18 * S) + vec2(27.9, 2.3 + k))) - 0.28);
-    if (v3 > 0.0) lob += 0.25 * v3 * (abs(illFlocGN(xy / (0.08 * S) + vec2(8.3 + k, 14.9))) - 0.28);
+    if (v1 > 0.0) lob += v1 * illFlocCrease(illFlocGN(xy / (0.4 * S) + vec2(3.7 + k, 61.1)));
+    if (v2 > 0.0) lob += 0.35 * v2 * illFlocCrease(illFlocGN(turn * xy / (0.18 * S) + vec2(27.9, 2.3 + k)));
+    if (v3 > 0.0) lob += 0.12 * v3 * illFlocCrease(illFlocGN(xy / (0.08 * S) + vec2(8.3 + k, 14.9)));
     return vec2(base, lob);
   }
   // The dust's clouds at rp, in threads (before the feature's depth and ink): dark clumps with soft lobed edges,
