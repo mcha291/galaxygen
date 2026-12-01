@@ -730,7 +730,7 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 10 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 8 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
