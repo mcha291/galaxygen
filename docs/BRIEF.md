@@ -1,17 +1,15 @@
-# BRIEF — after S112: the Milky Way's long bar, NGC 4414 carved by its dust (D283, BUILD_VIII 133-137)
+# BRIEF — after S113: NGC 4414 lit to its rim, the Milky Way deeper (D284, BUILD_VIII 138-142)
 
-**First, plainly: both pictures took their largest step of this build; each is still short of its goal in tone.**
-**The Milky Way**: the round yellow ball is now a long cream bar from tip to tip, with white fans where the arms leave
-it; the disc fills the frame as the goal's; the pink in groups with bare stretches. **Still unlike:** paler and
-flatter than the goal (the ground between the arms light blue-grey, not dark lavender); the pink magenta, not the
-goal's salmon-red; the bar soft and dim at its ends inside a pale glow; the arms even; **the lanes fewer and fainter
-than the goal's** (a pick took them off the full frame, the next one brought most back); at the close stand the outer
-arcs fainter than S111's. **NGC 4414**: the salt-and-pepper grain is gone - a smooth disc carved by brown dust,
-blue-white cloud round its rim, about two hundred sharp bright points drawn after the bloom (66 by the tool against 97;
-S111 10). **Still unlike:** darker and greyer than the photograph; at the close stand the outer third still lacks
-S111's glittering blue-white cloud; the star clouds flat strokes, not clumps; the dust soft smears up close; the inner
-sparks peach. The second reader found three close-stand losses the lead had passed, then a fourth in the lead's mend;
-the last picks mended two, half of another. The frames: `docs/pictures/s112/`.
+**First, plainly: both pictures moved nearer their goals in one way and further in another.** **NGC 4414**: lit to its
+rim at last by added light, its star clouds soft clumps, the stippled bulge and the ring arcs round the nucleus gone,
+the disc inside the frame fading into a blue-grey haze; by the tool nearer the photograph on its colours, darkness,
+slope and bright points. **Still unlike:** brighter and more even than the photograph; the dust soft and low in
+contrast (arm contrast 1.96 against 2.72); the nucleus a smooth cream glow without the photograph's bright point; the
+rim a clean oval; at the close stand flatter and milkier than S112's. **The Milky Way**: a darker ground with pale
+bands, the first winding an oval from the bar's ends, arms that swell and fork, lanes along every arm, the pink at the
+goal's measured hue, forty sharp bright stars. **Still unlike:** the inner zone a crowded ring of large red-pink
+regions round a long cream bar (by the tool far warmer than the goal), the bar scored by two thin straight lines; the
+ground blue-slate, not lavender; at the close stand the lowest arc gone. The frames: `docs/pictures/s113/`.
 
 ## TWO THINGS ONLY YOU CAN RULE (#238, #239: entered in the register on your word; nothing waits on them)
 - **#238 - a defect in the PHYSICAL look.** At NGC 4414's centre the dust is so thick (optical depth about 97 / 122 /
@@ -23,28 +21,28 @@ the last picks mended two, half of another. The frames: `docs/pictures/s112/`.
   about 50): a correct march hides the nucleus. The illustrative look thins it 2 dex inside 1 kpc. Re-read it or not?
 - Both are carried in `GALAXY_INPUTS.md` section 11 since your "Yes, enter both" (2026-11-24); entering decided neither.
 
-## What S112 changed, and how to see it
+## What S113 changed, and how to see it
 Pull `main`, hard-reload, open the Tuning panel's group Illustrative; or `npm --prefix frontend run look` (8 frames).
-The Milky Way: the bar in added light (hook `glow`, `arms.baradd*`), fans (`skelfan*`), `skelglow`, `framing.scale`
-0.68, `knots.groups`, `lanes.rust`/`lightPow`. NGC 4414: every sprinkle off, `flocShine.ts` (`billow`, `shine`,
-`murk`); sharp points after the bloom (`afterBloom.ts`, `floc.spark*`).
+NGC 4414: `floc.discGlow*`, `floc.shineClump*`, `base.core` 2, `framing.scale` 0.55, the sparks scattered; the old
+spark mode (`floc.sparkSharp`) gone. The Milky Way: the grade, `skeloval` 0.78, `skelswell`, `skelspur*`, `sparkleteal`,
+`baraddside`, `knots.magenta` / `haze`, `lanes.holdFloor` / `barDrawn`, a new feature `brights`.
 
 ## The state (2026-12-01)
-S112 on your renewed mandate: a Fable lead, four lanes (four builders at once for part of it); the lead re-picked the
-tone on the merged head, then two picks on the second reader's findings: the final head 8d09ab3. **No byte
-under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged. GitHub:
-S111's head (run 45417473480) green, 1860 passed; 616f28b's (46638155399) and the close's dispatched. Next: #240, D284.
+S113 straight on from S112's close: a Fable lead, four lanes on a machine you were using (captures took 3 to 5
+minutes; one lane handed back unfinished; three builders at most from here); the lead's picks with a fast capture
+tool; the final head 61caffd4. **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117
+open = 50 + 67, 104 discharged. GitHub: S112's head (46638155399) and `main` at its close (46651053542) green; S113's
+dispatched at the close. Next: #240, D285.
 
 ## Rulings taken on recommendation — yours to re-rule (`BUILD_VIII.md` section 4 is the table)
-1-66 stand (some values re-ruled by later rulings). S112's: 67. your mandate read as 11-23's renewed. 68. four builders
-at once. 69. the lead's tools in a folder outside the repo. 70. the Milky Way's frame 0.68. 71. a `glow` hook. 72. the
-bar in added light, the ball retired. 73. dearer grain and glow band. 74. the pink in groups; two test bounds moved. 75.
-the lanes rust-brown knots, none past 12 kpc. 76. the pink haze built, off; the bar's lanes reverted. 77. NGC 4414's
-sprinkles and blotches off. 78. NGC 4414 darker and bluer outside than the photograph, accepted for now. 79. a pass
-after the bloom in `GalaxyView.tsx`. 80. NGC 4414's 220 sharp points. 81. the Milky Way's tone re-picked on the merged
-head. 82. four plain pictures. 83. fast gates here, the full suite on GitHub. 84. the last pick: the Milky Way's lanes
-lighter and fading faster (the bare lane gone; most lanes at the full frame too), the pink less hot. 85. NGC 4414's
-outer star clouds up, its dust clouds thinner, the sparks inside. 86. the lanes back, read at both ranges.
+1-86 stand (some values re-ruled by later rulings). S113's: 87. run straight on from S112. 88. three builders at most.
+89. capture limits from the environment, a warm-up capture first. 90. the lead's fast capture tool for variants. 91. an
+agent's denied action not done for it. 92. the old spark mode retired. 93. forty bright stars (`brights`). 94. NGC
+4414's sparks faint and scattered. 95. the edge-on bulge control built, at 0. 96. NGC 4414 lit by added light, clouds
+in clumps. 97. `base.core` 2 on NGC 4414. 98. the pink at the goal's hue, its haze on. 99. the lanes held along their
+arm; the bar's lanes from the drawn bar. 100. the first winding from the bar's ends (ruling 59 re-ruled), spurs and
+swells. 101. the Milky Way's tone, the lead's pick. 102. four plain pictures. 103. fast gates here, the full suite on
+GitHub. 104. NGC 4414's framing 0.55 and the second pass's values.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it
@@ -55,6 +53,8 @@ in `git show batch-r:docs/BRIEF.md`); the worktrees on disk, yours to remove or 
 ## The rules said again, and the traps
 - Under `physical` nothing of the layer runs; a moved committed frame is a defect. NO spare sampler in the march; a new
   map plane is a NAMED pure memo; anything on screen edge-on takes the handover. Capture the MERGED head, re-pick it.
-- Judge every pass and every mend at BOTH ranges beside the last session's at full size: S112's lane mend fixed the
-  close stand and took the lanes off the full frame (re-picked). Switch additive terms off before adding a texture; a second pass
-  to a fresh builder; timing tests under load rerun alone; nothing needed later in a temp directory; no full suite here.
+- Judge every pass and every mend at BOTH ranges beside the last session's at full size. What will not light as a
+  multiplier on a faint ground must be ADDED. Switch additive terms off before adding a texture; a second pass to a
+  fresh builder; nothing needed later in a temp directory; no full suite here.
+- The GPU is shared with you: three builders at most, a warm-up capture first, a differing physical frame re-captured
+  once; vitest file by file under load; a test that pins a default moves in the same commit as the default.
