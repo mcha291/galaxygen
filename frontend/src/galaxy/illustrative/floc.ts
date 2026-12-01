@@ -173,12 +173,12 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tangle", label: "tangle", min: 0, max: 3, step: 0.01, unit: "×", default: 0, perTemplate: { ngc_4414: 0 }, about: "How far the threads' plane is pushed about (exactly, over a few spacings), as a share of their spacing: the threads diverge, cross and merge; 0 none. Illustrative." },
   { key: "wispWidth", label: "wisp width", min: 0.1, max: 2, step: 0.01, unit: "×", default: 0.75, about: "The wisps' width as a share of a thread's. Illustrative." },
   { key: "wispRun", label: "wisp run", min: 0.1, max: 2, step: 0.01, unit: "×", default: 0.7, about: "The wisps' run as a share of the threads'. Illustrative." },
-  { key: "meshDepth", label: "dust mesh", min: 0, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 1.4}, about: "The plane style: the depth of a tangled mesh of dust filaments on the edges of cells stretched along the spiral (they fork and join at angles), in full threads; 0 none. Illustrative." },
-  { key: "meshCell", label: "mesh cell", min: 60, max: 2000, step: 10, unit: "pc", default: 300, perTemplate: { ngc_4414: 220 }, about: "A mesh cell's size across the spiral, parsecs: the cream light between the filaments. Illustrative." },
-  { key: "meshWidth", label: "mesh filament", min: 10, max: 300, step: 1, unit: "pc", default: 40, perTemplate: { ngc_4414: 24}, about: "A mesh filament's typical full width at half depth, parsecs (each edge between half and 1.7 of it). Illustrative." },
+  { key: "meshDepth", label: "dust mesh", min: 0, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 1.7}, about: "The plane style: the depth of a tangled mesh of dust filaments on the edges of cells stretched along the spiral (they fork and join at angles), in full threads; 0 none. Illustrative." },
+  { key: "meshCell", label: "mesh cell", min: 60, max: 2000, step: 10, unit: "pc", default: 300, perTemplate: { ngc_4414: 260 }, about: "A mesh cell's size across the spiral, parsecs: the cream light between the filaments. Illustrative." },
+  { key: "meshWidth", label: "mesh filament", min: 10, max: 300, step: 1, unit: "pc", default: 40, perTemplate: { ngc_4414: 45}, about: "A mesh filament's typical full width at half depth, parsecs (each edge between half and 1.7 of it). Illustrative." },
   { key: "meshStretch", label: "mesh stretch", min: 1, max: 2.5, step: 0.05, unit: "×", default: 1.8, about: "How many times longer along the spiral than across a mesh cell is. Illustrative." },
   { key: "meshOpen", label: "mesh open", min: 0, max: 0.95, step: 0.01, unit: "", default: 0.35, perTemplate: { ngc_4414: 0.45 }, about: "The share of the mesh's edges left out: an open, branching mesh with loose ends. Illustrative." },
-  { key: "meshFine", label: "fine mesh", min: 0, max: 2, step: 0.01, unit: "", default: 0.6, perTemplate: { ngc_4414: 1.0 }, about: "A finer mesh (cells and filaments at half the size) as a share of the mesh's depth. Illustrative." },
+  { key: "meshFine", label: "fine mesh", min: 0, max: 2, step: 0.01, unit: "", default: 0.6, perTemplate: { ngc_4414: 0.3 }, about: "A finer mesh (cells and filaments at half the size) as a share of the mesh's depth. Illustrative." },
   { key: "meshKnot", label: "mesh knots", min: 0, max: 3, step: 0.01, unit: "", default: 0.8, about: "The dark clumps where three of the mesh's edges meet, as a share of a filament's depth. Illustrative." },
   { key: "meshBroad", label: "broad mesh", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 1.0 }, about: "A coarser mesh (cells twice the size, soft filaments two and a half times as wide) as a share of the mesh's depth: the broad lanes. Illustrative." },
   { key: "meshFollow", label: "mesh on the dust", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How far the mesh gathers where the drawn dust is (the map's threads and lanes within 150 pc); 0 alike everywhere. Illustrative." },
@@ -192,7 +192,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "meshHaze", label: "lane smoke", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.4}, about: "A soft mottled brown smoke over the mesh's arcs (the broad lanes the filaments lie in), in full threads; 0 none. Illustrative." },
   { key: "meshPiece", label: "mesh patches", min: 100, max: 5000, step: 10, unit: "pc", default: 1200, about: "The size of the noise that breaks the mesh into patches with clear disc between, parsecs. Illustrative." },
   { key: "meshGaps", label: "mesh gaps", min: 0, max: 1, step: 0.01, unit: "", default: 0.4, perTemplate: { ngc_4414: 0.27}, about: "The level of the patches' noise under which the mesh is left out: higher, more clear disc. Illustrative." },
-  { key: "meshWarp", label: "mesh wiggle", min: 0, max: 1.5, step: 0.01, unit: "×", default: 0.4, about: "How far the mesh's plane is pushed about, as a share of a cell: its filaments bend. Illustrative." },
+  { key: "meshWarp", label: "mesh wiggle", min: 0, max: 1.5, step: 0.01, unit: "×", default: 0.4, perTemplate: { ngc_4414: 1.0 }, about: "How far the mesh's plane is pushed about, as a share of a cell: its filaments bend. Illustrative." },
   { key: "taper", label: "taper", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How far a thread thins toward the ends of its piece; 0 an even width to the end. Illustrative." },
   // S107 (builder NGC): ALL the plane style's dust - the map's threads and the march's mesh alike - gathered on the mesh's
   // arcs (one field), with clear zones of starlight between them; drawn in the march (no rebuild).
@@ -226,7 +226,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "coreShare", label: "dark cores", min: 0, max: 0.6, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.35 }, about: "The share of a lane in dark cores, where the mesh keeps its full depth and more; 0 none. Illustrative." },
   { key: "coreSize", label: "dark core size", min: 30, max: 1000, step: 5, unit: "pc", default: 150, perTemplate: { ngc_4414: 140 }, about: "The size of the noise that places the dark cores, parsecs. Illustrative." },
   { key: "coreDepth", label: "dark core depth", min: 0, max: 5, step: 0.05, unit: "×", default: 2, perTemplate: { ngc_4414: 4 }, about: "The mesh's depth in a core as a multiple of its full depth. Illustrative." },
-  { key: "laneWisps", label: "lane wisps", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.8 }, about: "Fine wisps leaving a lane's edges at an angle, in full threads; 0 none. Illustrative." },
+  { key: "laneWisps", label: "lane wisps", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.3 }, about: "Fine wisps leaving a lane's edges at an angle, in full threads; 0 none. Illustrative." },
   { key: "grainReach", label: "grain reach", min: 0.3, max: 1.5, step: 0.01, unit: "× outer", default: 1, perTemplate: { ngc_4414: 0.8 }, about: "How far the light's grain and puffs reach, as a multiple of the network's outer radius (they fade over its outer quarter): the disc's rim left smooth. Illustrative." },
   { key: "wispAngle", label: "lane wisp angle", min: 0, max: 80, step: 1, unit: "°", default: 35, about: "The wisps' angle to their lane, degrees. Illustrative." },
   // S109 (builder B): the disc's radial fall-off and the dust's broad bands, drawn in the march (uniforms, no rebuild).
@@ -306,6 +306,8 @@ const CONTROLS: readonly IllControl[] = [
   { key: "blotReach", label: "blotches reach", min: 0, max: 20, step: 0.1, unit: "kpc", default: 0, perTemplate: { ngc_4414: 2.0}, about: "The blotches (and the lanes' smooth veil giving way to them) are full inside 0.7 of this radius and gone at it, kpc, the lanes as drawn outside; 0 everywhere. (S111) Illustrative." },
   { key: "blotEdge", label: "blotch edge", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 1 }, about: "How firm a blotch is: 0 a soft sum fading out, 1 a dark body to a soft rim with clear disc between the pieces. (S111) Illustrative." },
   { key: "blotFine", label: "small blotches", min: 0, max: 2, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 1.2 }, about: "The smaller blotches (a third and a ninth of the size) as a share of the largest; 0 none. (S111) Illustrative." },
+  // S112 (C): the light carved - the swells, the star clouds and the dust's clouds (flocShine.ts).
+  ...SHINE_CONTROLS,
   { key: "lumpVary", label: "cloud strength spread", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, perTemplate: { ngc_4414: 0.7 }, about: "How far the clouds differ in brightness one from the next; 0 all alike. (S111) Illustrative." },
   // S110 (B2): the disc's hue - red taken off the disc's light outside the nucleus, so a salmon-orange reads yellow-tan.
   { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.05}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
@@ -327,8 +329,6 @@ const CONTROLS: readonly IllControl[] = [
   { key: "sparkCore", label: "sharp spark core", min: 0.2, max: 3, step: 0.05, unit: "px", default: 0.6, perTemplate: { ngc_4414: 0.5 }, about: "A sharp spark's core, its gaussian radius in pixels of a 1024 px frame. (S111) Illustrative." },
   { key: "sparkHalo", label: "sharp spark halo", min: 0, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "A faint halo of the spark's own, three cores wide; 0 none. (S111) Illustrative." },
   { key: "sparkCross", label: "sharp spark cross", min: 0, max: 3, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "A faint four-ray cross along the frame's axes (the photograph's brightest stars have one); 0 none. (S111) Illustrative." },
-  // S112 (C): the light carved - the swells and the star clouds (flocShine.ts).
-  ...SHINE_CONTROLS,
 ];
 
 const DEFAULTS: Readonly<Record<string, number>> = Object.fromEntries(CONTROLS.map((c) => [c.key, c.default]));
@@ -1073,6 +1073,8 @@ ${SHINE_GLSL}
       }
     }
     if (band.x != 1.0) av *= band.x;
+    // S112 (C): the dust's clouds (flocShine.ts), in the ink, over the lanes and the mesh.
+    if (illFlocStyle > 0.5 && illFlocMkA.x > 0.0) av += illFlocDepth * illFlocInk * illFlocMurk(rp, band);
     // S112 (C): the drawn dust's transmission (the middle channel's), which cuts the star clouds.
     float dustT = 1.0;
     if (av > 0.0) {

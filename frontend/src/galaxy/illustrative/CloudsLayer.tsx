@@ -70,7 +70,26 @@ const SPARK_FRAGMENT = /* glsl */ `
   }
 `;
 
+/**
+ * S112 (C): the view's pixel for the light's detail limit (flocShine.ts illFlocPx) - the tangent of one pixel's angle,
+ * from the lens and the canvas. Written in place (the march holds the array); a change moves the runtime's version,
+ * which the march's settings key reads, so the field is drawn again at the new limit.
+ */
+function useFlocView(runtime: IllLayerProps["runtime"]) {
+  useFrame(({ camera, gl }) => {
+    const fov = (camera as { fov?: number }).fov;
+    const tall = gl.getDrawingBufferSize(VIEW_BUFFER).y;
+    if (typeof fov !== "number" || !(fov > 0) || !(tall > 0)) return;
+    const pixel = (2 * Math.tan((fov * Math.PI) / 360)) / tall;
+    if (Math.abs(pixel - FLOC_VIEW[0]) <= 1e-3 * pixel) return;
+    FLOC_VIEW[0] = pixel;
+    (runtime as { version: number }).version += 1;
+  });
+}
+const VIEW_BUFFER = new Vector2();
+
 export default function CloudsLayer({ params, runtime, context, knotsGain, dust }: IllLayerProps) {
+  useFlocView(runtime);
   const shape = shapeOf(params);
   const cloud = cloudShapeOf(params);
   // S109 (B2): the clouds thinned by the disc's fall-off (floc.ts cloudThin), its values in the key.
@@ -168,19 +187,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   const gl = useThree((s) => s.gl);
   const latest = useRef(params);
   latest.current = params;
-  useFrame(({ camera }) => {
-    // S112 (C): the view's pixel for the light's detail limit (flocShine.ts illFlocPx): the tangent of one pixel's
-    // angle, from the lens and the canvas. Written in place (the march holds the array); a change moves the runtime's
-    // version, which the march's settings key reads, so the field is drawn again at the new limit.
-    const fov = (camera as { fov?: number }).fov;
-    const tall = gl.getDrawingBufferSize(SPARK_BUFFER).y;
-    if (typeof fov === "number" && fov > 0 && tall > 0) {
-      const pixel = (2 * Math.tan((fov * Math.PI) / 360)) / tall;
-      if (Math.abs(pixel - FLOC_VIEW[0]) > 1e-3 * pixel) {
-        FLOC_VIEW[0] = pixel;
-        (runtime as { version: number }).version += 1;
-      }
-    }
+  useFrame(() => {
     if (!sharpPoints) return;
     const p = latest.current;
     const u = (sharpPoints.material as ShaderMaterial).uniforms;
