@@ -144,6 +144,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "followFrom", label: "follow: no ink below", min: 0, max: 3, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.6 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
   { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 1.0 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
+  { key: "barBreaks", label: "bar lanes' breaks", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, about: "About this share of each bar lane's length broken away, its pieces tapering into the breaks; 0 unbroken. Illustrative (S114)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 

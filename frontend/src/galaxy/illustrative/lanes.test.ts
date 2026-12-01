@@ -313,3 +313,18 @@ describe("the lanes following the arm's drawn light (S114, B)", () => {
     expect(g.indexOf("illLanesFollow.x > 0.0")).toBeLessThan(g.indexOf("if (illLanesMottle > 0.0)"));
   });
 });
+
+describe("the bar lanes' breaks (S114, B)", () => {
+  const bar = { halfLength: 4, axisRatio: 0.4, angle: 0.5 };
+  it("leave the map as it was at 0 and break the bar lanes above it", () => {
+    const g = { ...geometry([]), bar };
+    const a = buildLaneMap(g, { ...PLAIN, barDepth: 1 }, 300, 600);
+    expect(buildLaneMap(g, { ...PLAIN, barDepth: 1, barBreaks: 0 }, 300, 600).data).toEqual(a.data);
+    const b = buildLaneMap(g, { ...PLAIN, barDepth: 1, barBreaks: 0.4 }, 300, 600);
+    let inkA = 0;
+    let inkB = 0;
+    for (let i = 0; i < a.data.length; i++) { inkA += a.data[i]; inkB += b.data[i]; }
+    expect(inkB).toBeLessThan(0.9 * inkA);
+    expect(inkB).toBeGreaterThan(0.2 * inkA);
+  }, 30_000);
+});
