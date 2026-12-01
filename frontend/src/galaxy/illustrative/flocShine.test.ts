@@ -55,7 +55,7 @@ describe("the light carved (S112, lane C)", () => {
   it("declares every uniform above its first use, no sampler, and no screen derivative (the GLSL is in vertex shaders too)", () => {
     const glsl = floc.glsl ?? "";
     expect(glsl).toContain(SHINE_GLSL);
-    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
+    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocShG", "illFlocDiscA", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
       const declared = glsl.indexOf(`uniform vec4 ${name};`);
       expect(declared, name).toBeGreaterThanOrEqual(0);
       const used = glsl.replace(`uniform vec4 ${name};`, " ".repeat(`uniform vec4 ${name};`.length)).indexOf(name);
@@ -94,6 +94,29 @@ describe("the light carved (S112, lane C)", () => {
     expect(glsl.indexOf("float illFlocFallT(")).toBeLessThan(glsl.indexOf("vec3 illFlocShine("));
     expect(glsl.indexOf("uniform vec4 illFlocShF;")).toBeLessThan(glsl.indexOf("float illFlocClumps("));
     expect(glsl.indexOf("float illFlocClumps(")).toBeLessThan(glsl.indexOf("vec3 illFlocShine("));
+  });
+
+  it("adds the disc's light through the glow hook on NGC 4414 only: a function of the radius alone, ended at its radius (S113)", () => {
+    expect(floc.hooks?.glow).toBe("illFlocDiscGlow");
+    // Off on the Milky Way and on another style: the hook adds vec3(0.0), and the sum of the glows is the others' own.
+    expect(values("milky_way").illFlocDiscA[0]).toBe(0);
+    const lattice = floc.uniforms!({ ...paramsOf(floc, illDefaults("ngc_4414")), style: 0 }, { template: "ngc_4414", frame: null }) as Record<string, number[]>;
+    expect(lattice.illFlocDiscA[0]).toBe(0);
+    const ngc = values("ngc_4414");
+    expect(ngc.illFlocDiscA[0]).toBeGreaterThan(0);
+    // The light ends inside the network's outer radius, and no star cloud stands beyond the clouds' end.
+    const d = illDefaults("ngc_4414");
+    expect(ngc.illFlocShG[3]).toBe(d["floc.discGlowTo"]);
+    expect(d["floc.discGlowTo"]).toBeLessThan(d["floc.outerRadius"]);
+    expect(ngc.illFlocShG[2]).toBe(d["floc.shineEnd"]);
+    const body = SHINE_GLSL.slice(SHINE_GLSL.indexOf("vec3 illFlocDiscGlow(vec2 rp) {"), SHINE_GLSL.indexOf("vec3 illFlocShine("));
+    expect(body).toContain("if (illFlocDiscA.x <= 0.0 || r >= rHi) return vec3(0.0);");
+    // Read at every step of the march: no noise, no map read, no view (the costly terms stay in the veil, once a ray).
+    expect(body.replace(/\/\/.*$/gm, "")).not.toMatch(/illFlocGN|illFlocVN|illFlocHash|illMap|illFlocPx|illFlocClumps/);
+    expect(body).toContain("1.0 - smoothstep(0.75 * illFlocShG.w, illFlocShG.w, r)");
+    // The clouds' end and the body's share, in the star clouds' term.
+    expect(SHINE_GLSL).toContain("(1.0 - smoothstep(0.84 * illFlocShG.z, illFlocShG.z, r))");
+    expect(SHINE_GLSL).toContain("mix(6.0 * (1.0 - exp(-e / 6.0)), 1.0, illFlocShG.y)");
   });
 
   it("fades every octave by the view's pixel, and moves with a rerolled seed", () => {
