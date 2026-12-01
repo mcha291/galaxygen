@@ -1475,7 +1475,8 @@ in groups with bare stretches, pink-magenta with white cores; the lanes broken r
 with their arm, none on the outer arcs. **NGC 4414**: every sprinkle term switched off - the light smooth, the detail in
 the dust ("carved, not painted"); soft swells, star clouds cut by the dust, soft dark dust clumps (`flocShine.ts`);
 S111's blotches off; about two hundred sharp bright points drawn after the bloom (`afterBloom.ts`, `sharpSparks.ts`).
-Every illustrative frame moved; the four of 616f28b are committed as plain pictures in `docs/pictures/s112/` (ruling
+Every illustrative frame moved. On the second reader's findings (section 57) the lead took a last pick (feb5433,
+rulings 84 and 85; section 58); the four of feb5433 are committed as plain pictures in `docs/pictures/s112/` (ruling
 82; sha256 in D283).
 
 ## 55. The yardstick on S112's frames
@@ -1488,10 +1489,12 @@ px) and on S111's committed ones (which reproduce section 50's rows to the last 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GOAL `milky_way` | −0.354 (−0.459 / −0.813) | 0.052 | 0.194 | 0.059 | 0.107 | 2 | 1.83 | 0.0066 | −1.99 | 518 | 1 (set) | 2006 |
 | illustrative, S111 | −0.279 (−0.502 / −0.780) | 0.053 | 0.075 | 0.062 | 0.112 | 4 | 1.97 | 0.0066 | −2.12 | 641 | 1 (set) | 342 |
-| **illustrative, S112** | −0.317 (−0.548 / −0.865) | 0.055 | 0.093 | 0.053 | 0.107 | 4 | 1.90 | 0.0091 | −1.93 | 664 | 1 (set) | 379 |
+| **illustrative, S112 final (feb5433)** | −0.318 (−0.551 / −0.869) | 0.055 | 0.093 | 0.054 | 0.109 | 4 | 1.92 | 0.0062 | −1.98 | 678 | 1 (set) | 379 |
+| S112 at 616f28b | −0.317 (−0.548 / −0.865) | 0.055 | 0.093 | 0.053 | 0.107 | 4 | 1.90 | 0.0091 | −1.93 | 664 | 1 (set) | 379 |
 | GOAL `ngc_4414` (the tool's geometry) | −0.274 (+0.508 / +0.234) | 0.099 | 0.068 | 0.055 | 0.068 | 1 | 2.72 | 0.157 | −2.09 | 97 | 0.512 | 664 |
 | illustrative, S111 | −0.423 (+0.572 / +0.149) | 0.093 | 0.054 | 0.039 | 0.034 | 1 | 2.03 | 0.209 | −2.02 | 10 | 0.471 | 470 |
-| **illustrative, S112** | −0.318 (+0.605 / +0.287) | 0.072 | 0.068 | 0.051 | 0.046 | 1 | 2.09 | 0.245 | −2.33 | 66 | 0.493 | 427 |
+| **illustrative, S112 final (feb5433)** | −0.347 (+0.613 / +0.266) | 0.069 | 0.076 | 0.057 | 0.045 | 2 | 2.17 | 0.253 | −2.40 | 66 | 0.481 | 444 |
+| S112 at 616f28b | −0.318 (+0.605 / +0.287) | 0.072 | 0.068 | 0.051 | 0.046 | 1 | 2.09 | 0.245 | −2.33 | 66 | 0.493 | 427 |
 
 **The Milky Way.** Nearer than S111 on the colour step (−0.317 against the goal's −0.354; S111 −0.279), on A₂ (0.093
 against 0.194; S111 0.075: the long bar carries two-fold power), the arm contrast (1.90 against 1.83; S111 1.97) and the
@@ -1567,3 +1570,43 @@ and at its close stand the lanes are darker and the outer arcs fainter than S111
 has had: the grain is gone and the dust carries the picture, with sharp bright points at last; but it is darker and
 greyer than the photograph, most of all in its outer half and at the close stand, where the blue-white cloud S111 had
 is lost.
+
+## 58. The last picks on the second reading, and the final head feb5433
+
+**The lead's picks** (defaults only; rulings 84 and 85). The lead agreed with the three close-stand findings of
+section 57, none of which its own reading had named, and picked from four variants of each at both ranges. The bare
+lane: the lead's earlier `lanes.depth` 2 had darkened every lane and a lane kept its ink where its arm's light was
+already low - `depth` 1.6, `lightPow` 4.5 (a lane fades faster with its arm's light), `outerRadius` 11. The outer
+arcs: not mended, and not meant to be (the goal's outermost arms are sparse stipple with no band) - a stated loss at
+the close stand. NGC 4414's outer third: `shineOuter` 0.15 -> 0.6, `shine` 2.6 -> 3.6, `murk` 0.3 -> 0.15. Of the
+smaller points: the pink a little less hot (`magenta` 0, `sat` 1.4) and the sparks kept off the sky (`sparkTo` 8.5).
+
+**The second reading of feb5433 beside 616f28b** (the four changed frames at full size; the Milky Way's central 60 %
+beside the goal's; the edge-on frames, whose bytes changed too, at 600 px).
+
+- **The Milky Way's close stand: a gain.** The bare lane in the top right is gone but for a faint trace; the lane on the
+  nearer outer arc is a faint trace, not a scratch; the inner lanes lighter and still there; the outer arcs as faint as
+  at 616f28b.
+- **The Milky Way's full frame: a loss.** Most of the lanes are gone at this range. At 616f28b brown broken lanes ran
+  along every mid arc; at feb5433 only faint traces stay on the inner windings, where the goal has many. The faster
+  fade with the arm's light takes a lane wherever its arm is only moderately bright, which at this range is most of
+  them. The tool agrees in its way: the dark fraction fell from 0.0091 to 0.0062 (the goal's 0.0066), the lanes' ink
+  gone. The pink a wash: a shade less hot, still magenta.
+- **NGC 4414's full frame: a gain.** Blue-white cloud patches round the rim, nearer the photograph; fewer sparks on the
+  sky. The disc reaches a little further toward the left edge (lit pixels in the leftmost five columns 9 % -> 14 %;
+  S111's 18 %, at a threshold of 12 levels over the sky).
+- **NGC 4414's close stand: a small gain.** The outer third is brighter and bluer, with patches of blue-white cloud
+  (mean encoded luminance 61.3 -> 64.4), but it still has no glitter and is still darker than S111's; two tight clumps
+  of near-equal white sparks now stand out more.
+- **Edge-on:** both read as 616f28b's.
+
+By the tool (section 55's table) the last pick moved the Milky Way nearer on the slope (−1.98 against −1.99) and the
+dark fraction, and NGC 4414 a little nearer on the outer colour (+0.266), the colour step (−0.347) and the arm contrast
+(2.17), a little further on the dark fraction (0.253) and the slope (−2.40); its dominant m is now 2 (A₂ 0.076 against
+A₁ 0.069).
+
+**The distance, plainly, at the final head.** The Milky Way: a long cream bar, fans, the disc at the goal's size, the
+pink in groups - its largest step since S109 - but paler and flatter than the goal, its pink magenta, and at the full
+frame nearly without lanes since the last pick. NGC 4414: the grain gone and the dust carrying the picture, sharp
+bright points, blue-white cloud round the rim; darker and greyer than the photograph, its close stand's outer third
+still without S111's glittering cloud.
