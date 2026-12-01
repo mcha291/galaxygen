@@ -350,12 +350,16 @@ export interface LaneShape {
   bandReach?: number;
   /** S113 (B): the bar lanes along the DRAWN bar (arms.ts barAddUniforms: its half-length, axis ratio and angle) in place of the model's; absent or 0 the model's. */
   barDrawn?: number;
+  /** S113 (B): the half-width of a break's edge in the breaking noise (absent 0.1, as before): wider, each piece tapers into its break. */
+  gapSoft?: number;
+  /** S113 (B): on the skeleton, a lane fades over `taper` at its ridge's two ends (as the model's pieces do); absent or 0 no fade. */
+  skelTaper?: number;
 }
 
 export const SHAPE_KEYS: readonly (keyof LaneShape)[] = [
   "offset", "width", "strands", "spread", "wiggle", "wiggleLength", "braidLength", "gaps", "gapLength", "clump", "envelope", "followGas", "taper",
   "innerRadius", "outerRadius", "featherSpacing", "featherLength", "featherPitch", "featherDepth", "fray", "barDepth", "barOffset", "barWidth", "barCurve", "barReach", "seed", "trace", "skeleton", "barCurl",
-  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn",
+  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn", "gapSoft", "skelTaper",
 ];
 
 /** What the map is drawn from: the ridges, the gas contrast to weigh them by, and the bar. */
@@ -691,7 +695,9 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
     const v = 0.6 * laneNoise(s / shape.gapLength, chainKey) + 0.4 * laneNoise(s / (0.7 * shape.gapLength) + 5.3, key);
     // A lane's second and later strands are broken more than its first.
     const at = cut + 0.22 * Math.max(0, k);
-    return smoothstep(at - 0.1, at + 0.1, v);
+    // S113 (B): `gapSoft` the half-width of the break's edge in the noise (0.1 as before): wider, a piece tapers to its break.
+    const soft = Math.max(0.01, shape.gapSoft ?? 0.1);
+    return smoothstep(at - soft, at + soft, v);
   };
   // Knots and threads: a swell over 0.7 kpc and a finer one over 0.18 kpc.
   const swell = (k: number, s: number) => {

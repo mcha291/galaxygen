@@ -133,6 +133,8 @@ const CONTROLS: readonly IllControl[] = [
   { key: "holdFloor", label: "skeleton lanes: full ink above strength", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0 }, about: "On the skeleton, a lane at its full depth wherever its ridge's strength passes this floor (fading in from half of it), in place of the arm-light power above; 0 the power. Illustrative (S113)." },
   { key: "bandReach", label: "skeleton lanes: kept to the band", min: 0, max: 4, step: 0.05, unit: "widths", default: 0, perTemplate: { milky_way: 0 }, about: "On the skeleton, an arm's lane cut away where it leaves its arm's band: gone this many of the arm's widths from its crest, whole within 0.6 of that; 0 no cut. Illustrative (S113)." },
   { key: "barDrawn", label: "bar lanes on the drawn bar", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0 }, about: "1: the bar's lanes laid along the bar as the arms draw it in added light (its length and slimness, arms.baraddlen and baraddq); 0 along the model's bar. Illustrative (S113)." },
+  { key: "gapSoft", label: "breaks' taper", min: 0.01, max: 0.6, step: 0.01, unit: "", default: 0.1, about: "How gradually a lane's piece fades into its break (the half-width of the break's edge in the breaking noise): 0.1 as before, higher a longer taper, lower a blunt end. Illustrative (S113)." },
+  { key: "skelTaper", label: "skeleton lanes: tapered ends", min: 0, max: 1, step: 1, unit: "", default: 0, about: "1: on the skeleton, a lane fades over the end taper at both ends of its ridge; 0 none (as before). Illustrative (S113)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -161,7 +163,7 @@ const mapPlane = memoOn((frame: unknown, template: unknown, skelJson: unknown, b
   if (shape.trace >= 0.5) g.traced = tracedFor(frame as IllFrame, (template as string | null) ?? null, ridgeStep(shape));
   if ((shape.skeleton ?? 0) >= 0.5 && typeof skelJson === "string") {
     const params = JSON.parse(skelJson) as SkeletonParams;
-    g.skeleton = skeletonRidges(frame as IllFrame, params, ridgeStep(shape), shape.spurDepth ?? 1, shape.lightPow ?? 1, shape.lanePatch ?? 0, shape.holdFloor ?? 0);
+    g.skeleton = skeletonRidges(frame as IllFrame, params, ridgeStep(shape), shape.spurDepth ?? 1, shape.lightPow ?? 1, shape.lanePatch ?? 0, shape.holdFloor ?? 0, (shape.skelTaper ?? 0) >= 0.5);
     if ((shape.bandReach ?? 0) > 0) g.bandMask = bandMaskOf(frame as IllFrame, params, shape.bandReach ?? 0);
   }
   // S113 (B): the bar lanes on the drawn bar (the arms' added bar: lanes.ts drawnBarKey).
@@ -215,12 +217,12 @@ export const lanesSkeletonKey = (context: IllContext): string => {
  * The arm skeleton's ridges as lanes' ridges (S106, B3): each arm's crest sampled every `step` kpc (skeleton.ts
  * ridgeLine), its strength the depth's weight; `params` the skeleton's (armsSkeleton.ts skeletonParamsOf).
  */
-export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: number, spurDepth = 1, lightPow = 1, patchPow = 0, holdFloor = 0): Ridge[] | null {
+export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: number, spurDepth = 1, lightPow = 1, patchPow = 0, holdFloor = 0, taper = false): Ridge[] | null {
   const sk = lanesSkeleton(frame, JSON.stringify(params));
   if (!sk) return null;
   return sk.arms.map((a, k) => {
     const l = ridgeLine(a, step, sk);
-    const r = ridgeOfPoints(2000 + k, l.x, l.y, 0.3, false, false);
+    const r = ridgeOfPoints(2000 + k, l.x, l.y, 0.3, taper, taper);
     // S110 (A2): a spur's lane at spurDepth of an arm's (1: as any arm, the bytes as before).
     r.weight = Float32Array.from(l.strength);
     // S112 (B): the lane fading with its arm's light - the ridge's strength to `lightPow` (1 as before) and the arm's
