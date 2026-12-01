@@ -455,7 +455,8 @@ describe("the plane style with no threads drawn keys only on what it reads (S107
   });
 
   it("changes no byte of the plane when any value outside the light's is moved (every shaping key, at a smaller map)", () => {
-    const base = shapeOf(P4414);
+    // S112 (C): the cloud points held on (NGC 4414's count is 0 since S112), so their glow is still read here.
+    const base = shapeOf({ ...P4414, cloudCount: 15000 });
     const at = (s: FlocShape) => buildNetChannel(G, s, 300, 240);
     const want = at(base);
     const read = new Set<string>();
@@ -575,9 +576,10 @@ describe("the star-cloud field, the glow, the opaque ink, the bands' breaks (S10
     expect(glsl).toContain("illFlocHash(vec2(id + 3.1 * illFlocScC.w, 7.3))");
     expect(glsl).not.toContain("3.1 * illFlocBandA.w");
   });
-  it("draws on NGC 4414 the heaps, the opaque ink, the bands' inner breaks and the glow's cusp", () => {
+  it("draws on NGC 4414 the opaque ink, the bands' inner breaks and the glow's cusp; the heaps built and off since S112", () => {
     const ngc = fallBandUniforms(own("ngc_4414"));
-    expect(ngc.illFlocScA[0]).toBeGreaterThan(0);
+    expect(ngc.illFlocScA[0]).toBe(0);
+    expect(fallBandUniforms({ ...own("ngc_4414"), scAmt: 2.6 }).illFlocScA[0]).toBeGreaterThan(0);
     expect(ngc.illFlocFallB[3]).toBeGreaterThan(0);
     expect(ngc.illFlocBandD[2]).toBeLessThan(1);
     expect(ngc.illFlocGlow[0]).toBeLessThan(2);
@@ -634,8 +636,9 @@ describe("the light's lumps, the disc's yellow and the sparks (S110, builder B2)
     expect(fallBandUniforms(base).illFlocScC[2]).toBe(0);
     expect(fallBandUniforms({ ...base, seed: base.seed + 7 }).illFlocScC[2]).not.toBe(0);
   });
-  it("gives NGC 4414 lumps on a warped plane with no lattice of one size, and a yellower disc", () => {
-    const u = fallBandUniforms(own("ngc_4414"));
+  it("builds lumps on a warped plane with no lattice of one size (off on NGC 4414 since S112), and gives it a yellower disc", () => {
+    expect(fallBandUniforms(own("ngc_4414")).illFlocLumpA[0]).toBe(0);
+    const u = fallBandUniforms({ ...own("ngc_4414"), lumps: 1 });
     expect(u.illFlocLumpA[0]).toBeGreaterThan(0);
     expect(u.illFlocLumpA[1]).toBeGreaterThan(0.05);
     expect(u.illFlocTan[0]).toBeGreaterThan(0);
