@@ -223,8 +223,11 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     expect(ms).toBeLessThan(300);
     expect(placeOnSkeleton(sk, local)).toEqual(a);
     const nebulae = a.filter((r) => r.kind === 0);
-    // About `total`: fewer where the gaps leave no room on the ridges.
-    expect(nebulae.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
+    // About `total`: fewer where the gaps leave no room on the ridges. (S114: this skeleton lies wholly inside the
+    // Milky Way's inner zone, thinned there by innerGroups and innerKeep - the count is read without that thinning.)
+    const outer = placeOnSkeleton(sk, { ...local, innerGroups: 0, innerKeep: 1 }).filter((r) => r.kind === 0);
+    expect(nebulae.length).toBeLessThan(0.75 * outer.length);
+    expect(outer.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
     expect(nebulae.length).toBeLessThan(1.2 * local.total + 40);
     let inner = 0;
     let inside = 0;

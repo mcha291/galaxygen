@@ -48,7 +48,7 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "grain", label: "mottle grain", min: 20, max: 600, step: 5, unit: "pc", default: 150, about: "The size of the mottle's patches, parsecs (a finer set a third of it rides on them). Illustrative." },
   {
-    key: "offset", label: "lane offset", min: -400, max: 800, step: 5, unit: "pc", default: 80, perTemplate: { milky_way: 160, ngc_4414: 60 },
+    key: "offset", label: "lane offset", min: -400, max: 800, step: 5, unit: "pc", default: 80, perTemplate: { milky_way: 80, ngc_4414: 60 },
     about: "How far to the inner (concave) side of an arm's ridge the lane's centre line lies, parsecs; below 0 the outer side. Illustrative.",
   },
   {
@@ -138,11 +138,11 @@ const CONTROLS: readonly IllControl[] = [
   // S114 (B): the ink following the arm's drawn light in the shader (the arms' band share, the shared map's B), so no
   // lane stands bare of its arm; the drawn bar's lanes exempt.
   { key: "follow", label: "lanes follow the arm's light", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "A lane's depth scaled by the light the arms draw at its place (their band's share, grain included) by this share: full where its arm is bright, fading with it, gone where no arm is drawn; the drawn bar's own lanes exempt; 0 none. Illustrative (S114)." },
-  { key: "followLight", label: "follow: the arms' drawn light", min: 0, max: 1, step: 1, unit: "", default: 0, about: "1: the following reads the arms' drawn light multiplier at the lane's place (the band against its ring, the fades, the core's dimming); 0: the band's share alone. Illustrative (S114)." },
-  { key: "followScale", label: "follow: the disc's light scale", min: 0, max: 10, step: 0.05, unit: "kpc", default: 0, about: "The light read by the following times the disc's own fall with radius, an exponential of this scale length, kpc (1 at the radius below); 0 none. Illustrative (S114)." },
+  { key: "followLight", label: "follow: the arms' drawn light", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "1: the following reads the arms' drawn light multiplier at the lane's place (the band against its ring, the fades, the core's dimming); 0: the band's share alone. Illustrative (S114)." },
+  { key: "followScale", label: "follow: the disc's light scale", min: 0, max: 10, step: 0.05, unit: "kpc", default: 0, perTemplate: { milky_way: 5 }, about: "The light read by the following times the disc's own fall with radius, an exponential of this scale length, kpc (1 at the radius below); 0 none. Illustrative (S114)." },
   { key: "followAt", label: "follow: the disc's light at 1", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8, about: "The radius at which that exponential is 1, kpc. Illustrative (S114)." },
-  { key: "followFrom", label: "follow: no ink below", min: 0, max: 3, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.05 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
-  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 0.4 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
+  { key: "followFrom", label: "follow: no ink below", min: 0, max: 3, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.6 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
+  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 1.0 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
