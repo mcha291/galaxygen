@@ -266,7 +266,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.6, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.7, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -578,7 +578,7 @@ export const arms: IllFeature = {
       about: "The skeleton's ridge width grows outward as (R / 8 kpc) to this power (held within 0.4-2.5 of the ridge width), so the arms keep one share of their spacing, which grows outward; 0 one width throughout. Illustrative (S109).",
     },
     {
-      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0,
+      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1.2 },
       about: "The two major arms' band (glow, grain, and what reads the skeleton) widened by 1 + this where they leave the bar's tips, eased back to the arm's own width along the next turns (below); 0 none. Illustrative (S112).",
     },
     {
@@ -590,7 +590,7 @@ export const arms: IllFeature = {
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
-      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1,
+      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.4 },
       about: "The arms' glow drawn this many times the skeleton's ridge width (the lanes and the pink regions keep the ridge's own): above 1 a broad soft band under the grain. Illustrative (S112).",
     },
     {
@@ -610,7 +610,7 @@ export const arms: IllFeature = {
       about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
-      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1,
+      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.15 },
       about: "The skeleton's grain laid across this many times its band's width (its crest and shoulder widened together): above 1 the stipple over the band's whole width. Illustrative (S112).",
     },
     {
