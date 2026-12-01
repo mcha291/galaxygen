@@ -57,6 +57,16 @@ export function skeletonParamsOf(p: IllParams): SkeletonParams {
   };
 }
 
+/**
+ * S112 (A): the skeleton as the glow's band draws it - every arm `glow` times as wide (arms.skelglow), so the glow can
+ * be a broad band while the lanes and the regions, which read the skeleton's own widths, keep theirs. The skeleton
+ * itself at 1 (the same object: the same bytes).
+ */
+export function glowSkeleton(sk: Skeleton | null, glow: number): Skeleton | null {
+  if (!sk || !(glow > 0) || glow === 1) return sk;
+  return { ...sk, width: sk.width * glow, arms: sk.arms.map((a) => ({ ...a, width: a.width * glow })) };
+}
+
 /** Whether the arms' marks read the skeleton (the `skeleton` switch). */
 export const skeletonOn = (p: IllParams): boolean => (p.skeleton ?? 0) >= 0.5;
 

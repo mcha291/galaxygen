@@ -25,7 +25,7 @@ import { FLAG_RINGS, YOUNG_CAP, barFade, armContrast, armMap, armPlanes, armShar
 import type { IllContext, IllFeature, IllFrame, IllLayerProps, IllParams } from "./feature";
 import { ILL_MAP, ILL_MAP_CHANNELS, memoHeld, memoOn, wouldBuild } from "./feature";
 import { barAngle } from "./lanesMap";
-import { SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, contrastPlane, meanSamples, skeletonMemo, skeletonOn, skeletonPlanes } from "./armsSkeleton";
+import { SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, contrastPlane, glowSkeleton, meanSamples, skeletonMemo, skeletonOn, skeletonPlanes } from "./armsSkeleton";
 import type { Skeleton } from "./skeleton";
 
 /** The /api/arrays names the arms read. */
@@ -134,9 +134,11 @@ const skelContrastOf = memoOn((frame: unknown) => {
   return { ...contrast, plane: contrastPlane(contrast, ILL_MAP.width, ILL_MAP.height) };
 });
 
-const skeletonPlanesOf = memoOn((sk: unknown, frame: unknown, wing: unknown) => {
+const skeletonPlanesOf = memoOn((sk: unknown, frame: unknown, wing: unknown, glow: unknown = 1) => {
   const f = frame as IllFrame | null;
-  const s = sk as Skeleton | null;
+  // S112 (A): the glow's band drawn glow times the skeleton's widths (armsSkeleton.ts glowSkeleton); the skeleton
+  // itself, which the lanes and the regions read, unchanged.
+  const s = glowSkeleton(sk as Skeleton | null, glow as number);
   const pattern = (f?.arrays.pattern_density_contrast as ArrayLike<number> | undefined) ?? (f?.arrays.gas_density_contrast as ArrayLike<number> | undefined);
   if (!f || !s || !pattern) return null;
   const grid = gridOf(f.header, pattern.length);
@@ -177,7 +179,7 @@ const flatOn = (p: IllParams): boolean => !skeletonOn(p) && (p.flat ?? 0) > 0;
 
 const planesFor = (p: IllParams, frame: IllFrame | null) =>
   skeletonOn(p)
-    ? skeletonPlanesOf(armsSkeleton(frame, p), frame, p.skelwing ?? 0.15)
+    ? skeletonPlanesOf(armsSkeleton(frame, p), frame, p.skelwing ?? 0.15, p.skelglow ?? 1)
     : flatOn(p)
       ? flatPlanesOf(frame, shareKey(shapeOf(p, frame)))
       : planesOf(frame, shareKey(shapeOf(p, frame)));
@@ -588,12 +590,24 @@ export const arms: IllFeature = {
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
+      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1,
+      about: "The arms' glow drawn this many times the skeleton's ridge width (the lanes and the pink regions keep the ridge's own): above 1 a broad soft band under the grain. Illustrative (S112).",
+    },
+    {
       key: "skeltail", label: "grain tail", min: 0, max: 0.5, step: 0.005, unit: "", default: 0.05, perTemplate: { milky_way: 0 },
       about: "The skeleton's grain: a sparse tail of points two ridge widths to either side, this share of the crest's density. Illustrative (S106).",
     },
     {
       key: "skelgrainfade", label: "grain fade", min: 0, max: 4, step: 0.05, unit: "", default: 1.5,
       about: "The skeleton's grain thins with the ridge's strength to this power (so it breaks up at the arms' outer ends). Illustrative (S106).",
+    },
+    {
+      key: "skelfootgain", label: "bright arms at the bar's tips", min: 0, max: 6, step: 0.01, unit: "", default: 0,
+      about: "The arm light raised by 1 + this on the band's crest from the major arms' start out to the radius below (where only the two majors run): their feet as bright as the goal's; 0 none. Illustrative (S112).",
+    },
+    {
+      key: "skelfootout", label: "bright tips out to", min: 0.5, max: 6, step: 0.05, unit: "× bar", default: 2,
+      about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
       key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1,
@@ -768,6 +782,7 @@ export const arms: IllFeature = {
   uniform float illArmsCoreOn;
   uniform vec3 illArmsCoreTint;
   uniform float illArmsSkelMean[${SKEL_MEAN_SAMPLES}];
+  uniform vec3 illArmsFoot;
   // (S106 B5: a Catmull-Rom cubic through the samples - a linear read kinks at each, a thin arc in the haze.)
   float illArmsSkelMeanAt(float r) {
     float x = clamp(r / rHi * ${SKEL_MEAN_SAMPLES.toFixed(1)} - 0.5, 0.0, ${(SKEL_MEAN_SAMPLES - 1).toFixed(1)});
@@ -799,6 +814,9 @@ export const arms: IllFeature = {
     float f = illArmsFade(rp.x);
     float fa = min(1.0, f);
     float light = max(0.0, 1.0 + (illArmsRing(s, m, illArmsFloor, illArmsCap) - 1.0) * f) * illArmsFlatOf(w, fa);
+    // S112 (A, the starved stretch past the bar's tips): the band's light raised by 1 + x s on the rings from the majors'
+    // start (y kpc) out to z kpc, where only the two majors run - their feet the brightest arm light, as the goal's.
+    if (illArmsFoot.x > 0.0) light *= 1.0 + illArmsFoot.x * s * smoothstep(0.7 * illArmsFoot.y, illArmsFoot.y, rp.x) * (1.0 - smoothstep(illArmsFoot.y, illArmsFoot.z, rp.x));
     // S106 (B5): on the skeleton, the inner disc's light taken to illArmsCore.x of itself, the full share inside
     // illArmsCore.y kpc and none from illArmsCore.z out (a smooth ramp: no circle), the bar's ellipse kept - so the
     // ground about the bar is the disc's darkest, not a pale disc.
@@ -865,6 +883,7 @@ export const arms: IllFeature = {
       illArmsCoreOn: (p.skelcoreblue ?? 0) !== 0 ? 1 : 0,
       illArmsCoreTint: tint(BAR_GROUND, p.skelcoreblue ?? 0),
       illArmsCore: coreRadii(p, context.frame),
+      illArmsFoot: footUniform(p, context.frame),
       illArmsSkelMean: planes && "ringMean" in planes ? heldMean(planes.ringMean as number[], skeletonOn(p) ? (p.skelhold ?? 0) : 0) : SKEL_MEAN_ZERO,
       ...barUniforms(p, context.frame),
     };
@@ -897,6 +916,17 @@ export function coreRadii(p: IllParams, frame: IllFrame | null): [number, number
   const unit = (p.skelcorebar ?? 0) >= 0.5 ? (barOf(frame)?.halfLength ?? 1) : 1;
   const inn = (p.skelcorein ?? 2) * unit;
   return [p.skelcore ?? 1, inn, Math.max(inn + 0.1 * unit, (p.skelcoreout ?? 6) * unit)];
+}
+
+/**
+ * S112 (A): the majors' feet brightened (illArmsFoot): the gain (arms.skelfootgain, 0 off; on the skeleton only), the
+ * majors' start (skelstart times the bar's half-length, kpc) and the radius the lift is gone at (skelfootout times it).
+ */
+export function footUniform(p: IllParams, frame: IllFrame | null): [number, number, number] {
+  const hl = barOf(frame)?.halfLength ?? 1;
+  const start = (p.skelstart ?? 1) * hl;
+  const gain = skeletonOn(p) ? Math.max(0, p.skelfootgain ?? 0) : 0;
+  return [gain, start, Math.max(start + 0.1 * hl, (p.skelfootout ?? 2) * hl)];
 }
 
 /** The bar light's uniforms: off (the light untouched) at a light of 1, no cream and no dimming, or without a bar. */
