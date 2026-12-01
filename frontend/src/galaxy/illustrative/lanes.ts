@@ -27,7 +27,7 @@ import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
   {
-    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 2, ngc_4414: 0.5 },
+    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 1.6, ngc_4414: 0.5 },
     about: "The depth at the centre of one full strand of a lane, magnitudes of A_V; 0 no lanes. Illustrative.",
   },
   {
@@ -86,7 +86,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The arms' lanes fade to nothing inside this radius, kpc. Illustrative.",
   },
   {
-    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 12, ngc_4414: 9 },
+    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 11, ngc_4414: 9 },
     about: "The lanes fade from 0.55 of this radius to nothing at it, kpc: no dark line where the disc's own light has faded. Illustrative.",
   },
   {
@@ -125,7 +125,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "spurDepth", label: "spurs' lanes", min: 0, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0 }, about: "On the skeleton, a spur's lane at this share of an arm's depth: a spur leaves its arm into the gap between the arms, and its lane with it; 1 as on any arm, 0 none. Illustrative (S110)." },
   { key: "rust", label: "lane rust", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 }, about: "The ink's colour drawn toward a fixed red-brown (red passed, green and blue dimmed alike: no orange or olive cast): 0 the grains' law at the redness above, 1 the rust. Colour for appearance (S112)." },
   // S112 (B): the Milky Way's lanes broken into knots and threads, fading with their arm's light.
-  { key: "lightPow", label: "skeleton lanes: arm light power", min: 0, max: 6, step: 0.05, unit: "power", default: 1, perTemplate: { milky_way: 3 }, about: "On the skeleton, a lane's depth follows its ridge's strength to this power (1 as before): higher, the lane fades out where its arm fades. Illustrative (S112)." },
+  { key: "lightPow", label: "skeleton lanes: arm light power", min: 0, max: 6, step: 0.05, unit: "power", default: 1, perTemplate: { milky_way: 4.5 }, about: "On the skeleton, a lane's depth follows its ridge's strength to this power (1 as before): higher, the lane fades out where its arm fades. Illustrative (S112)." },
   { key: "lanePatch", label: "skeleton lanes: on the bright stretches", min: 0, max: 4, step: 0.05, unit: "power", default: 0, perTemplate: { milky_way: 1 }, about: "On the skeleton, a lane's depth follows the arm's clumps (its patchy light) to this power: the lane plainest where the arm is bright; 0 none. Illustrative (S112)." },
   { key: "knot", label: "knots and threads", min: 0, max: 3, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1.0 }, about: "A strand's depth and width made to swell into thick dark knots joined by thin threads (on top of the clumping), this strongly; 0 as the clumping alone. Illustrative (S112)." },
   { key: "knotLength", label: "knot spacing", min: 0.05, max: 2, step: 0.01, unit: "kpc", default: 0.25, perTemplate: { milky_way: 0.15 }, about: "The length along a strand from one knot to the next, kpc. Illustrative (S112)." },
