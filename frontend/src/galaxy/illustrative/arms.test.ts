@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { fieldFragment } from "../FieldVolume";
 import pinned from "../fieldFragment.s78.glsl?raw";
-import { arms, barOf, barUniforms, interTint, shapeOf, tint } from "./arms";
+import { arms, barAddUniforms, barOf, barUniforms, fanUniforms, interTint, shapeOf, tint } from "./arms";
 import {
   YOUNG_CAP,
   armMap,
@@ -22,7 +22,8 @@ import {
   type ArmShape,
 } from "./armsField";
 import { ILL_MAP } from "./feature";
-import { SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES } from "./armsSkeleton";
+import { FAN_SAMPLES, SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, fanAt, fanOf } from "./armsSkeleton";
+import { buildSkeleton } from "./skeleton";
 import { buildSparkle, brightness, shareAt, sparkleFlux, type SparkleShape } from "./armsSparkle";
 import { MARCH_PATCHES, illDefaults, illGlsl, illustrativeFragment, occurrences } from "./index";
 
@@ -376,4 +377,66 @@ describe("the model's arm light divided out off the skeleton (S107 NGC2, arms.fl
       expect(Math.abs((mean1[r * ILL_MAP.width + c] / 255) * SKEL_CONTRAST_MAX - n[i * g.nPhi + j])).toBeLessThan(0.03);
     }
   }, 30000);
+});
+
+// S112 (A, second pass): the bar as added light and the fans at the bar's tips.
+describe("the glow hook (S112: the added bar and the fans)", () => {
+  const barred = {
+    header: { scalars: { bar_half_length: 4, bar_axis_ratio: 0.35 }, grid: { axes: { R: { n: G.nR, hi: G.rHi }, phi: { n: G.nPhi } } } },
+    arrays: { pattern_density_contrast: spiral(G, 2, 0.4) },
+  };
+
+  it("adds the glow after the light hook's multipliers, in the unit read once per ray, and no sampler", () => {
+    const base = fieldFragment();
+    const ill = illustrativeFragment(base);
+    expect(occurrences(ill, "    float illGlowUnit = dot(readPolar(plane, vec2(rLo, 0.0)).rgb, vec3(1.0 / 3.0)) * starsGain;")).toBe(1);
+    expect(occurrences(ill, "          starsLight += illGlow(rp) * illGlowUnit;\n          vec4 scattered = readPolar(scatter, rp);")).toBe(1);
+    expect(ill.indexOf("starsLight *= illLight(rp);")).toBeLessThan(ill.indexOf("starsLight += illGlow(rp) * illGlowUnit;"));
+    // Faded toward edge-on (the handover): the model's own bulge stands there, not a slab of added light.
+    expect(illGlsl()).toContain("  vec3 illGlow(vec2 rp) { return illGrazeAdd3(illArmsGlow(rp)); }");
+    expect(fieldFragment()).toBe(pinned);
+  });
+
+  it("draws no added bar at a gain of 0 or without a bar, and ties its length to the majors' start", () => {
+    expect(barAddUniforms({ baradd: 0 }, barred as never).illArmsBarAdd[0]).toBe(0);
+    expect(barAddUniforms({ baradd: 5 }, null).illArmsBarAdd[0]).toBe(0);
+    const off = barAddUniforms({ baradd: 5, baraddlen: 1.5 }, barred as never).illArmsBarAdd;
+    expect(off[0]).toBeCloseTo(4 * 1.5, 12);
+    expect(off[1]).toBeCloseTo(0.35, 12);
+    expect(off[3]).toBe(5);
+    const on = barAddUniforms({ baradd: 5, baraddlen: 1.5, skeleton: 1, skelstart: 0.6 }, barred as never).illArmsBarAdd;
+    expect(on[0]).toBeCloseTo(4 * 0.6 * 1.5, 12);
+    // The template without the bar's drawing keeps every uniform's off value: nothing of it moves.
+    expect(illDefaults("ngc_4414")["arms.baradd"]).toBe(0);
+    expect(illDefaults("ngc_4414")["arms.skelfan"]).toBe(0);
+  });
+
+  it("weights a fan along the arm from the tip: full at the start, gone by its length, none on the other windings", () => {
+    const sk = buildSkeleton({ pieces: [], bar: { halfLength: 4, angle: 0.6 } }, { start: 0.6, outer: 14, seed: 23, lesser: 2, spurs: 0 });
+    const fan = fanOf(sk, 0.3)!;
+    expect(fan.radii.length).toBe(2 * FAN_SAMPLES);
+    expect(fan.radii[0]).toBeCloseTo(2.4, 6);
+    expect(fan.radii[FAN_SAMPLES]).toBeCloseTo(2.4, 6);
+    for (let j = 1; j < FAN_SAMPLES; j++) expect(fan.radii[j]).toBeGreaterThan(fan.radii[j - 1]);
+    for (let k = 0; k < 2; k++) {
+      const at = (turn: number, dr = 0) => {
+        const j = (turn / fan.length) * (FAN_SAMPLES - 1);
+        const i = Math.min(FAN_SAMPLES - 2, Math.floor(j));
+        const R = fan.radii[k * FAN_SAMPLES + i] + (fan.radii[k * FAN_SAMPLES + i + 1] - fan.radii[k * FAN_SAMPLES + i]) * (j - i);
+        return fanAt(fan, 0.6, R + dr, fan.phi0 + k * Math.PI + fan.sense * turn);
+      };
+      expect(at(0.2 * fan.length)).toBeCloseTo(1, 6);
+      expect(at(0.2 * fan.length, 0.6)).toBeCloseTo(Math.exp(-0.5), 6);
+      expect(at(0.7 * fan.length)).toBeGreaterThan(0.05);
+      expect(at(0.7 * fan.length)).toBeLessThan(at(0.4 * fan.length));
+      expect(at(0.999 * fan.length)).toBeLessThan(1e-3);
+      // A soft start before the tip (no straight edge along the tip's ray), and nothing far from the crest.
+      expect(fanAt(fan, 0.6, fan.radii[k * FAN_SAMPLES], fan.phi0 + k * Math.PI - fan.sense * 0.1)).toBeGreaterThan(0.3);
+      expect(fanAt(fan, 0.6, fan.radii[k * FAN_SAMPLES], fan.phi0 + k * Math.PI - fan.sense * 0.1)).toBeLessThan(1);
+      expect(at(0.2 * fan.length, 5)).toBeLessThan(1e-6);
+    }
+    expect(fanOf(null, 0.3)).toBeNull();
+    expect(fanUniforms({ skeleton: 1, skelfan: 0 }, barred as never).illArmsFan[0]).toBe(0);
+    expect(fanUniforms({ skeleton: 0, skelfan: 2 }, barred as never).illArmsFan[0]).toBe(0);
+  });
 });
