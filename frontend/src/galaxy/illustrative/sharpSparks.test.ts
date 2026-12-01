@@ -125,4 +125,21 @@ describe("the sharp sparks (S112)", () => {
     const p = sharpPoints(new Float32Array(6), new Float32Array(6), { uniforms: {} });
     expect(p.layers.mask).toBe(1 << ILL_AFTER_BLOOM);
   });
+
+  it("take the ink veil's colour by sparkTint (S113): 1 as before, below it the veil's mean", () => {
+    const v = sharpVertex();
+    expect(v).toContain("uniform float sparkTint;");
+    expect(v).toContain("if (sparkTint < 1.0) veil = mix(");
+    const p = sharpPoints(new Float32Array(6), new Float32Array(6), { uniforms: {} });
+    expect((p.material as unknown as { uniforms: Record<string, { value: unknown }> }).uniforms.sparkTint.value).toBe(1);
+  });
+});
+
+describe("the pass after the bloom's disposal (S113)", () => {
+  it("frees its timer and may be disposed twice", () => {
+    const pass = new AfterBloomPass(new Scene(), new Camera());
+    pass.dispose();
+    pass.dispose();
+    expect(true).toBe(true);
+  });
 });

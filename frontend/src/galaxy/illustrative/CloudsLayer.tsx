@@ -119,7 +119,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
     updateSharp(
       sharpPoints,
       { bufferX: buffer.x, bufferY: buffer.y, fov: (camera as PerspectiveCamera).fov ?? 45, gain: g, dust: (d as PointDust | null) ?? null },
-      { core: p.sparkCore ?? 0.6, halo: p.sparkHalo ?? 0, cross: p.sparkCross ?? 0, px: buffer.y / SPARK_SIZE_AT, veil: p.sparkVeil ?? 1 },
+      { core: p.sparkCore ?? 0.6, halo: p.sparkHalo ?? 0, cross: p.sparkCross ?? 0, px: buffer.y / SPARK_SIZE_AT, veil: p.sparkVeil ?? 1, tint: p.sparkTint ?? 1, fade: p.sparkFade ?? 1 },
     );
   });
   if ((!points || !flux) && !sharpPoints) return null;

@@ -28,6 +28,8 @@ const SHARP_MAIN = /* glsl */ `
   uniform float sparkCross;
   uniform float sparkPx;
   uniform float sparkVeil;
+  uniform float sparkTint;
+  uniform float sparkFade;
   varying vec3 vSparkColour;
   varying float vSparkSigma;
   varying float vSparkHalf;
@@ -45,11 +47,17 @@ const SHARP_MAIN = /* glsl */ `
       // The area of sky one pixel covers at the point, pc2 (flux.ts pixelArea): the point's whole light in the frame.
       float side = 1000.0 * depth / pxPerUnit;
       float area = side * side * depth / dist;
-      light = flux * gain / area * illGraze;
+      // S113 (D): the handover taken to the power sparkFade (1 as S112), so it is complete before the stand's 88 degrees.
+      light = flux * gain / area * (sparkFade == 1.0 ? illGraze : pow(illGraze, sparkFade));
       if (dustOn > 0.5) light *= exp(-dustTo(position));
       float sPhi = atan(-position.z, position.x);
       vec2 rp = vec2(length(position.xz), sPhi < 0.0 ? sPhi + 6.28318531 : sPhi);
-      if (sparkVeil > 0.0) light *= pow(max(illVeil(rp), vec3(1e-6)), vec3(sparkVeil));
+      // S113 (D): the veil's colour taken by the share sparkTint (0: only its mean dimming, the spark keeps its hue).
+      if (sparkVeil > 0.0) {
+        vec3 veil = max(illVeil(rp), vec3(1e-6));
+        if (sparkTint < 1.0) veil = mix(vec3(exp(dot(log(veil), vec3(0.2126, 0.7152, 0.0722)))), veil, max(sparkTint, 0.0));
+        light *= pow(veil, vec3(sparkVeil));
+      }
       // The core's sum over the pixels it lands on (the centre's sub-pixel place), so the point keeps its light.
       vec2 c = (gl_Position.xy / gl_Position.w * 0.5 + 0.5) * bufferPx;
       vec2 o = floor(c) + 0.5 - c;
@@ -243,6 +251,8 @@ export function sharpPoints(positions: Float32Array, flux: Float32Array, runtime
       sparkCross: { value: 0 },
       sparkPx: { value: 1 },
       sparkVeil: { value: 0 },
+      sparkTint: { value: 1 },
+      sparkFade: { value: 1 },
     },
     vertexShader: sharpVertex(),
     fragmentShader: SHARP_FRAGMENT,
@@ -261,7 +271,7 @@ export function sharpPoints(positions: Float32Array, flux: Float32Array, runtime
 export function updateSharp(
   object: Points,
   frame: { bufferX: number; bufferY: number; fov: number; gain: number; dust: PointDust | null },
-  look: { core: number; halo: number; cross: number; px: number; veil: number },
+  look: { core: number; halo: number; cross: number; px: number; veil: number; tint?: number; fade?: number },
 ): void {
   const uniforms = (object.material as ShaderMaterial).uniforms;
   uniforms.pxPerUnit.value = frame.bufferY / (2 * Math.tan((frame.fov * Math.PI) / 360));
@@ -293,4 +303,6 @@ export function updateSharp(
   uniforms.sparkCross.value = look.cross;
   uniforms.sparkPx.value = look.px;
   uniforms.sparkVeil.value = look.veil;
+  uniforms.sparkTint.value = look.tint ?? 1;
+  uniforms.sparkFade.value = Math.max(look.fade ?? 1, 0.01);
 }
