@@ -354,12 +354,14 @@ export interface LaneShape {
   gapSoft?: number;
   /** S113 (B): on the skeleton, a lane fades over `taper` at its ridge's two ends (as the model's pieces do); absent or 0 no fade. */
   skelTaper?: number;
+  /** S114 (B): about this share of each bar lane's length broken away (a smooth noise along it, its pieces tapering, about 0.6 kpc long); absent or 0 unbroken. */
+  barBreaks?: number;
 }
 
 export const SHAPE_KEYS: readonly (keyof LaneShape)[] = [
   "offset", "width", "strands", "spread", "wiggle", "wiggleLength", "braidLength", "gaps", "gapLength", "clump", "envelope", "followGas", "taper",
   "innerRadius", "outerRadius", "featherSpacing", "featherLength", "featherPitch", "featherDepth", "fray", "barDepth", "barOffset", "barWidth", "barCurve", "barReach", "seed", "trace", "skeleton", "barCurl",
-  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn", "gapSoft", "skelTaper",
+  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn", "gapSoft", "skelTaper", "barBreaks",
 ];
 
 /** What the map is drawn from: the ridges, the gas contrast to weigh them by, and the bar. */
@@ -925,6 +927,8 @@ function drawBar(raster: Raster, bar: NonNullable<LaneGeometry["bar"]>, shape: L
       out[1] = ridge.y[i] + ridge.ny[i] * l;
       out[2] = sigma * (1 + 0.3 * wander(s / 0.9 + 3, key));
       out[3] = shape.barDepth * smoothstep(0, 0.2 * straight, s) * (1 - smoothstep(straight, ridge.length, s) ** 2) * (0.85 + 0.15 * wander(s / 0.5 + 7, key));
+      // S114 (B): the bar lane broken once or twice along its length (the noise about uniform over [-0.8, 0.8]).
+      if ((shape.barBreaks ?? 0) > 0) out[3] *= smoothstep(-0.12, 0.12, wander(s / 0.6 + 31, key) - (-0.8 + 1.6 * Math.min(0.9, shape.barBreaks ?? 0)));
     });
   }
 }
