@@ -271,9 +271,18 @@ reader caught what the lead passed. The owner's eye has still not ruled**
 8. **Away from the tuned stands**: both edge-on bulges (the Milky Way's hardly a bulge, NGC 4414's broad and boxy);
    NGC 4414's edge-on frame differs in 87 pixels (the handover ends at 88 degrees, the stand's angle); exposure +3
    washes the look out; a reroll of each template with the new bar, fans, star clouds and sparks (the reviewer's
-   findings); a sprinkle of sharp stars on the Milky Way (the pass after the bloom is there).
+   findings); a sprinkle of sharp stars on the Milky Way (the pass after the bloom is there). **The review's findings
+   (D283), none mended:** `floc.sparkSharp` 0 on NGC 4414 blows the frame out (the old spark path reads the sharp
+   path's `sparkGain`: rescale, clamp or retire the old mode); the Milky Way's added bar has a hard straight edge
+   along one long side at other azimuths and on a rerolled galaxy (`baraddsharp` 8; 2 softens it); thin concentric
+   ring arcs round NGC 4414's nucleus and a stippled bulge (source not found); the sharp sparks are not drawn on a
+   canvas without HDR; `AfterBloomPass.dispose` is never called; NGC 4414's "thread spacing" and "dust piece size"
+   sliders move nothing.
 9. **Cost and the rest**: the Milky Way's arms planes and sparkle job dearer (the builder's loaded-machine figures about
    1.5x and 1.45x; the fans' grain read per proposal and not tabulated); NGC 4414's march +7 % (157 against 147 ms on a
-   shared machine); the pass after the bloom 0.70 ms of GPU time; the reviewer's quiet-machine numbers in D283;
+   shared machine); the pass after the bloom 0.70 ms of GPU time; the reviewer's numbers against `main`'s build in
+   D283 (the Milky Way's worker map 1373 ms against 1075, its sparkle job 896 against 732, a still march 95 against
+   81 ms; NGC 4414's march 229 against 201 ms, its worker jobs cheaper) - and no number of this session was taken
+   on a quiet machine;
    `FluxPoints`' instrument wing pass reads the unlifted position inside the handover (the instrument only; S108's low
    item); a third template would want its own preset.

@@ -20379,7 +20379,7 @@ lead's tools rewritten in a folder outside the repository, `galaxygen-lead/` (`s
    capture 8 of 8 (the two physical frames the baseline's sha256 again); the picture test 16 passed; the docs tests 0;
    vitest 949 passed, 1 skipped, 1 failed in the full run - the same `skeleton.test.ts` timing bound, 909 ms against
    600, the reviewer's builds and captures running beside it; the touched features' five test files 101 of 101 alone;
-   the full run on a quiet machine: [the lead adds the result]. An independent review against `main`'s own build
+   the full run on a quiet machine: there was none this session - a process of the owner's held about five cores throughout (found only at the close, when the lead's full run on the final head, with no agent running, failed five tests in four files, the timing bound at 3664 ms against 600 and four tests of exact values or 1 % bounds, which look like the runner's own time limit); those four files then passed alone, 103 of 103. The reviewer's full run: 948 passed, the one timing bound failed (909 ms), and that file passes alone on the head (28 of 28) and on `main` (25 of 25). So vitest's full run is not a gate on this machine while the owner uses it: the files a change touches are run alone, and the timing bounds are read on the runner or at a quiet hour. An independent review against `main`'s own build
    (below).
 
 **The rulings taken on recommendation** (`BUILD_VIII.md` section 4, rulings 67 to 85). (67) The mandate of 2026-12-01
@@ -20414,7 +20414,41 @@ frames are feb5433's bytes (the look capture run again, eight frames, `s112/fina
 illustrative frames differ, as meant; `lanes.test.ts` passes. Wherever this decision says "the head these documents
 describe is feb5433", the Milky Way's lane values and its two committed frames are 8d09ab3's.
 
-**The independent review.** [PLACEHOLDER - the lead adds the independent reviewer's paragraph here.]
+**The independent review** (Opus, on 616f28b - the later commits change default values only - against `main`'s
+own viewer built from `git archive main frontend interface` with its own copy of `node_modules`; the builders'
+reports withheld; evidence in the lead's folder, `s112/r/`). **No blocker.** The physical look is `main`'s byte for
+byte: 26 of 26 stands identical between the two builds (both templates, inclination 0 to 90, several azimuths, a
+2x zoom in and out, field and star-first, exposure +2 and -2, the close stands; all 26 differ from each other, so
+every stand moved), and 28 physical frames along 12 swap paths identical (look to illustrative and back and a fast
+flip, template A to B to A, an illustrative template swap then physical, physics only from illustrative and an
+orbit to 70 degrees, a resize under physical after illustrative, a reroll with fixed seeds then illustrative and
+back). The contract: no main-thread named build on any of the probe's 17 slider moves, no job on the main thread,
+the longest frame gap 50 ms, nothing of another galaxy drawn after a switch; every changed default is its own
+template's and every new control inert on the other; no default outside its range; the glow fades edge-on as
+designed; under a reroll the Milky Way's bar angle, fans and regions and NGC 4414's clouds and sparks all move.
+The other probes: switch 4 passed, glprogram 0 warnings in 3 runs, physics-only byte-identical on both templates,
+reroll passed. Outside the layer's directory only `GalaxyView.tsx` changed (the pass after the bloom, added only
+under the illustrative look; the frame and ring probes render with its bit on): justified. **Cost** (the reviewer
+took the machine for quiet; it was not - see the gates; head against `main`'s build): the Milky Way's worker map
+1373 ms against 1075, its sparkle job (320000 + 80000 points) 896 against 732; NGC 4414's worker map 540 against
+1041 and its sparkle job 91 against 739 (the sprinkles are off); a full march at a still stand 95 ms against 81
+(Milky Way) and 229 against 201 (NGC 4414); the pass after the bloom about 0.07 ms; no continuous re-march (60
+frames a second at rest). One reading unsettled: after a small nudge `main`'s NGC 4414 march read about 73 ms
+where the head's read 230, whatever was switched off - probably when the timer was read. **Findings, none
+mended** (the reviewer made no commit; each is in BUILD_VIII section 6): (i) should mend - `floc.sparkSharp` 0 on
+NGC 4414 blows the frame out: the old spark path now reads `sparkGain` at the sharp path's value (`floc.ts`,
+`CloudsLayer.tsx`); the default is 1, so no default frame shows it; (ii) low - on a canvas without HDR the sharp
+sparks would not be drawn (only the composer draws the bit); (iii) low - `AfterBloomPass.dispose` is never called,
+so its timer queries leak at each rebuild of the composer (the bloom pass has the same pattern); (iv) the Milky
+Way's added bar has a hard straight edge along one long side, plainest face-on at azimuth 60 and on a rerolled
+galaxy (`baraddsharp` 8 meeting a dark band; 2 softens it) - taste, the next session's; (v) thin concentric ring
+arcs round NGC 4414's nucleus at the full stand and a stippled bulge, source not found (they stay with `murk` 0
+and the mesh 0); (vi) controls that do nothing where they stand: `shine`, `murk`, `billow`, `viewLimit` on the
+Milky Way, the lump and `blot*` controls on NGC 4414, `knots.hazeSize` / `hazeFrom` while `haze` is 0,
+`skelfootgain` at 0, and NGC 4414's "thread spacing" and "dust piece size" sliders, which post no worker job and
+look older than this session; (vii) not checked: a stall on `skelglow` or the sparkle count (not in the probe's
+list), detail swimming during a live zoom (static zooms only), two illustrative canvases at once (the compare
+pane is always physical, so `FLOC_VIEW` cannot loop there).
 
 **The frames beside the goals** (`READING_PICTURES.md` Part S112; the lead's reading, then the second reader's, who
 built none of it). **The lead:** the Milky Way took its largest step since S109 - the disc fills the frame as the
