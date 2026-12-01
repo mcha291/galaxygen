@@ -393,7 +393,8 @@ describe("the glow hook (S112: the added bar and the fans)", () => {
     expect(occurrences(ill, "          starsLight += illGlow(rp) * illGlowUnit;\n          vec4 scattered = readPolar(scatter, rp);")).toBe(1);
     expect(ill.indexOf("starsLight *= illLight(rp);")).toBeLessThan(ill.indexOf("starsLight += illGlow(rp) * illGlowUnit;"));
     // Faded toward edge-on (the handover): the model's own bulge stands there, not a slab of added light.
-    expect(illGlsl()).toContain("  vec3 illGlow(vec2 rp) { return illGrazeAdd3(illArmsGlow(rp)); }");
+    // S113 (C): the flocculent disc adds a glow of its own after it (0 on the Milky Way), so the line is matched to the arms' term.
+    expect(illGlsl()).toContain("  vec3 illGlow(vec2 rp) { return illGrazeAdd3(illArmsGlow(rp)) + illGrazeAdd3(illFlocDiscGlow(rp)); }");
     expect(fieldFragment()).toBe(pinned);
   });
 
