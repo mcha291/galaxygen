@@ -41,12 +41,12 @@ describe("the pass after the bloom (S112)", () => {
     const pass = new AfterBloomPass(scene, camera);
     expect(pass.needsSwap).toBe(false);
     const read = { name: "read" };
-    pass.render(renderer as never, {} as never, read as never, 0, false);
+    pass.render(renderer as never, {} as never, read as never);
     expect(calls).toHaveLength(0);
     const m = new Mesh();
     m.layers.set(ILL_AFTER_BLOOM);
     scene.add(m);
-    pass.render(renderer as never, {} as never, read as never, 0, false);
+    pass.render(renderer as never, {} as never, read as never);
     expect(calls).toEqual([{ mask: 1 << ILL_AFTER_BLOOM, target: read, autoClear: false, background: null }]);
     expect(camera.layers.mask).toBe(1);
     expect(renderer.autoClear).toBe(true);
