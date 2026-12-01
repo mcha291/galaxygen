@@ -344,12 +344,18 @@ export interface LaneShape {
   knot?: number;
   /** S112 (B): kpc from one knot to the next along a strand. */
   knotLength?: number;
+  /** S113 (B): on the skeleton, a lane at full ink wherever its ridge's strength passes this floor (fading in from half of it), in place of the strength to `lightPow`; absent or 0 the power as before. */
+  holdFloor?: number;
+  /** S113 (B): on the skeleton, the arms' lanes cut off where they leave their arm's band: gone this many of the arm's widths (FWHM, on the point's side) from its crest, whole within 0.6 of it; absent or 0 no cut. */
+  bandReach?: number;
+  /** S113 (B): the bar lanes along the DRAWN bar (arms.ts barAddUniforms: its half-length, axis ratio and angle) in place of the model's; absent or 0 the model's. */
+  barDrawn?: number;
 }
 
 export const SHAPE_KEYS: readonly (keyof LaneShape)[] = [
   "offset", "width", "strands", "spread", "wiggle", "wiggleLength", "braidLength", "gaps", "gapLength", "clump", "envelope", "followGas", "taper",
   "innerRadius", "outerRadius", "featherSpacing", "featherLength", "featherPitch", "featherDepth", "fray", "barDepth", "barOffset", "barWidth", "barCurve", "barReach", "seed", "trace", "skeleton", "barCurl",
-  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength",
+  "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn",
 ];
 
 /** What the map is drawn from: the ridges, the gas contrast to weigh them by, and the bar. */
@@ -362,6 +368,11 @@ export interface LaneGeometry {
   traced?: Ridge[] | null;
   /** S106 (B3): the arm skeleton's ridges (lanes.ts skeletonRidges), drawn in place of the pieces where the shape's `skeleton` is on. */
   skeleton?: Ridge[] | null;
+  /**
+   * S113 (B): a multiplier in [0, 1] on the arms' lanes at a point of the plane (R kpc, phi rad) - the arm's band
+   * (lanes.ts bandMaskOf) - laid on the arms' lanes after they are drawn and before the bar's; absent none.
+   */
+  bandMask?: ((r: number, phi: number) => number) | null;
 }
 
 /** A peak of the arms' ridge lines (armsField.ts ArmPeak): ring i, azimuth cell j, height in [0, 1]. */
@@ -931,6 +942,17 @@ export function buildLaneMap(g: LaneGeometry, shape: LaneShape, rings: number = 
     return own ? w.map((v, i) => v * own[i]) : w;
   });
   ridges.forEach((ridge, k) => drawChain(raster, ridge, weights[k], shape));
+  if (g.bandMask) {
+    // S113 (B): the arms' lanes kept to their arms' band (the bar's, drawn next, are not cut).
+    const acc = raster.acc;
+    for (let j = 0; j < sectors; j += 1) {
+      const phi = (j + 0.5) * raster.dPhi;
+      const row = j * rings;
+      for (let i = 0; i < rings; i += 1) {
+        if (acc[row + i] > 0) acc[row + i] *= g.bandMask((i + 0.5) * raster.dR, phi);
+      }
+    }
+  }
   if (g.bar) drawBar(raster, g.bar, shape, stepFor(sigmaOf(shape.barWidth * 1e-3) * 0.75));
   const data = new Uint8Array(rings * sectors);
   const acc = raster.acc;

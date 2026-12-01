@@ -21,8 +21,8 @@
 import { ILL_MAP, ILL_MAP_CHANNELS, type IllControl, type IllContext, type IllFeature, type IllFrame, type IllParams, memoOn } from "./feature";
 import { LANE_ARRAYS, LANE_MAP, type LaneShape, type Ridge, SHAPE_KEYS, buildLaneMap, geometryOf, ridgeOfPoints, ridgeStep, traceRidges } from "./lanesMap";
 import { skeletonParamsOf } from "./armsSkeleton";
-import { type SkeletonParams, buildSkeleton, patchAt, ridgeLine } from "./skeleton";
-import { arms, shapeOf as armShapeOf } from "./arms";
+import { type SkeletonParams, buildSkeleton, patchAt, ridgeAt, ridgeLine } from "./skeleton";
+import { arms, barAddUniforms, shapeOf as armShapeOf } from "./arms";
 import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
@@ -129,6 +129,10 @@ const CONTROLS: readonly IllControl[] = [
   { key: "lanePatch", label: "skeleton lanes: on the bright stretches", min: 0, max: 4, step: 0.05, unit: "power", default: 0, perTemplate: { milky_way: 1 }, about: "On the skeleton, a lane's depth follows the arm's clumps (its patchy light) to this power: the lane plainest where the arm is bright; 0 none. Illustrative (S112)." },
   { key: "knot", label: "knots and threads", min: 0, max: 3, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1.0 }, about: "A strand's depth and width made to swell into thick dark knots joined by thin threads (on top of the clumping), this strongly; 0 as the clumping alone. Illustrative (S112)." },
   { key: "knotLength", label: "knot spacing", min: 0.05, max: 2, step: 0.01, unit: "kpc", default: 0.25, perTemplate: { milky_way: 0.15 }, about: "The length along a strand from one knot to the next, kpc. Illustrative (S112)." },
+  // S113 (B): the Milky Way's lanes held at full ink along their arm's band and cut where they leave it.
+  { key: "holdFloor", label: "skeleton lanes: full ink above strength", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0 }, about: "On the skeleton, a lane at its full depth wherever its ridge's strength passes this floor (fading in from half of it), in place of the arm-light power above; 0 the power. Illustrative (S113)." },
+  { key: "bandReach", label: "skeleton lanes: kept to the band", min: 0, max: 4, step: 0.05, unit: "widths", default: 0, perTemplate: { milky_way: 0 }, about: "On the skeleton, an arm's lane cut away where it leaves its arm's band: gone this many of the arm's widths from its crest, whole within 0.6 of that; 0 no cut. Illustrative (S113)." },
+  { key: "barDrawn", label: "bar lanes on the drawn bar", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0 }, about: "1: the bar's lanes laid along the bar as the arms draw it in added light (its length and slimness, arms.baraddlen and baraddq); 0 along the model's bar. Illustrative (S113)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -149,13 +153,22 @@ const now = () => (typeof performance !== "undefined" ? performance.now() : 0);
  * LANE_MAP) - built once per (frame, shaping values); null (no lane: the channel reads zero) until the arrays have
  * arrived and for a galaxy with nothing to draw.
  */
-const mapPlane = memoOn((frame: unknown, template: unknown, skelJson: unknown, ...values: unknown[]): Uint8Array | null => {
+const mapPlane = memoOn((frame: unknown, template: unknown, skelJson: unknown, barJson: unknown, ...values: unknown[]): Uint8Array | null => {
   if (!frame) return null;
   const shape = Object.fromEntries(SHAPE_KEYS.map((k, i) => [k, values[i] as number])) as unknown as LaneShape;
   const started = now();
   const g = geometryOf(frame as IllFrame);
   if (shape.trace >= 0.5) g.traced = tracedFor(frame as IllFrame, (template as string | null) ?? null, ridgeStep(shape));
-  if ((shape.skeleton ?? 0) >= 0.5 && typeof skelJson === "string") g.skeleton = skeletonRidges(frame as IllFrame, JSON.parse(skelJson) as SkeletonParams, ridgeStep(shape), shape.spurDepth ?? 1, shape.lightPow ?? 1, shape.lanePatch ?? 0);
+  if ((shape.skeleton ?? 0) >= 0.5 && typeof skelJson === "string") {
+    const params = JSON.parse(skelJson) as SkeletonParams;
+    g.skeleton = skeletonRidges(frame as IllFrame, params, ridgeStep(shape), shape.spurDepth ?? 1, shape.lightPow ?? 1, shape.lanePatch ?? 0, shape.holdFloor ?? 0);
+    if ((shape.bandReach ?? 0) > 0) g.bandMask = bandMaskOf(frame as IllFrame, params, shape.bandReach ?? 0);
+  }
+  // S113 (B): the bar lanes on the drawn bar (the arms' added bar: lanes.ts drawnBarKey).
+  if (g.bar && typeof barJson === "string") {
+    const d = JSON.parse(barJson) as { halfLength: number; axisRatio: number };
+    if (d.halfLength > 0) g.bar = { ...g.bar, halfLength: d.halfLength, axisRatio: d.axisRatio };
+  }
   const map = buildLaneMap(g, shape, ILL_MAP.width, ILL_MAP.height);
   lanesBuild.ms = now() - started;
   lanesBuild.count += 1;
@@ -202,7 +215,7 @@ export const lanesSkeletonKey = (context: IllContext): string => {
  * The arm skeleton's ridges as lanes' ridges (S106, B3): each arm's crest sampled every `step` kpc (skeleton.ts
  * ridgeLine), its strength the depth's weight; `params` the skeleton's (armsSkeleton.ts skeletonParamsOf).
  */
-export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: number, spurDepth = 1, lightPow = 1, patchPow = 0): Ridge[] | null {
+export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: number, spurDepth = 1, lightPow = 1, patchPow = 0, holdFloor = 0): Ridge[] | null {
   const sk = lanesSkeleton(frame, JSON.stringify(params));
   if (!sk) return null;
   return sk.arms.map((a, k) => {
@@ -212,17 +225,51 @@ export function skeletonRidges(frame: IllFrame, params: SkeletonParams, step: nu
     r.weight = Float32Array.from(l.strength);
     // S112 (B): the lane fading with its arm's light - the ridge's strength to `lightPow` (1 as before) and the arm's
     // clumps (skeleton.ts patchAt, mean about 1) to `patchPow` (0 none), so no bare cord runs where the arm is faint.
-    if (lightPow !== 1 || patchPow > 0) {
+    // S113 (B): with `holdFloor` > 0, full depth wherever the strength passes the floor (from half of it) instead.
+    if (lightPow !== 1 || patchPow > 0 || holdFloor > 0) {
       for (let i = 0; i < r.weight.length; i++) {
         const s = Math.max(0, l.strength[i]);
         const pw = patchPow > 0 ? Math.pow(Math.max(0, patchAt(a, l.r[i])), patchPow) : 1;
-        r.weight[i] = Math.min(1.5, Math.pow(s, Math.max(0, lightPow)) * pw);
+        const light = holdFloor > 0 ? smooth01((s - 0.5 * holdFloor) / (0.5 * holdFloor)) : Math.pow(s, Math.max(0, lightPow));
+        r.weight[i] = Math.min(1.5, light * pw);
       }
     }
     if (a.kind === "spur" && spurDepth !== 1) for (let i = 0; i < r.weight.length; i++) r.weight[i] *= Math.max(0, spurDepth);
     return r;
   });
 }
+
+const smooth01 = (t: number): number => {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+};
+
+/**
+ * S113 (B): the arms' band as a cut on their lanes - at a point (R kpc, phi rad) the nearest ridge (skeleton.ts
+ * ridgeAt, the regions' own read) and the distance to its crest in units of its width on that side: 1 within 0.6
+ * `reach` widths, 0 from `reach` on (and where no arm crosses the ring). The lane keeps its ink where its arm is and
+ * none stands bare beside it.
+ */
+export function bandMaskOf(frame: IllFrame, params: SkeletonParams, reach: number): ((r: number, phi: number) => number) | null {
+  const sk = lanesSkeleton(frame, JSON.stringify(params));
+  if (!sk || !(reach > 0)) return null;
+  return (r, phi) => {
+    const hit = ridgeAt(sk, r, phi);
+    if (!(hit.distance < Infinity) || !(hit.width > 0)) return 0;
+    const u = hit.distance / hit.width / reach;
+    return 1 - smooth01((u - 0.6) / 0.4);
+  };
+}
+
+/**
+ * S113 (B): the drawn bar's half-length and axis ratio (arms.ts barAddUniforms at the arms' current sliders) as one
+ * JSON string, a key of the lanes' plane; null where the arms draw no added bar.
+ */
+export const drawnBarKey = (context: IllContext): string | null => {
+  const p = context.paramsOf?.("arms") ?? armsDefaultsOn(context.template);
+  const [reach, q, , gain] = barAddUniforms(p, context.frame).illArmsBarAdd;
+  return gain > 0 && reach > 0 ? JSON.stringify({ halfLength: reach, axisRatio: q }) : null;
+};
 
 const MAX = LANE_MAP.shapeMax.toFixed(1);
 
@@ -296,7 +343,8 @@ export const lanes: IllFeature = {
     build: (p, context) => {
       const shape = shapeOf(p);
       const skel = (shape.skeleton ?? 0) >= 0.5 ? lanesSkeletonKey(context) : null;
-      return [mapPlane(context.frame, shape.trace >= 0.5 || skel !== null ? context.template : null, skel, ...SHAPE_KEYS.map((k) => shape[k]))];
+      const bar = (shape.barDrawn ?? 0) >= 0.5 && (shape.barDepth ?? 0) > 0 ? drawnBarKey(context) : null;
+      return [mapPlane(context.frame, shape.trace >= 0.5 || skel !== null ? context.template : null, skel, bar, ...SHAPE_KEYS.map((k) => shape[k]))];
     },
   },
   uniforms: (p) => {
