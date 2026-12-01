@@ -83,7 +83,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   // star's (L_sun times the knots' gain: the exposure), dimmed by the dust and the ink in front of them. Their colours:
   // blue-white, a share warm (sparkWarm), times the disc's fall-off (the points' share), times the faintest's light.
   const fallKey = JSON.stringify(sparkFallOf(params).key);
-  const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0 };
+  const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0, group: params.sparkGroup ?? 1, groupSize: params.sparkGroupSize ?? 0.1 };
   const placeKey = JSON.stringify([place, shape, cloud]);
   const sharpPoints = useMemo(() => {
     if (!sharp || !frame || place.count <= 0 || shape.style < 0.5) return null;

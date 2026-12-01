@@ -111,6 +111,9 @@ export interface SparkPlace {
   hug: number;
   /** The brightness's lean to the density: the brightest go where the clouds are richest (0 none). */
   lean: number;
+  /** The members of a group, on average (1: single sparks), and a group's gaussian radius, kpc. */
+  group?: number;
+  groupSize?: number;
 }
 
 const brightness = (u: number, slope: number, range: number) => Math.min(range, (1 - u) ** (-1 / Math.max(0.1, slope)));
@@ -131,21 +134,35 @@ export function placeSparks(s: SparkPlace, density: ((x: number, y: number) => n
   const u = () => flocRandom(key, draw++);
   const from = Math.max(0.1, s.from);
   const to = Math.max(from + 0.1, s.to);
+  const group = Math.max(1, s.group ?? 1);
+  const spread = Math.max(0, s.groupSize ?? 0);
+  let left = 0;
+  let gx = 0;
+  let gy = 0;
+  let gd = 1;
   for (let i = 0; i < n; i += 1) {
-    const inside = u() < s.inner;
-    const lo = inside ? Math.min(0.3 * from, 1) : from;
-    const hi = inside ? from : to;
-    let px = 0;
-    let py = 0;
-    let d = 1;
-    for (let tries = 0; tries < 400; tries += 1) {
-      const r = Math.sqrt(lo * lo + (hi * hi - lo * lo) * u());
-      const phi = 2 * Math.PI * u();
-      px = r * Math.cos(phi);
-      py = r * Math.sin(phi);
-      d = density && s.hug > 0 ? Math.max(0, density(px, py)) : 1;
-      if (inside || u() < d ** s.hug) break;
+    if (left <= 0) {
+      // A new group: its centre drawn in the zone by the clouds' density, its members' number geometric of mean `group`.
+      const inside = u() < s.inner;
+      const lo = inside ? Math.min(0.3 * from, 1) : from;
+      const hi = inside ? from : to;
+      for (let tries = 0; tries < 400; tries += 1) {
+        const r = Math.sqrt(lo * lo + (hi * hi - lo * lo) * u());
+        const phi = 2 * Math.PI * u();
+        gx = r * Math.cos(phi);
+        gy = r * Math.sin(phi);
+        gd = density && s.hug > 0 ? Math.max(0, density(gx, gy)) : 1;
+        if (inside || u() < gd ** s.hug) break;
+      }
+      left = group > 1 ? 1 + Math.floor(Math.log(Math.max(1e-9, u())) / Math.log(1 - 1 / group)) : 1;
     }
+    left -= 1;
+    // A member: about the centre by a gaussian of `groupSize` kpc (Box-Muller).
+    const a = Math.sqrt(-2 * Math.log(Math.max(1e-9, u())));
+    const t = 2 * Math.PI * u();
+    const px = gx + spread * a * Math.cos(t);
+    const py = gy + spread * a * Math.sin(t);
+    const d = gd;
     x[i] = px;
     y[i] = py;
     // The lean: a brighter draw where the clouds are richer (the draw's tail raised by the density).
@@ -156,7 +173,7 @@ export function placeSparks(s: SparkPlace, density: ((x: number, y: number) => n
 }
 
 /** A blue-white young star's colour and a warm giant's, per channel at unit light (the clouds' laws' ends, brightened). */
-export const SPARK_BLUE: readonly number[] = [0.82, 0.96, 1.25];
+export const SPARK_BLUE: readonly number[] = [0.74, 0.94, 1.4];
 export const SPARK_WARM: readonly number[] = [1.25, 0.95, 0.62];
 
 /**
