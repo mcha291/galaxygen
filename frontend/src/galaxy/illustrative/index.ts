@@ -99,6 +99,8 @@
 //   arrays     /api/arrays names (e.g. the arm pieces' columns); all features' are asked in one request.
 //   layer      a React component drawn in the Galaxy view's canvas (IllLayerProps: the knots, their gain, the dust).
 //   replacesKnots  true where its layer draws in place of the field mode's default knots.
+//   after bloom (S112) not a field: a layer's object that sets the layer bit ILL_AFTER_BLOOM (feature.ts) is drawn
+//              by GalaxyView's composer after the bloom, additively onto its linear light, before the grade (afterBloom.ts).
 //
 // The grade (grade.ts) is not a march hook: GalaxyView's composer runs it as a pass after the bloom. The speckle and the
 // framing are read by GalaxyTab (speckle.ts sampleOpacity, framing.ts standScale).
@@ -121,7 +123,7 @@ import { sky } from "./sky";
 import { speckle } from "./speckle";
 
 export type { IllContext, IllControl, IllFeature, IllLayerProps, IllMapBuilder, IllParams } from "./feature";
-export { ILL_MAP, ILL_MAP_CHANNELS } from "./feature";
+export { ILL_AFTER_BLOOM, ILL_MAP, ILL_MAP_CHANNELS } from "./feature";
 
 /** The two looks (D275). Physical: the viewer as it stood at S104. Illustrative: this directory's layer over it. */
 export type Look = "physical" | "illustrative";
