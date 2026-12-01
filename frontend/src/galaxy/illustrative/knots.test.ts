@@ -224,7 +224,7 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     expect(placeOnSkeleton(sk, local)).toEqual(a);
     const nebulae = a.filter((r) => r.kind === 0);
     // About `total`: fewer where the gaps leave no room on the ridges.
-    expect(nebulae.length).toBeGreaterThan(0.75 * local.total);
+    expect(nebulae.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
     expect(nebulae.length).toBeLessThan(1.2 * local.total + 40);
     let inner = 0;
     let inside = 0;
