@@ -434,7 +434,7 @@ export const arms: IllFeature = {
       about: "The field stars' density falls outward as exp(-R / this). Illustrative (S110).",
     },
     {
-      key: "sparklefieldedge", label: "field stars' edge", min: 2, max: 30, step: 0.5, unit: "kpc", default: 16,
+      key: "sparklefieldedge", label: "field stars' edge", min: 2, max: 30, step: 0.5, unit: "kpc", default: 16, perTemplate: { milky_way: 13.5 },
       about: "The field stars taper to nothing from 0.6 of this radius to it, so none lie on the black sky. Illustrative (S110).",
     },
     {
