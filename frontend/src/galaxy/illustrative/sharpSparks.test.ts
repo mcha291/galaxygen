@@ -30,6 +30,7 @@ describe("the pass after the bloom (S112)", () => {
     const calls: { mask: number; target: unknown; autoClear: boolean; background: unknown }[] = [];
     const renderer = {
       autoClear: true,
+      getContext: () => null,
       target: null as unknown,
       setRenderTarget(t: unknown) {
         this.target = t;

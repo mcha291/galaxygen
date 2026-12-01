@@ -11,7 +11,7 @@ import { cloudShapeOf, cloudThin, shapeOf, sparkFallOf } from "./floc";
 import { buildClouds, buildSparks, cloudDensity, cloudFlux } from "./flocClouds";
 import { geometryOf } from "./flocMap";
 import { type IllLayerProps, illMeasure, illNow } from "./feature";
-import { placeSparks, sharpPoints as sharpSparkPoints, updateSharp } from "./sharpSparks";
+import { placeSparks, sharpPoints as sharpSparkPoints, sparkFlux as sharpFlux, updateSharp } from "./sharpSparks";
 
 /** The frame side the sharp sparks' sizes are given at, px (as the sky's stars). */
 const SPARK_SIZE_AT = 1024;
@@ -81,7 +81,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   const sparkFlux = useMemo(() => (sparks && !sharp ? cloudFlux({ ...sparks.s, groups: [] }, sparkGain, blue, warmR) : null), [sparks, sharp, sparkGain, blue, warmR]);
   // S112 (D; sharpSparks.ts): the sharp sparks drawn after the bloom, placed by the star clouds' density, their light a
   // star's (L_sun times the knots' gain: the exposure), dimmed by the dust and the ink in front of them. Their colours:
-  // the clouds' cream to blue-white law, times the disc's fall-off (the points' share), times the faintest's light.
+  // blue-white, a share warm (sparkWarm), times the disc's fall-off (the points' share), times the faintest's light.
   const fallKey = JSON.stringify(sparkFallOf(params).key);
   const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0 };
   const placeKey = JSON.stringify([place, shape, cloud]);
@@ -97,15 +97,10 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
       const phi = Math.atan2(s.y[i], s.x[i]);
       azimuth[i] = phi < 0 ? phi + 2 * Math.PI : phi;
     }
-    const fall = sparkFallOf(params).at;
-    const flux = cloudFlux({ ...s, groups: [] }, sparkGain, blue, warmR);
-    for (let i = 0; i < n; i += 1) {
-      const f = fall(radius[i]);
-      for (let ch = 0; ch < 3; ch += 1) flux[3 * i + ch] *= f;
-    }
+    const flux = sharpFlux(s, sparkGain, params.sparkWarm ?? 0.1, place.seed, sparkFallOf(params).at);
     return sharpSparkPoints(toScene(radius, azimuth, new Float32Array(n)), flux, runtime);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sharp, frame, placeKey, sparkGain, blue, warmR, fallKey, runtime]);
+  }, [sharp, frame, placeKey, sparkGain, params.sparkWarm, fallKey, runtime]);
   useEffect(() => () => {
     if (!sharpPoints) return;
     sharpPoints.geometry.dispose();

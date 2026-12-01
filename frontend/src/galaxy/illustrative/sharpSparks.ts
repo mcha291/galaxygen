@@ -155,6 +155,25 @@ export function placeSparks(s: SparkPlace, density: ((x: number, y: number) => n
   return { x, y, weight };
 }
 
+/** A blue-white young star's colour and a warm giant's, per channel at unit light (the clouds' laws' ends, brightened). */
+export const SPARK_BLUE: readonly number[] = [0.82, 0.96, 1.25];
+export const SPARK_WARM: readonly number[] = [1.25, 0.95, 0.62];
+
+/**
+ * Each spark's light per channel, L_sun over the white point: its weight times `gain` times its colour - blue-white,
+ * the share `warm` of them (drawn by the seed) a warm giant's - times `fall(r)` (the disc's fall-off), three floats a spark.
+ */
+export function sparkFlux(s: { x: Float32Array; y: Float32Array; weight: Float32Array }, gain: number, warm: number, seed: number, fall: (r: number) => number): Float32Array {
+  const out = new Float32Array(s.weight.length * 3);
+  const key = flocKey(Math.round(seed), 18, 0, 1);
+  for (let i = 0; i < s.weight.length; i += 1) {
+    const c = flocRandom(key, i) < warm ? SPARK_WARM : SPARK_BLUE;
+    const f = fall(Math.hypot(s.x[i], s.y[i])) * s.weight[i] * gain;
+    for (let ch = 0; ch < 3; ch += 1) out[3 * i + ch] = c[ch] * f;
+  }
+  return out;
+}
+
 const DUMMY = (() => {
   const t = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat, UnsignedByteType);
   t.needsUpdate = true;

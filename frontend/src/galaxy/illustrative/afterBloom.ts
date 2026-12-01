@@ -10,6 +10,7 @@
 import type { Camera, Object3D, Scene, WebGLRenderer, WebGLRenderTarget } from "three";
 import { Pass } from "three/examples/jsm/postprocessing/Pass.js";
 
+import { type GpuTimer, gpuTimer } from "../gpuTimer";
 import { ILL_AFTER_BLOOM } from "./feature";
 
 /** Whether anything in the scene is on the after-bloom bit (and visible): the pass draws nothing otherwise. */
@@ -37,8 +38,25 @@ export class AfterBloomPass extends Pass {
     this.clear = false;
   }
 
+  /** The pass's GPU time (gpuTimer.ts), published as window.__galaxygenAfterBloomGpu: an instrument, it draws nothing. */
+  private timer: GpuTimer | null = null;
+
   render(renderer: WebGLRenderer, _writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
     if (!hasAfterBloom(this.scene)) return;
+    this.timer ??= gpuTimer(renderer.getContext() as WebGL2RenderingContext);
+    const ms = this.timer.poll();
+    if (typeof window !== "undefined") (window as unknown as Record<string, unknown>).__galaxygenAfterBloomGpu = { available: this.timer.available, ms };
+    this.timer.begin();
+    this.draw(renderer, readBuffer);
+    this.timer.end();
+  }
+
+  dispose(): void {
+    this.timer?.dispose();
+    this.timer = null;
+  }
+
+  private draw(renderer: WebGLRenderer, readBuffer: WebGLRenderTarget): void {
     const mask = this.camera.layers.mask;
     const background = this.scene.background;
     const autoClear = renderer.autoClear;
