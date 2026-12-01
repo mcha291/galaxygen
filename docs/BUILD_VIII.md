@@ -189,6 +189,7 @@ restarted on another model rather than resumed into the same overload (D277).
 | 83 | The close | the fast gates here; the full suite dispatched to GitHub on the session's head, as D246 has it (D283) |
 | 84 | The last picks on the second reader's findings: the Milky Way | the lanes lighter and fading faster with their arm (`lanes.depth` 1.6, `lightPow` 4.5, `outerRadius` 11; ruling 81's lane values replaced): the bare lane at the close stand gone, but most lanes gone at the full frame too (the second reader); the pink a little less hot (`knots.magenta` 0, `sat` 1.4) (D283) |
 | 85 | The last picks on the second reader's findings: NGC 4414 | the outer star clouds raised and the dust clouds thinned (`floc.shineOuter` 0.6, `shine` 3.6, `murk` 0.15), the sparks kept inside the disc (`sparkTo` 8.5): the close stand's outer third mended in part only (D283) |
+| 86 | The Milky Way's lanes after ruling 84's loss at the full frame | the lead's pick from four variants read at BOTH ranges (`s112/lead/m5`, p3): `lanes.depth` 1.6 -> 2, `lightPow` 4.5 -> 4 (`outerRadius` stays 11; ruling 84's `depth` and `lightPow` replaced): the lanes run along the middle arcs again at the full frame (dark fraction 0.0062 -> 0.0072; 616f28b's 0.0091), the bare lane at the close stand's top right a faint trace, the outer arc's scratch gone. The final head 8d09ab3; the second reader did not read it (D283) |
 
 ## 5. What done means
 
@@ -235,11 +236,12 @@ reader caught what the lead passed. The owner's eye has still not ruled**
    filter; no slider freezes the view) **and the owner's rulings**: #238 (the dust transmission's float32 underflow:
    the physical fix and the re-capture of the four NGC 4414 committed frames) and #239 (the model's central extinction
    on NGC 4414). Both are entered in the register on the owner's word (ruling 48); the rulings are still open.
-2. **The Milky Way's lanes at the full frame**: the last pick that took the bare lane away at the close stand (ruling
-   84: `lanes.depth` 1.6, `lightPow` 4.5) took most of the lanes at the full frame too - only faint traces stay on the
-   inner windings, where the goal has many brown broken lanes along its arms (the second reader on feb5433). Wanted:
-   the lanes back at the full frame without a lane standing bare off its arm at the close stand (a fade on the arm's
-   band rather than its light, or `lightPow` per range).
+2. **The Milky Way's lanes**: ruling 84's pick took the bare lane away at the close stand and most of the lanes at
+   the full frame with it (the second reader on feb5433); ruling 86's pick, read at both ranges, brought them back
+   along the middle arcs (the final head 8d09ab3), fewer and fainter than at 616f28b and far fewer than the goal's
+   many brown broken lanes; the top-right lane at the close stand is a faint trace. Wanted: lanes as plain as the
+   goal's at the full frame with none standing bare off its arm at the close stand (a fade on the arm's band
+   rather than its light).
 3. **NGC 4414, lighter and cleaner in its outer half, with bright, textured, blue-white star clouds at close range**:
    at 616f28b the outer third was grey murk where S111 had blue-white glittering clouds (the second reader's finding);
    the last pick (ruling 85) brought blue-white cloud round the rim at the full frame and brightened the close stand's

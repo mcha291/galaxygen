@@ -20401,6 +20401,19 @@ lead's last picks on the second reader's findings: the Milky Way's lanes lighter
 (`floc.shineOuter` 0.6, `shine` 3.6, `murk` 0.15), the sparks kept inside the disc (`sparkTo` 8.5): the close stand's
 outer third mended in part only.
 
+**The pick after the second reader's second reading (8d09ab3; ruling 86), by the lead, not read by the second
+reader.** The second reader was right again: the lane mend had been judged at the close stand only, where the
+finding was, and took most of the lanes off the full frame. The lead captured four variants and read them at BOTH
+ranges (`s112/lead/m5`: the full frame's central 62 % and the close stand's top right, each beside 616f28b's and
+feb5433's): `lanes.depth` 1.6 -> 2 and `lightPow` 4.5 -> 4, `outerRadius` kept at 11 (variant p3). At the full frame
+the lanes run along the middle arcs again (dark fraction 0.0072; feb5433's 0.0062, 616f28b's 0.0091, the goal's
+0.0066; arm contrast 1.906, slope -1.97, A2 0.094); at the close stand the top-right lane is a faint trace and the
+outer arc's scratch is gone. Still fewer and fainter than the goal's lanes (section 6). **The final head is
+8d09ab3**: a change of two default values in `lanes.ts`; NGC 4414's three illustrative frames and both physical
+frames are feb5433's bytes (the look capture run again, eight frames, `s112/final3/pics/`); the Milky Way's three
+illustrative frames differ, as meant; `lanes.test.ts` passes. Wherever this decision says "the head these documents
+describe is feb5433", the Milky Way's lane values and its two committed frames are 8d09ab3's.
+
 **The independent review.** [PLACEHOLDER - the lead adds the independent reviewer's paragraph here.]
 
 **The frames beside the goals** (`READING_PICTURES.md` Part S112; the lead's reading, then the second reader's, who
@@ -20485,11 +20498,11 @@ committed frame, `frames.json` or thumbnail; the two physical frames byte for by
 104 discharged; `tests/test_audit.py` untouched; #238 and #239 entered, their rulings still the owner's); `batch-r`,
 `batch-q-lanes`, `q-231` untouched and unmerged. GitHub's full suite on S111's head (run 45417473480): green, 1860
 passed; on 616f28b (run 46638155399): dispatched, not read; on the merged head: dispatched at the close, not read.
-Next: #240, D284. The four frames of this close, the head feb5433's capture:
-`docs/pictures/s112/milky_way-illustrative.png` (sha256
-ea9cf4a18138c4d9750fdfc1832d4002e747973b519ffbab78518dbe3753c2ab), `docs/pictures/s112/ngc_4414-illustrative.png`
+Next: #240, D284. The four frames of this close - NGC 4414's two the head feb5433's capture, the Milky Way's two the
+final head 8d09ab3's (the lanes): `docs/pictures/s112/milky_way-illustrative.png` (sha256
+0591c747a53bb16eec6d73291439057bf25b59ea26653edcfea90fcd6647eac7), `docs/pictures/s112/ngc_4414-illustrative.png`
 (sha256 91d3e828743fd10d2d877e1e7a23f0394a5b94a1159eb984f724031c7cd186b0),
 `docs/pictures/s112/milky_way-illustrative-edge.png` (sha256
-862b2300f732ef1facc07dc3ac1cec699a93e035595736690e2629ab3bcc4a43) and
+4cdd4c79825ef769dc7437bfdce825f2f8ffb25ac08962855eeb7b1314dcde57) and
 `docs/pictures/s112/ngc_4414-illustrative-edge.png` (sha256
 f05683b7f2a48a371fa20e72cd0e69c50f79289b53453bcffa671ff7aae3f3cd).

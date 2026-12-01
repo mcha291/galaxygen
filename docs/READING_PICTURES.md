@@ -1606,7 +1606,8 @@ dark fraction, and NGC 4414 a little nearer on the outer colour (+0.266), the co
 A₁ 0.069).
 
 **The distance, plainly, at the final head.** The Milky Way: a long cream bar, fans, the disc at the goal's size, the
-pink in groups - its largest step since S109 - but paler and flatter than the goal, its pink magenta, and at the full
-frame nearly without lanes since the last pick. NGC 4414: the grain gone and the dust carrying the picture, sharp
+pink in groups - its largest step since S109 - but paler and flatter than the goal, its pink magenta, and its lanes
+fewer and fainter than the goal's (the pick after this reading, 8d09ab3, brought most of them back to the full frame:
+dark fraction 0.0072; the second reader read feb5433, where they were nearly gone). NGC 4414: the grain gone and the dust carrying the picture, sharp
 bright points, blue-white cloud round the rim; darker and greyer than the photograph, its close stand's outer third
 still without S111's glittering cloud.
