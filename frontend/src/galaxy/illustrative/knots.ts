@@ -38,7 +38,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "A multiplier on each region's own radius (hii_radius) for its drawn radius. Illustrative.",
   },
   {
-    key: "sizeMin", label: "region radius floor", min: 0, max: 400, step: 5, unit: "pc", default: 40, perTemplate: { milky_way: 20, ngc_4414: 50 },
+    key: "sizeMin", label: "region radius floor", min: 0, max: 400, step: 5, unit: "pc", default: 40, perTemplate: { milky_way: 10, ngc_4414: 50 },
     about: "The smallest drawn radius, pc: regions read as blobs at galaxy scale. Illustrative.",
   },
   {
@@ -71,7 +71,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The regions' colour mixed from their own lines' colour (0) toward H-alpha pink (1). Colour for appearance.",
   },
   {
-    key: "magenta", label: "pink to magenta", min: -1, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: -0.3, ngc_4414: 0.1 },
+    key: "magenta", label: "pink to magenta", min: -1, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: -0.2, ngc_4414: 0.1 },
     about: "The pink's hue, from a red pink (0) to magenta (1); below 0 past the pink toward a deep red (S105: the grade's cool tint turns a pink violet). Colour for appearance.",
   },
   { key: "blobs", label: "sub-blobs", min: 1, max: 4, step: 1, default: 4, about: "Each region drawn as this many soft sub-blobs, placed by a hash of its index (stable). Illustrative." },
@@ -94,14 +94,14 @@ const CONTROLS: readonly IllControl[] = [
     key: "place", label: "regions on the skeleton", min: 0, max: 1, step: 1, default: 0, perTemplate: { milky_way: 1, ngc_4414: 0 },
     about: "1: the regions laid by the viewer along the arm skeleton's ridges (bunches on the inner edge, a fixed seed; the model's regions only set the light's scale); 0: at the model's own HII places. Illustrative (S106).",
   },
-  { key: "total", label: "skeleton: regions", min: 20, max: 2000, step: 10, default: 600, perTemplate: { milky_way: 2000 }, about: "About how many regions are laid on the skeleton (bar-end complexes and blue-white points apart). Illustrative (S106)." },
-  { key: "bunch", label: "skeleton: bunch size", min: 1, max: 10, step: 0.1, default: 4, perTemplate: { milky_way: 6 }, about: "The mean number of regions in a bunch (each bunch 0.3-1.7 times it). Illustrative (S106)." },
+  { key: "total", label: "skeleton: regions", min: 20, max: 2000, step: 10, default: 600, perTemplate: { milky_way: 900 }, about: "About how many regions are laid on the skeleton (bar-end complexes and blue-white points apart). Illustrative (S106)." },
+  { key: "bunch", label: "skeleton: bunch size", min: 1, max: 10, step: 0.1, default: 4, perTemplate: { milky_way: 4 }, about: "The mean number of regions in a bunch (each bunch 0.3-1.7 times it). Illustrative (S106)." },
   { key: "gap", label: "skeleton: gap", min: 0, max: 4, step: 0.05, unit: "kpc", default: 1.2, perTemplate: { milky_way: 0.15 }, about: "No two bunches' centres closer than this, kpc: the gaps along a ridge. Illustrative (S106)." },
   { key: "bunchLen", label: "skeleton: bunch length", min: 0, max: 1.5, step: 0.01, unit: "kpc", default: 0.18, about: "A bunch's members spread along the arm by a Gaussian of this sigma, kpc. Illustrative (S106)." },
   { key: "inner", label: "skeleton: inner-edge bias", min: -1, max: 2, step: 0.01, unit: "widths", default: 0.35, perTemplate: { milky_way: 0.2 }, about: "The regions set this many ridge widths (FWHM) to the ridge's inner side, the dust lane's (negative: outer). Illustrative (S106)." },
   { key: "across", label: "skeleton: scatter across", min: 0, max: 1.5, step: 0.01, unit: "widths", default: 0.15, perTemplate: { milky_way: 0.15 }, about: "The regions scattered across the arm by a Gaussian of this many ridge widths. Illustrative (S106)." },
   { key: "ridgePow", label: "skeleton: ridge-strength power", min: 0, max: 6, step: 0.1, unit: "power", default: 1.5, perTemplate: { milky_way: 2.5 }, about: "A bunch is kept with the ridge's strength to this power: denser where the ridge is strong. Illustrative (S106)." },
-  { key: "slope", label: "skeleton: size spread", min: 0.3, max: 4, step: 0.05, unit: "slope", default: 1, perTemplate: { milky_way: 1.8 }, about: "Radii drawn as floor u^(-1/slope) up to the ceiling: lower, more large regions; higher, nearly all at the floor. Illustrative (S106)." },
+  { key: "slope", label: "skeleton: size spread", min: 0.3, max: 4, step: 0.05, unit: "slope", default: 1, perTemplate: { milky_way: 1.2 }, about: "Radii drawn as floor u^(-1/slope) up to the ceiling: lower, more large regions; higher, nearly all at the floor. Illustrative (S106)." },
   { key: "lightSize", label: "skeleton: light with size", min: 0, max: 3, step: 0.05, unit: "power", default: 1, about: "A region's light as (radius / floor)^power: the large complexes the bright ones. Illustrative (S106)." },
   { key: "barEnds", label: "skeleton: bar-end complexes", min: 0, max: 20, step: 0.1, unit: "×", default: 8, perTemplate: { milky_way: 20 }, about: "A bright complex at each bar end (the major arms' starts), its members this many times a region's light; 0 none. Illustrative (S106)." },
   { key: "elong", label: "skeleton: along the arm", min: 1, max: 6, step: 0.05, unit: "×", default: 2.5, perTemplate: { milky_way: 3.5 }, about: "Each region's lobes spread this many times further along the arm than across it. Illustrative (S106)." },
@@ -112,7 +112,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "minStrength", label: "skeleton: least ridge", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { milky_way: 0.25 }, about: "No bunch of regions where the ridge's strength is under this (a faded arm end); 0 anywhere on a ridge. Illustrative (S107)." },
   { key: "patchPow", label: "skeleton: on the bright stretches", min: 0, max: 6, step: 0.1, unit: "power", default: 0, perTemplate: { milky_way: 1 }, about: "A bunch kept with the arm's clumps (the arms' patchy arms) to this power: the regions gather in the arms' bright stretches, with long empty ones between; 0 as the ridge's strength alone. Illustrative (S107)." },
   { key: "complexes", label: "skeleton: large complexes", min: 0, max: 40, step: 1, default: 0, perTemplate: { milky_way: 4 }, about: "This many large ragged complexes (several lobes, a white core, bright points about them) along the two major arms; 0 none. Illustrative (S107)." },
-  { key: "complexGain", label: "skeleton: complexes' light", min: 0, max: 20, step: 0.1, unit: "×", default: 3, perTemplate: { milky_way: 5 }, about: "A large complex's members' light, times a region's. Illustrative (S107)." },
+  { key: "complexGain", label: "skeleton: complexes' light", min: 0, max: 20, step: 0.1, unit: "×", default: 3, perTemplate: { milky_way: 3 }, about: "A large complex's members' light, times a region's. Illustrative (S107)." },
   // S107 (MW2): the large complexes made to read at full frame, ragged lobes, the spurs' regions on their crests.
   { key: "complexMembers", label: "skeleton: complexes' members", min: 0.5, max: 4, step: 0.05, unit: "×", default: 1, perTemplate: { milky_way: 2 }, about: "A large complex's (and a bar end's) members, times as many as before. Illustrative (S107)." },
   { key: "complexSpread", label: "skeleton: complexes' length", min: 0.5, max: 6, step: 0.05, unit: "×", default: 1, perTemplate: { milky_way: 1.0 }, about: "A large complex's members spread this many times the bunch length along the arm: an elongated complex. Illustrative (S107)." },
@@ -123,6 +123,13 @@ const CONTROLS: readonly IllControl[] = [
   { key: "veil", label: "regions' veil", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.8}, about: "The share of the light behind each region hidden by its own cloud (premultiplied), so the pink keeps a deep red-magenta over the bright arms; 0 the plain additive light. Colour for appearance (S107)." },
   { key: "spurCrest", label: "skeleton: spurs' regions on the crest", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "The regions on a spur drawn onto its crest by this share (0: set to the inner side and scattered as on an arm, so they sit off the short spur). Illustrative (S107)." },
   { key: "edgefade", label: "skeleton: faded edge-on", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "On the skeleton's regions, their light and their veil faded by this share as the view grazes the disc (the edge-on handover, base.grazeFrom to grazeTo), so an edge-on disc shows no confetti of pink along its midplane; exactly as before face-on. Illustrative (S110)." },
+  // S112 (B): the necklace broken into groups, the pink saturated, the bar tips' blue-white knots.
+  { key: "groups", label: "skeleton: bare stretches", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.45 }, about: "About this share of each arm's length carries no bunch of regions (a fixed noise along the arm): the regions come in groups with long empty stretches between; 0 none. Illustrative (S112)." },
+  { key: "groupLength", label: "skeleton: group length", min: 0.2, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { milky_way: 2.5 }, about: "The length along the arm of the groups and the bare stretches between them, kpc. Illustrative (S112)." },
+  { key: "sat", label: "skeleton: pink saturation", min: 0.5, max: 3, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.6 }, about: "The skeleton regions' pink pushed away from grey by this factor (1 as the pink and magenta sliders give it). Colour for appearance (S112)." },
+  { key: "tipPoints", label: "skeleton: bar tips' blue knots", min: 0, max: 80, step: 1, default: 0, perTemplate: { milky_way: 40 }, about: "This many blue-white knots scattered about each bar end's complex; 0 none. Illustrative (S112)." },
+  { key: "tipGain", label: "skeleton: tips' knots' light", min: 0, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 2.5 }, about: "A bar tip's blue-white knot's light, times a floor region's at the bar-end gain. Illustrative (S112)." },
+  { key: "tipSpread", label: "skeleton: tips' knots' reach", min: 0.2, max: 6, step: 0.05, unit: "×", default: 1.5, about: "How far along the arm a bar tip's blue-white knots scatter, times the complex's length. Illustrative (S112)." },
   { key: "seed", label: "skeleton: seed", min: 1, max: 99, step: 1, default: 7, about: "The placement's fixed seed (the viewer's own). Illustrative (S106)." },
   {
     key: "dust", label: "regions' dust", min: 0, max: 1.5, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4 },
