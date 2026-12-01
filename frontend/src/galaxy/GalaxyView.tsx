@@ -406,9 +406,11 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     return () => {
       gl.toneMapping = before.toneMapping;
       gl.setClearColor(before.clear, before.alpha);
-      // S113 (D): the passes' own resources too (EffectComposer.dispose frees only its targets): the bloom's, the
-      // after-bloom pass's timer queries, the grade's material.
-      for (const pass of composer.passes) pass.dispose();
+      // S113: the after-bloom pass's timer queries only (EffectComposer.dispose frees only its targets). NOT every
+      // pass: disposing the bloom's and the grade's materials here deletes programs the renderer still asks about
+      // when the look is toggled quickly - twelve "glGetProgramiv: Program object expected" warnings in the remount
+      // probe (e2e/switch/remount.probe.ts) where S112's build had none. The other passes are left as they were.
+      for (const pass of composer.passes) if (pass instanceof AfterBloomPass) pass.dispose();
       composer.dispose();
     };
   }, [gl, composer]);
