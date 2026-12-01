@@ -79,6 +79,12 @@ export interface IllHooks {
   /** `vec3 f(vec2 rp)`: a per-channel multiplier on the disc's starlight at rp (S108); multiplied over features. */
   light?: string;
   /**
+   * `vec3 f(vec2 rp)` (S112, the bar): light ADDED to the disc's starlight at rp, after `light`'s multipliers, in units
+   * of the model's own starlight at the grid's innermost ring (its mean over the channels, read once per ray); summed
+   * over features. It lies in the stars' layer and under the dust as the disc's light does. The march only.
+   */
+  glow?: string;
+  /**
    * `float f(vec2 rp)` (S108, the points' edge): a multiplier on every point FluxPoints draws, at the point's midplane
    * place rp; multiplied over features. The points' vertex shader only (the march's emission is the edge hook's).
    */

@@ -54,6 +54,11 @@
 //     light     vec3 f(vec2 rp): a per-channel multiplier on all the disc's starlight at the midplane point rp (the
 //               plane's light and the clustered young light; not the bulge, the dust's, the HII's or the gas's).
 //               Multiplied over features into illLight(rp) (S108, the arms).
+//     glow      vec3 f(vec2 rp) (S112, the bar): light ADDED to the disc's starlight at the midplane point rp, after
+//               `light`'s multipliers - a drawing with a shape of its own, which a multiplier on the model's light
+//               cannot have. In units of the model's own starlight at the grid's innermost ring (its mean over the
+//               channels, read once per ray: illGlowUnit), so it follows the galaxy's brightness and the exposure.
+//               Summed over features into illGlow(rp); in the stars' layer, under the dust; the march only.
 //     gas       float f(vec2 xy, float g) (S106, the base): the randomness layer's gas fluctuation map g read at the
 //               face-on point xy (kpc; the include's frame, x = scene x, y = -scene z) made the value the dust's
 //               placement is multiplied by. Chained over features into illGas(xy, g) (each feature's f applied to the
@@ -314,6 +319,8 @@ export const GRAZE_DEFAULT: Readonly<Record<keyof NonNullable<IllFeature["hooks"
   // The thin screen's drawing and the disc's light tints (a face-on pattern: an edge-on slab in the layer's tints).
   veil: "fade",
   light: "fade",
+  // S112: a face-on drawing in added light (the bar): gone edge-on, where the model's own bulge stands.
+  glow: "fade",
   // Read at each sub-step's own point, in the layers' heights: real 3-D structure, kept.
   dustAv: "keep",
   youngGain: "keep",
@@ -327,8 +334,8 @@ export const GRAZE_DEFAULT: Readonly<Record<keyof NonNullable<IllFeature["hooks"
 
 const grazeOf = (f: IllFeature, kind: keyof typeof GRAZE_DEFAULT): "fade" | "keep" => f.graze?.[kind] ?? GRAZE_DEFAULT[kind];
 
-const hookCall = (kind: "dustAv" | "youngGain" | "edge" | "veil" | "light" | "points", arg: string, op: string, unit: string) => {
-  const wrap = kind === "dustAv" ? "illGrazeAdd" : kind === "veil" || kind === "light" ? "illGrazeMul3" : "illGrazeMul";
+const hookCall = (kind: "dustAv" | "youngGain" | "edge" | "veil" | "light" | "points" | "glow", arg: string, op: string, unit: string) => {
+  const wrap = kind === "dustAv" ? "illGrazeAdd" : kind === "glow" ? "illGrazeAdd3" : kind === "veil" || kind === "light" ? "illGrazeMul3" : "illGrazeMul";
   const calls = FEATURES.filter((f) => f.hooks?.[kind]).map((f) => {
     const call = `${f.hooks![kind]}(${arg})`;
     return grazeOf(f, kind) === "fade" ? `${wrap}(${call})` : call;
@@ -349,6 +356,7 @@ const GRAZE_GLSL = /* glsl */ `
     return 1.0 - smoothstep(illGrazeAt.x, illGrazeAt.y, a);
   }
   float illGrazeAdd(float v) { return illGraze >= 1.0 ? v : v * illGraze; }
+  vec3 illGrazeAdd3(vec3 v) { return illGraze >= 1.0 ? v : v * illGraze; }
   float illGrazeMul(float v) { return illGraze >= 1.0 ? v : mix(1.0, v, illGraze); }
   vec3 illGrazeMul3(vec3 v) { return illGraze >= 1.0 ? v : mix(vec3(1.0), v, illGraze); }
   float illGrazeTo(float a, float b) { return illGraze >= 1.0 ? b : mix(a, b, illGraze); }
@@ -400,6 +408,7 @@ export function illGlsl(noise = false): string {
     `  vec3 illVeil(vec2 rp) { return ${hookCall("veil", "rp", "*", "vec3(1.0)")}; }`,
     `  vec3 illLight(vec2 rp) { return ${hookCall("light", "rp", "*", "vec3(1.0)")}; }`,
     `  float illPoints(vec2 rp) { return ${hookCall("points", "rp", "*", "1.0")}; }`,
+    `  vec3 illGlow(vec2 rp) { return ${hookCall("glow", "rp", "+", "vec3(0.0)")}; }`,
     ...(noise ? noiseSide() : []),
     "",
   ].join("\n");
@@ -429,6 +438,15 @@ export const MARCH_PATCHES: readonly Patch[] = [
       "        bulgeSub *= illE; starsLight *= illE; dustLight *= illE; hiiLight *= illE; digLight *= illE; tau *= illE; tauC *= illE;\n" +
       a,
   },
+  // S112: the glow hook - the unit (the model's starlight at the innermost ring, once per ray), then the added light
+  // after the light hook's multipliers (the line above the scattered light's read).
+  {
+    anchor: "    vec2 screenRP = polarOf(screen);",
+    apply: (a) => `${a}
+    float illGlowUnit = dot(readPolar(plane, vec2(rLo, 0.0)).rgb, vec3(1.0 / 3.0)) * starsGain;`,
+  },
+  { anchor: "          vec4 scattered = readPolar(scatter, rp);", apply: (a) => `          starsLight += illGlow(rp) * illGlowUnit;
+${a}` },
   // S107: the veil, over the ray's whole light at the thin screen's point.
   { anchor: "    gl_FragColor = vec4(light * gain, 1.0);", apply: (a) => a.replace("light * gain", "light * illVeil(screenRP) * gain") },
   // S108: the young light's clustering ratios, a face-on map read on the thin screen like the veil (smeared along a

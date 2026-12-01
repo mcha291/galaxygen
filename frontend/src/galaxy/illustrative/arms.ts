@@ -25,7 +25,7 @@ import { FLAG_RINGS, YOUNG_CAP, barFade, armContrast, armMap, armPlanes, armShar
 import type { IllContext, IllFeature, IllFrame, IllLayerProps, IllParams } from "./feature";
 import { ILL_MAP, ILL_MAP_CHANNELS, memoHeld, memoOn, wouldBuild } from "./feature";
 import { barAngle } from "./lanesMap";
-import { SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, contrastPlane, glowSkeleton, meanSamples, skeletonMemo, skeletonOn, skeletonPlanes } from "./armsSkeleton";
+import { FAN_LEAD, FAN_SAMPLES, SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, contrastPlane, fanOf, glowSkeleton, meanSamples, skeletonMemo, skeletonOn, skeletonPlanes } from "./armsSkeleton";
 import type { Skeleton } from "./skeleton";
 
 /** The /api/arrays names the arms read. */
@@ -610,6 +610,26 @@ export const arms: IllFeature = {
       about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
+      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 2 },
+      about: "A broad white fan of ADDED light along the first stretch of each major arm from the bar's tip (weighted along the arm by the winding turned from its start, across it a gaussian of the width below), this many times the model's starlight at the innermost ring: the arms leave the bar as the picture's brightest light; 0 none. Illustrative (S112).",
+    },
+    {
+      key: "skelfanturns", label: "fans' length", min: 0.05, max: 0.45, step: 0.005, unit: "turn", default: 0.3, perTemplate: { milky_way: 0.35 },
+      about: "How far along each major arm its fan reaches, turns of winding from its start (full over the first third, then fading). Illustrative (S112).",
+    },
+    {
+      key: "skelfanwidth", label: "fans' width", min: 0.1, max: 3, step: 0.01, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.8 },
+      about: "The fans' gaussian half-width across the arm, kpc. Illustrative (S112).",
+    },
+    {
+      key: "skelfangrain", label: "grain in the fans", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.7 },
+      about: "The sparkle's density over the fans (their whole width) as a share of a ridge crest's; 0 the arm's own grain there. Illustrative (S112).",
+    },
+    {
+      key: "skelfanbright", label: "fans' grain brightness", min: 0, max: 6, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The sparkle's points in the fans brighter by 1 + this at a fan's crest; 0 none. Illustrative (S112).",
+    },
+    {
       key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.15 },
       about: "The skeleton's grain laid across this many times its band's width (its crest and shoulder widened together): above 1 the stipple over the band's whole width. Illustrative (S112).",
     },
@@ -638,7 +658,7 @@ export const arms: IllFeature = {
       about: "The seed of the skeleton's drift, kinks, spurs and breaks: another number, another drawing. Illustrative (S106).",
     },
     {
-      key: "barglow", label: "bar light", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 2, ngc_4414: 1 },
+      key: "barglow", label: "bar light", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1, ngc_4414: 1 },
       about: "The disc's starlight inside the bar's ellipse (the published half-length and axis ratio, the angle the lanes read) multiplied, so the bar stands out of the inner disc as a distinct ellipse; 1 none. Illustrative (S105).",
     },
     {
@@ -670,7 +690,7 @@ export const arms: IllFeature = {
       about: "The bar light's ellipse's axis ratio as a multiple of the published bar_axis_ratio: below 1 a slimmer drawn bar. Illustrative (S106).",
     },
     {
-      key: "barcore", label: "bar core", min: 0, max: 6, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 2 },
+      key: "barcore", label: "bar core", min: 0, max: 6, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 0 },
       about: "A brighter core at the bar's centre: the light there multiplied by 1 + this, falling as a gaussian of the radius below; 0 none. Illustrative (S106).",
     },
     {
@@ -678,23 +698,63 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 5 },
+      about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
+    },
+    {
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1.3 },
+      about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
+    },
+    {
+      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.7 },
+      about: "The added bar's axis ratio as a multiple of the published bar_axis_ratio. Illustrative (S112).",
+    },
+    {
+      key: "baraddpoint", label: "added bar's pointed ends", min: 1, max: 3, step: 0.01, unit: "", default: 2, perTemplate: { milky_way: 1.5 },
+      about: "The added bar's outline as a superellipse of this exponent: 2 an ellipse, below it a lens with pointed ends, 1 a diamond. Illustrative (S112).",
+    },
+    {
+      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
+      about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
+    },
+    {
+      key: "baraddwarm", label: "added bar's cream", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.9 },
+      about: "The added bar's light from white toward cream by this share. Colour for appearance (S112).",
+    },
+    {
+      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
+      about: "A brighter white-yellow core at the added bar's centre, this many times its body's light, falling as a gaussian of the outline's radius (the size below); 0 none. Illustrative (S112).",
+    },
+    {
+      key: "baraddcoresize", label: "added bar's core size", min: 0.05, max: 1, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.4 },
+      about: "The added bar's core's gaussian radius, in the outline's units (1 its edge). Illustrative (S112).",
+    },
+    {
+      key: "baraddunder", label: "model light under the bar", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0 },
+      about: "The inner disc's darkening and slate (light inside the arms, inner slate) spare the drawn bar's ellipse by this share: 1 as before; 0 the model's round inner light is darkened under the bar as round it, and the bar is the added light alone. Illustrative (S112).",
+    },
+    {
+      key: "skelcorehaze", label: "inner dark spares the arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The inner disc's darkening and slate (light inside the arms, inner slate) kept off the arm band by this share (none of them on a crest), so the haze round the bar and between the first windings is dark and the arms through it stay light; 0 arms and haze alike, as before. Illustrative (S112).",
+    },
+    {
       key: "skelhold", label: "haze inside the arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0},
       about: "On the skeleton, the disc inside the first arm dimmed as the disc between the arms is (the ring mean the light is kept by held inward from where the arms begin) by this share; 0 undimmed there - a pale disc round the bar ending in a circle where the arms start. Illustrative (S106).",
     },
     {
-      key: "skelcore", label: "light inside the arms", min: 0.05, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1},
+      key: "skelcore", label: "light inside the arms", min: 0.05, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4},
       about: "On the skeleton, the inner disc's starlight round the bar (off the bar's ellipse) taken to this share, fully inside the radius below and smoothly less out to the next, so the ground about the bar is the disc's darkest; 1 none. Illustrative (S106).",
     },
     {
-      key: "skelcoreblue", label: "inner slate", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.3 },
+      key: "skelcoreblue", label: "inner slate", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 },
       about: "The same inner zone (round the bar, off its ellipse, over the same ramp) tinted toward a slate blue by this share; 0 none. Colour for appearance (S106).",
     },
     {
-      key: "skelcorein", label: "inner dark to", min: 0, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { milky_way: 0.3},
+      key: "skelcorein", label: "inner dark to", min: 0, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { milky_way: 0.6},
       about: "The inner disc's darkening (above) is full inside this radius, kpc. Illustrative (S106).",
     },
     {
-      key: "skelcoreout", label: "inner dark ends", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 6, perTemplate: { milky_way: 1.2},
+      key: "skelcoreout", label: "inner dark ends", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 6, perTemplate: { milky_way: 1.6},
       about: "The inner disc's darkening has faded to nothing at this radius, kpc (a smooth ramp from the radius above). Illustrative (S106).",
     },
     {
@@ -780,6 +840,8 @@ export const arms: IllFeature = {
   uniform float illArmsLavIn;
   uniform vec3 illArmsCore;
   uniform float illArmsCoreOn;
+  uniform float illArmsCoreKeep;
+  uniform float illArmsCoreHaze;
   uniform vec3 illArmsCoreTint;
   uniform float illArmsSkelMean[${SKEL_MEAN_SAMPLES}];
   uniform vec3 illArmsFoot;
@@ -823,7 +885,9 @@ export const arms: IllFeature = {
     // illArmsCoreTint: the same zone tinted toward a slate blue.
     float coreW = 0.0;
     if (illArmsSkel > 0.5 && (illArmsCore.x != 1.0 || illArmsCoreOn > 0.5)) {
-      coreW = (1.0 - illArmsBarW(rp)) * (1.0 - smoothstep(illArmsCore.y, illArmsCore.z, rp.x));
+      coreW = (1.0 - illArmsCoreKeep * illArmsBarW(rp)) * (1.0 - smoothstep(illArmsCore.y, illArmsCore.z, rp.x));
+      // S112: kept off the arm band (the haze dark, the arms through it light).
+      if (illArmsCoreHaze > 0.0) coreW *= 1.0 - illArmsCoreHaze * smoothstep(0.1, 0.6, s);
       light *= mix(1.0, illArmsCore.x, coreW);
     }
     float g = fa * smoothstep(0.25, 0.9, s) * illArmsFlag(rp.x);
@@ -834,6 +898,62 @@ export const arms: IllFeature = {
     return light * tone;
   }
   vec3 illArmsLight(vec2 rp) { return illArmsShaped(rp) * illArmsBarLight(rp); }
+  // S112 (the bar): the bar as ADDED light (the registry's glow hook) - illArmsBarLight multiplies the model's round
+  // inner starlight, a round ball whatever its ellipse. illArmsBarAdd: x the half-length, kpc (0 none), y the axis
+  // ratio, z the angle, w the gain; illArmsBarAddShape: x the outline's superellipse exponent (below 2 pointed ends),
+  // y the profile's power, z the core's gain, w its radius in the outline's units.
+  uniform vec4 illArmsBarAdd;
+  uniform vec4 illArmsBarAddShape;
+  uniform vec3 illArmsBarAddTint;
+  uniform vec3 illArmsBarAddCore;
+  float illArmsBarAddE(vec2 rp) {
+    float x = rp.x * cos(rp.y);
+    float y = rp.x * sin(rp.y);
+    float X = abs(x * cos(illArmsBarAdd.z) + y * sin(illArmsBarAdd.z)) / illArmsBarAdd.x;
+    float Y = abs(y * cos(illArmsBarAdd.z) - x * sin(illArmsBarAdd.z)) / (illArmsBarAdd.x * illArmsBarAdd.y);
+    float n = illArmsBarAddShape.x;
+    return pow(pow(X, n) + pow(Y, n), 1.0 / n);
+  }
+  // The added bar's body weight at rp (1 at the centre, a fifth on its outline); 0 without it.
+  float illArmsBarAddW(vec2 rp) {
+    if (illArmsBarAdd.x <= 0.0 || illArmsBarAdd.w <= 0.0 || rp.x > 2.4 * illArmsBarAdd.x) return 0.0;
+    return exp(-1.6 * pow(illArmsBarAddE(rp), illArmsBarAddShape.y));
+  }
+  vec3 illArmsBarGlow(vec2 rp) {
+    if (illArmsBarAdd.x <= 0.0 || illArmsBarAdd.w <= 0.0 || rp.x > 2.4 * illArmsBarAdd.x) return vec3(0.0);
+    float e = illArmsBarAddE(rp);
+    float c = e / illArmsBarAddShape.w;
+    return illArmsBarAdd.w * exp(-1.6 * pow(e, illArmsBarAddShape.y)) * (illArmsBarAddTint + illArmsBarAddShape.z * exp(-c * c) * illArmsBarAddCore);
+  }
+  // S112 (the fans at the bar's tips; armsSkeleton.ts fanAt, line for line): illArmsFan - x the gain (0 none), y the
+  // fan's length (rad of winding from each major's start), z its gaussian half-width across the arm, kpc;
+  // illArmsFanAt - x the first major's start azimuth, y the winding's sense; illArmsFanR - each major's crest radius
+  // at ${FAN_SAMPLES} even steps of winding over the length.
+  uniform vec3 illArmsFan;
+  uniform vec2 illArmsFanAt;
+  uniform float illArmsFanR[${2 * FAN_SAMPLES}];
+  uniform vec3 illArmsFanTint;
+  float illArmsFanW(vec2 rp) {
+    if (illArmsFan.x <= 0.0) return 0.0;
+    float d = mod(illArmsFanAt.y * (rp.y - illArmsFanAt.x), 6.28318531);
+    int k = d >= 3.14159265 ? 1 : 0;
+    d -= float(k) * 3.14159265;
+    if (d > 3.14159265 - ${FAN_LEAD.toFixed(2)}) { d -= 3.14159265; k = 1 - k; }
+    if (d >= illArmsFan.y) return 0.0;
+    float x = max(0.0, d) / illArmsFan.y * ${(FAN_SAMPLES - 1).toFixed(1)};
+    int i = int(min(${(FAN_SAMPLES - 2).toFixed(1)}, floor(x)));
+    float R = mix(illArmsFanR[k * ${FAN_SAMPLES} + i], illArmsFanR[k * ${FAN_SAMPLES} + i + 1], x - float(i));
+    float along = smoothstep(-${FAN_LEAD.toFixed(2)}, ${(0.5 * FAN_LEAD).toFixed(3)}, d) * (1.0 - smoothstep(0.35, 1.0, d / illArmsFan.y));
+    float u = (rp.x - R) / illArmsFan.z;
+    return along * exp(-0.5 * u * u);
+  }
+  vec3 illArmsGlow(vec2 rp) {
+    vec3 glow = illArmsBarGlow(rp);
+    float fan = illArmsFanW(rp);
+    // (The fan carries the band's own clumps: half of it by the band's share.)
+    if (fan > 0.002) { float b = illMap(rp).b; glow += illArmsFan.x * fan * (0.5 + 0.5 * b * b) * illArmsFanTint; }
+    return glow;
+  }
   float illArmsYoung(vec2 rp) {
     if (illArmsOn < 0.5 || rp.x >= rHi) return 1.0;
     vec4 w = illMap(rp);
@@ -849,7 +969,7 @@ export const arms: IllFeature = {
     return inside * max(0.0, 1.0 + (illArmsRing(w.b * w.b, illArmsMeanOf(w, rp.x), illArmsYoungFloor, ${YOUNG_CAP.toFixed(1)}) - 1.0) * f) * illArmsFlatYoung(w, min(1.0, f));
   }
 `,
-  hooks: { youngGain: "illArmsYoung", light: "illArmsLight" },
+  hooks: { youngGain: "illArmsYoung", light: "illArmsLight", glow: "illArmsGlow" },
   map: {
     channels: ILL_MAP_CHANNELS.arms,
     build: (p: IllParams, context: IllContext) => {
@@ -883,9 +1003,13 @@ export const arms: IllFeature = {
       illArmsCoreOn: (p.skelcoreblue ?? 0) !== 0 ? 1 : 0,
       illArmsCoreTint: tint(BAR_GROUND, p.skelcoreblue ?? 0),
       illArmsCore: coreRadii(p, context.frame),
+      illArmsCoreKeep: Math.min(1, Math.max(0, p.baraddunder ?? 1)),
+      illArmsCoreHaze: Math.min(1, Math.max(0, p.skelcorehaze ?? 0)),
       illArmsFoot: footUniform(p, context.frame),
       illArmsSkelMean: planes && "ringMean" in planes ? heldMean(planes.ringMean as number[], skeletonOn(p) ? (p.skelhold ?? 0) : 0) : SKEL_MEAN_ZERO,
       ...barUniforms(p, context.frame),
+      ...barAddUniforms(p, context.frame),
+      ...fanUniforms(p, context.frame),
     };
   },
   layer: ArmsLayer,
@@ -946,6 +1070,42 @@ export function barUniforms(p: IllParams, frame: IllFrame | null) {
     illArmsBarHold: p.barhold ?? 0,
     illArmsBarTint: tint(BAR_CREAM, warm),
     illArmsBarGround: tint(BAR_GROUND, cool).map((v) => v * (1 - dim)) as [number, number, number],
+  };
+}
+
+/** The fans' light: white, a little toward the arms' blue (unit mean). */
+export const FAN_WHITE: readonly [number, number, number] = [0.94, 1.01, 1.05];
+
+/** S112 (the fans; illArmsFanW): off (the gain 0) off the skeleton, at skelfan 0 or without two majors. */
+export function fanUniforms(p: IllParams, frame: IllFrame | null) {
+  const gain = skeletonOn(p) ? Math.max(0, p.skelfan ?? 0) : 0;
+  const fan = gain > 0 ? fanOf(armsSkeleton(frame, p), p.skelfanturns ?? 0.3) : null;
+  return {
+    illArmsFan: [fan ? gain : 0, fan?.length ?? 1, Math.max(0.05, p.skelfanwidth ?? 0.6)] as [number, number, number],
+    illArmsFanAt: [fan?.phi0 ?? 0, fan?.sense ?? 1] as [number, number],
+    illArmsFanR: fan?.radii ?? new Array<number>(2 * FAN_SAMPLES).fill(0),
+    illArmsFanTint: tint(FAN_WHITE, 1),
+  };
+}
+
+/** The added bar's white-yellow core (unit mean at full share): yellower than its body's cream. */
+export const BAR_CORE: readonly [number, number, number] = [1.1, 1.02, 0.78];
+
+/**
+ * S112 (the bar as added light; illArmsGlow): its half-length (arms.baraddlen times where the majors start on the
+ * skeleton - skelstart times the published half-length - so its ends reach the arms; times the half-length off it),
+ * its axis ratio (baraddq times the published), the bar's angle and the gain (0 without a bar: off); its outline's
+ * exponent, its profile's power, its core; its cream and its core's tint.
+ */
+export function barAddUniforms(p: IllParams, frame: IllFrame | null) {
+  const bar = barOf(frame);
+  const gain = bar ? Math.max(0, p.baradd ?? 0) : 0;
+  const reach = (bar?.halfLength ?? 1) * (skeletonOn(p) ? (p.skelstart ?? 1) : 1) * (p.baraddlen ?? 1);
+  return {
+    illArmsBarAdd: [gain > 0 ? reach : 0, Math.min(1, (bar?.axisRatio ?? 0.4) * (p.baraddq ?? 1)), bar?.angle ?? 0, gain] as [number, number, number, number],
+    illArmsBarAddShape: [Math.max(1, p.baraddpoint ?? 2), Math.max(0.5, p.baraddsharp ?? 2), Math.max(0, p.baraddcore ?? 0), Math.max(0.02, p.baraddcoresize ?? 0.35)] as [number, number, number, number],
+    illArmsBarAddTint: tint(BAR_CREAM, p.baraddwarm ?? 0.4),
+    illArmsBarAddCore: tint(BAR_CORE, 1),
   };
 }
 

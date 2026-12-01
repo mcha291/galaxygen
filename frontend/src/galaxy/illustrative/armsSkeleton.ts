@@ -10,7 +10,7 @@
 import type { IllContext, IllFrame, IllParams } from "./feature";
 import { memoOn } from "./feature";
 import { geometryOf } from "./lanesMap";
-import { SKELETON_DEFAULTS, type Skeleton, type SkeletonParams, buildSkeleton, skeletonBand } from "./skeleton";
+import { SKELETON_DEFAULTS, type Skeleton, type SkeletonParams, buildSkeleton, radiusAtTurn, skeletonBand } from "./skeleton";
 
 /** The skeleton's controls from the arms' parameters (skeleton.ts SKELETON_DEFAULTS where one is absent). */
 export function skeletonParamsOf(p: IllParams): SkeletonParams {
@@ -65,6 +65,62 @@ export function skeletonParamsOf(p: IllParams): SkeletonParams {
 export function glowSkeleton(sk: Skeleton | null, glow: number): Skeleton | null {
   if (!sk || !(glow > 0) || glow === 1) return sk;
   return { ...sk, width: sk.width * glow, arms: sk.arms.map((a) => ({ ...a, width: a.width * glow })) };
+}
+
+/** S112 (A, the fans): each major's crest radius is handed to the GLSL at this many turns over the fan's length. */
+export const FAN_SAMPLES = 8;
+/** The fan fades in over this much winding before each major's start, rad (no straight edge along the tip's ray). */
+export const FAN_LEAD = 0.35;
+
+/**
+ * S112 (A, the fans at the bar's tips): the first stretch of the two major arms as the fans read it - the first
+ * major's start azimuth, the winding's sense, the fan's length (rad of winding from each major's start, under pi) and
+ * each major's crest radius at FAN_SAMPLES even steps of winding over it (the first major's, then the second's).
+ */
+export interface SkelFan {
+  phi0: number;
+  sense: number;
+  length: number;
+  radii: number[];
+}
+
+/** The fans of a skeleton over `turns` of winding from the majors' starts; null without two majors. */
+export function fanOf(sk: Skeleton | null, turns: number): SkelFan | null {
+  const majors = sk ? sk.arms.filter((a) => a.kind === "major") : [];
+  if (!sk || majors.length < 2) return null;
+  const sense = sk.sense >= 0 ? 1 : -1;
+  const length = 2 * Math.PI * Math.min(0.45, Math.max(0.02, turns));
+  const radii: number[] = [];
+  for (const a of majors.slice(0, 2)) for (let j = 0; j < FAN_SAMPLES; j++) radii.push(radiusAtTurn(a, sense, (j / (FAN_SAMPLES - 1)) * length));
+  return { phi0: majors[0].phi[0], sense, length, radii };
+}
+
+/**
+ * A fan's weight at (R kpc, phi rad), in [0, 1] (arms.ts illArmsFanW, line for line): a gaussian of sigma `width` kpc
+ * across the major's crest (along the point's ray), weighted ALONG THE ARM by the winding turned from its start - in
+ * over FAN_LEAD before the start, full over the first 35 % of the length, gone at its end.
+ */
+export function fanAt(fan: SkelFan, width: number, r: number, phi: number): number {
+  const tau = 2 * Math.PI;
+  let d = (((fan.sense * (phi - fan.phi0)) % tau) + tau) % tau;
+  let k = d >= Math.PI ? 1 : 0;
+  d -= k * Math.PI;
+  if (d > Math.PI - FAN_LEAD) {
+    d -= Math.PI;
+    k = 1 - k;
+  }
+  if (d >= fan.length) return 0;
+  const x = (Math.max(0, d) / fan.length) * (FAN_SAMPLES - 1);
+  const i = Math.min(FAN_SAMPLES - 2, Math.floor(x));
+  const t = x - i;
+  const R = fan.radii[k * FAN_SAMPLES + i] * (1 - t) + fan.radii[k * FAN_SAMPLES + i + 1] * t;
+  const step = (e0: number, e1: number, v: number) => {
+    const u = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
+    return u * u * (3 - 2 * u);
+  };
+  const along = step(-FAN_LEAD, 0.5 * FAN_LEAD, d) * (1 - step(0.35, 1, d / fan.length));
+  const u = (r - R) / Math.max(1e-3, width);
+  return along * Math.exp(-0.5 * u * u);
 }
 
 /** Whether the arms' marks read the skeleton (the `skeleton` switch). */
