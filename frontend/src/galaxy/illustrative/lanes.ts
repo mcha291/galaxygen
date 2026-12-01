@@ -138,8 +138,11 @@ const CONTROLS: readonly IllControl[] = [
   // S114 (B): the ink following the arm's drawn light in the shader (the arms' band share, the shared map's B), so no
   // lane stands bare of its arm; the drawn bar's lanes exempt.
   { key: "follow", label: "lanes follow the arm's light", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "A lane's depth scaled by the light the arms draw at its place (their band's share, grain included) by this share: full where its arm is bright, fading with it, gone where no arm is drawn; the drawn bar's own lanes exempt; 0 none. Illustrative (S114)." },
-  { key: "followFrom", label: "follow: no ink below", min: 0, max: 1, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.05 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
-  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 1, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 0.4 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
+  { key: "followLight", label: "follow: the arms' drawn light", min: 0, max: 1, step: 1, unit: "", default: 0, about: "1: the following reads the arms' drawn light multiplier at the lane's place (the band against its ring, the fades, the core's dimming); 0: the band's share alone. Illustrative (S114)." },
+  { key: "followScale", label: "follow: the disc's light scale", min: 0, max: 10, step: 0.05, unit: "kpc", default: 0, about: "The light read by the following times the disc's own fall with radius, an exponential of this scale length, kpc (1 at the radius below); 0 none. Illustrative (S114)." },
+  { key: "followAt", label: "follow: the disc's light at 1", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8, about: "The radius at which that exponential is 1, kpc. Illustrative (S114)." },
+  { key: "followFrom", label: "follow: no ink below", min: 0, max: 3, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.05 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
+  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 0.4 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -298,7 +301,10 @@ export const lanes: IllFeature = {
   uniform float illLanesGrain;
   uniform float illLanesRust;
   uniform vec3 illLanesFollow;
-  uniform vec3 illLanesFollowBar;
+  uniform vec4 illLanesFollowBar;
+  uniform vec2 illLanesFollowDisc;
+  // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
+  vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
   // mottle's. Integers only, so it is the same on every GPU; no clock, no frame.
   float illLanesHash(ivec2 p) {
@@ -325,7 +331,13 @@ export const lanes: IllFeature = {
     // ellipse (illLanesFollowBar: x its half-length times the exemption, y the axis ratio, z the angle) exempt.
     if (illLanesFollow.x > 0.0) {
       float sb = illMap(rp).b;
-      float g = smoothstep(illLanesFollow.y, illLanesFollow.z, sb * sb);
+      // illLanesFollowBar.w 1: the arms' drawn multiplier itself (illArmsShaped, its mean over the channels: the band
+      // against its ring's mean, the inner fade, the core's dimming), declared above and defined in arms.ts's GLSL.
+      float lv = sb * sb;
+      if (illLanesFollowBar.w > 0.5) { vec3 al = illArmsShaped(rp); lv = (al.r + al.g + al.b) / 3.0; }
+      // The disc's own light under the multiplier: an exponential of illLanesFollowDisc.y kpc, 1 at .x kpc (y 0: none).
+      if (illLanesFollowDisc.y > 0.0) lv *= exp((illLanesFollowDisc.x - rp.x) / illLanesFollowDisc.y);
+      float g = smoothstep(illLanesFollow.y, illLanesFollow.z, lv);
       if (illLanesFollowBar.x > 0.0 && rp.x < 1.4 * illLanesFollowBar.x) {
         float x = rp.x * cos(rp.y);
         float y = rp.x * sin(rp.y);
@@ -379,15 +391,17 @@ export const lanes: IllFeature = {
     const follow = Math.min(1, Math.max(0, p.follow ?? DEFAULTS.follow));
     const from = p.followFrom ?? DEFAULTS.followFrom;
     // The drawn bar (arms.ts barAddUniforms at the arms' current sliders): x its half-length, 0 where none is drawn.
-    let bar: [number, number, number] = [0, 0.4, 0];
+    let bar: [number, number, number, number] = [0, 0.4, 0, 0];
     const exempt = p.followBar ?? DEFAULTS.followBar;
     if (follow > 0 && exempt > 0 && context?.frame) {
       const a = barAddUniforms(context.paramsOf?.("arms") ?? armsDefaultsOn(context.template), context.frame).illArmsBarAdd;
-      if (a[0] > 0) bar = [a[0] * exempt, Math.max(0.05, a[1]), a[2]];
+      if (a[0] > 0) bar = [a[0] * exempt, Math.max(0.05, a[1]), a[2], 0];
     }
+    bar[3] = (p.followLight ?? DEFAULTS.followLight) >= 0.5 ? 1 : 0;
     return {
       illLanesFollow: [follow, from, Math.max(from + 0.01, p.followTo ?? DEFAULTS.followTo)] as [number, number, number],
       illLanesFollowBar: bar,
+      illLanesFollowDisc: [p.followAt ?? DEFAULTS.followAt, p.followScale ?? DEFAULTS.followScale] as [number, number],
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
