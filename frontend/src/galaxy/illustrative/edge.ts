@@ -51,6 +51,17 @@ export const edge: IllFeature = {
       key: "grazeWidth", label: "edge taper edge-on", min: 0, max: 25, step: 0.5, unit: "kpc", default: 0, perTemplate: { ngc_4414: 4 },
       about: "The edge taper handed over to toward edge-on, kpc (with the edge radius edge-on); 0 with that radius at 0 the face-on taper kept. Illustrative (S110).",
     },
+    // S113 (D): the edge-on bulge - the bulge's light (with the dust's, the HII's and the gas's and the depths, as the
+    // dimming above) raised or lowered by stops as the grazing handover goes on, inside a cylinder of the radius below
+    // (a boxy bulge: the model's round one cut to straight sides), the disc's starlight kept. Face-on nothing moves.
+    {
+      key: "grazeBulge", label: "bulge edge-on", min: -4, max: 4, step: 0.05, unit: "stops", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 },
+      about: "The bulge's light edge-on, in stops (with the grazing handover, base.grazeFrom to base.grazeTo): above 0 a brighter bulge standing over the thin disc, below 0 a smaller one; inside the radius below. Face-on nothing moves; 0 none. Illustrative (S113).",
+    },
+    {
+      key: "grazeBulgeRadius", label: "bulge edge-on radius", min: 0, max: 10, step: 0.05, unit: "kpc", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 },
+      about: "The edge-on bulge's change is full inside half this cylindrical radius and gone at it, kpc: a raised bulge cut to straight sides (boxy); 0 everywhere (the whole bulge, its shape kept). Illustrative (S113).",
+    },
   ],
   glsl: /* glsl */ `
   uniform float illEdgeRadius;
@@ -67,10 +78,16 @@ export const edge: IllFeature = {
   // light and the depths) is dimmed.
   // S108 (the handover, index.ts illGraze): the dimming's share handed back toward edge-on, where the model's round
   // bulge is the galaxy's shape; the same share in both hooks, so the disc's starlight stays undimmed throughout.
+  // S113 (D): the edge-on bulge (illEdgeGrazeBulge: x stops, y the cylinder's radius, 0 everywhere), by (1 - illGraze).
+  uniform vec2 illEdgeGrazeBulge;
   float illEdgeBulgeAt(float r) {
     float share = illGraze >= 1.0 ? illEdgeBulge.x : illEdgeBulge.x * illGraze;
-    return 1.0 - share * smoothstep(0.0, illEdgeBulge.y, r) * (1.0 - smoothstep(0.5 * illEdgeBulge.z, illEdgeBulge.z, r));
+    float f = 1.0 - share * smoothstep(0.0, illEdgeBulge.y, r) * (1.0 - smoothstep(0.5 * illEdgeBulge.z, illEdgeBulge.z, r));
+    if (illGraze >= 1.0 || illEdgeGrazeBulge.x == 0.0) return f;
+    float inside = illEdgeGrazeBulge.y > 0.0 ? 1.0 - smoothstep(0.5 * illEdgeGrazeBulge.y, illEdgeGrazeBulge.y, r) : 1.0;
+    return f * exp2(illEdgeGrazeBulge.x * (1.0 - illGraze) * inside);
   }
+  bool illEdgeBulgeOn() { return illEdgeBulge.x > 0.0 || illEdgeGrazeBulge.x != 0.0; }
   // S110 (B1): the taper's end and width handed over toward edge-on (illEdgeGraze: x the radius, y the width; x 0 none),
   // exactly the face-on pair while illGraze is 1.
   uniform vec2 illEdgeGraze;
@@ -82,9 +99,9 @@ export const edge: IllFeature = {
   float illEdgeTaper(float r) {
     vec2 end = illEdgeEnd();
     float t = illEdgeRamp(r, end.x, end.y);
-    return illEdgeBulge.x > 0.0 ? t * illEdgeBulgeAt(r) : t;
+    return illEdgeBulgeOn() ? t * illEdgeBulgeAt(r) : t;
   }
-  vec3 illEdgeDisc(vec2 rp) { return illEdgeBulge.x > 0.0 ? vec3(1.0 / illEdgeBulgeAt(rp.x)) : vec3(1.0); }
+  vec3 illEdgeDisc(vec2 rp) { return illEdgeBulgeOn() ? vec3(1.0 / illEdgeBulgeAt(rp.x)) : vec3(1.0); }
   float illEdgeYoung(vec2 rp) { return illEdgeYoungRadius >= rHi && illEdgeYoungWidth <= 0.0 ? 1.0 : illEdgeRamp(rp.x, illEdgeYoungRadius, illEdgeYoungWidth); }
 `,
   hooks: { edge: "illEdgeTaper", youngGain: "illEdgeYoung", light: "illEdgeDisc" },
@@ -97,6 +114,7 @@ export const edge: IllFeature = {
     illEdgeYoungWidth: p.youngwidth ?? 0,
     illEdgeBulge: [p.bulge ?? 0, p.bulgein ?? 1, Math.max(p.bulgeout ?? 8, 0.2)] as [number, number, number],
     illEdgeGraze: [Math.max(p.grazeRadius ?? 0, 0), Math.max(p.grazeWidth ?? 0, 0)] as [number, number],
+    illEdgeGrazeBulge: [p.grazeBulge ?? 0, Math.max(p.grazeBulgeRadius ?? 0, 0)] as [number, number],
   }),
 };
 
