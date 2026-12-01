@@ -217,6 +217,9 @@ restarted on another model rather than resumed into the same overload (D277).
 | 102 | S113's frames | committed as plain pictures in `docs/pictures/s113/` (the two stands and the two edge-on captures of the final head 61caffd4); not pinned (D284) |
 | 103 | The close | the fast gates here (vitest file by file, the machine in use), the full suite dispatched to GitHub (D284) |
 | 104 | NGC 4414's framing and second pass | `framing.scale` 0.55 and the second pass's values (the clouds softer, the dust deeper, the disc fading into haze); ruling 61's 0.48 replaced (D284) |
+| 105 | The Milky Way's bar lanes, on the second reader's finding | faint soft traces (`lanes.barDepth` 0.45 -> 0.15, `barWidth` 35 -> 60): the two thin straight lines scored across the bar are gone; the lead's pick at both ranges (D284) |
+| 106 | NGC 4414's nucleus and outer disc, on the second reader's findings | the nucleus a bright point inside its glow again (`base.core` 2 -> 1.5, `floc.coreHot` 3 -> 5; ruling 97's 2 replaced), the added disc light lower and shorter with more cloud at the rim (`discGlow` 0.17 -> 0.12, `discGlowTo` 10.5 -> 9.5, `shineOuter` 0.3 -> 0.5): the close stand's contrast back in part, its outer third's ground dimmer; the final head 1da41bf3 (D284) |
+| 107 | The composer's cleanup, on the remount probe's finding | only the after-bloom pass is disposed (`GalaxyView.tsx`): lane D's disposal of EVERY pass - the last review's low finding answered too widely - deleted programs the renderer still queries when the look is toggled quickly: 12 `glGetProgramiv` warnings where `main`'s own build had 0. Found by the probes the reviewer had no budget to run; mended and re-probed by the lead before the merge (D284) |
 
 ## 5. What done means
 

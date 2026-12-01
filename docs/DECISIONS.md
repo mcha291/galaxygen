@@ -20698,7 +20698,7 @@ the owner told.
    script now runs vitest file by file, `--no-file-parallelism`, and a warm-up capture first, with the capture limits
    raised): `git diff main -- model/` empty; typecheck 0; vitest file by file 99 files, 965 passed, 1 skipped, on the
    loaded machine; build 0; the look capture 8 of 8 after a warm-up (the two physical frames the baseline's sha256); the
-   picture test 16 passed. [LEAD: the docs tests' result and any later gate numbers here.] Outside the layer's directory
+   picture test 16 passed. The docs tests: green but for `tests/test_audit.py::test_s21b_the_catalogue_is_priced_per_cell_not_per_star`, a timing bound that failed in the gate's run on the loaded machine and passed alone (the same test as at S112). After the lead's last picks (1da41bf3, below: default values, one test's pinned value and the stall probe's two slider names) the touched test files 79 of 79 alone, the look capture again 8 of 8 after a warm-up (`s113/final2/pics/`), both physical frames the baseline's sha256. The four probes the reviewer had no budget for, run by the lead on the final head: the stall probe (`playwright.ill.config.ts`) 2 passed - no main-thread named build, no long task, the longest frame gap 17 ms on NGC 4414; the controls probe (`playwright.s108.config.ts`) 8 passed; the GL program probe 0 of 3 runs with a warning; and **the remount probe (`e2e/switch/remount.probe.ts`) logged 12 `glGetProgramiv: Program object expected` warnings where `main`'s own build, run back to back, logged 0** - a regression from lane D's disposal of EVERY composer pass at cleanup, which the lead narrowed to the after-bloom pass alone (cfdc2090; ruling 107): 0 warnings after it. (One look-switch probe timed out once because the lead had rebuilt the viewer under it; it passes on a clean run on both builds.) On cfdc2090: the look capture 8 of 8 with every frame the bytes of 1da41bf3's, the picture test 16 passed, vitest file by file 965 passed, 1 skipped. Outside the layer's directory
    `GalaxyView.tsx` (lane D's disposal and `AfterBloomInline`), `frontend/e2e/settings.ts` and
    `playwright.look.config.ts` (the lead's environment overrides) changed. The documents' writer read the final frames
    as the second reader (below). An independent review on the merged head (below).
@@ -20725,8 +20725,42 @@ skeleton, a teal mottle in the grain. (101) The Milky Way's tone: the builder's 
 use), the full suite dispatched to GitHub. (104) NGC 4414's framing 0.55 and the second pass's values (the clouds
 softer, the dust deeper, the disc in haze); ruling 61's 0.48 replaced.
 
-**The independent review.** [LEAD: the independent reviewer's paragraph here (Opus, started on daa0ecfe, told of
-61caffd4).]
+**The lead's last picks on the second reader's findings (1da41bf3; rulings 105 and 106), not read by the second
+reader.** Each read at BOTH ranges on the fast tool's sheets (`s113/lead/m3-bar.png`; `n3-full.png`,
+`n3-close.png`). (1) The bar scored by two thin straight lines: `lanes.barDepth` 0.45 -> 0.15, `barWidth` 35 -> 60 -
+faint soft traces now, as the goal's bar has. (2) NGC 4414's nucleus without its bright point: `base.core` 2 -> 1.5
+and `floc.coreHot` 3 -> 5 (a bright point inside the glow again; the stippled bulge stays gone; the test's pinned
+value follows). (3) NGC 4414's outer disc as bright as its mid disc, and the close stand flat and milky:
+`floc.discGlow` 0.17 -> 0.12, `discGlowTo` 10.5 -> 9.5, `shineOuter` 0.3 -> 0.5 - less added light, more cloud at
+the rim; the close stand has its contrast back in part, and the ground of its outer third is dimmer again (the
+clouds there stay). NOT mended, S114's: the Milky Way's close stand without its lowest arc (the arms' outer
+windings), NGC 4414's dust soft smears and low in contrast. **The final head is 1da41bf3**; the four committed
+frames are its capture. Wherever this decision says "the final head 61caffd4", these default values and the
+four frames are 1da41bf3's.
+
+**The independent review** (Opus, begun on daa0ecfe and finished on 61caffd4 - the commits after it change
+default values, one pinned test value and a probe's slider names - against `main`'s own viewer built from `git
+archive main frontend interface` with a copy of `node_modules`; the builders' reports withheld; evidence in the
+lead's folder, `s113/r/`). **No blocker.** The physical look is `main`'s byte for byte at the head: 20 of 20
+stands identical (both templates, inclination 0 to 88, several azimuths, zoom in and out, field and star-first,
+exposure +2 and -2, a physical tuning combination) and 11 of 11 frames along 5 swap paths (illustrative to
+physical and back twice on each template, the Milky Way to NGC 4414 and back, an illustrative template swap then
+physical, a reroll forced to seeds 7:7 and back). The diff: nothing changed outside the layer's directory but
+`GalaxyView.tsx` (every pass disposed; `AfterBloomInline`, unreachable in the app since `GalaxyTab` always passes
+HDR, never mounted under physical) and the capture's two environment overrides; the removed spark keys are
+dropped cleanly from a stored set and listed as ignored from a pasted box; every per-template value lies inside
+its control's range; the new controls are inert at 0 (the old code path exactly); the brights and the teal mottle
+follow a reroll; no new division by a value that can be zero. **Should mend, done by the lead (8e57f8a6):** the
+stall probe still looked for the two thread sliders this session relabelled, which move nothing on NGC 4414 - it
+now moves the dust mesh and the star clouds' gain. **Notes:** two tests assert little (`sharpSparks.test.ts`
+"disposed twice"; the spur and swell loops in `skeleton.test.ts` never assert that a spur exists); the teal
+mottle runs on the main thread once per point when the sparkle tiers are rebuilt, its stall not measured.
+**Cost** (the machine in use; head against `main`'s build back to back): the Milky Way's worker arms 1112 ms
+against 1105, lanes 288 against 115 (about 2.5 times: plausibly `lanes.bandReach`'s per-texel cut), sparkle 770
+against 808; the march's GPU time 107 ms against 80 on the Milky Way and 180 against 176 on NGC 4414 (single
+samples); NGC 4414's worker numbers all about 2.5 times `main`'s, which looks like load. **Not checked by the
+reviewer** (its budget): the four probes (the lead ran them, above), the edge-on stands by eye, the frames away
+from the tuned stands, the bar's flank at azimuth 60, a quiet-machine cost - all in section 6 for S114.
 
 **The frames beside the goals** (`READING_PICTURES.md` Part S113; the lead's reading of the merged head before lane C's
 second pass, then the second reader's of the final head, who built none of it). **The lead:** the Milky Way nearer in
@@ -20787,9 +20821,9 @@ committed frame, `frames.json` or thumbnail; the two physical frames byte for by
 `main` at S112's close (run 46651053542): green, read during S113; on S113's head: dispatched at the close, not read.
 Next: #240, D285. The four frames of this close, the final head 61caffd4's capture:
 `docs/pictures/s113/milky_way-illustrative.png` (sha256
-c743e4d5debd329a057ac77bf8fe1f495ab7ded6ac9be1e90fb4e37a0a75ba5f), `docs/pictures/s113/ngc_4414-illustrative.png`
-(sha256 569e97e3e21dfe85a654dbecc15dd72f2ab4127b7aed71d218ce8b8798b288e5),
+0f6a94a4257c82101caa5cc47498b966f67e7d09fe3f506e96a72615b6f6cb8a), `docs/pictures/s113/ngc_4414-illustrative.png`
+(sha256 816db830ef222d14c8113323eea9515f700688ad1ac82e4a79a602222c1092f9),
 `docs/pictures/s113/milky_way-illustrative-edge.png` (sha256
-443f344090e6d53a2388e3316d863f640d1bc86cf31ce6c57108ba83db54b563) and
+698818bd959148978a31e54eda6e65d2091c0529886adf69e8aed5b576b8e393) and
 `docs/pictures/s113/ngc_4414-illustrative-edge.png` (sha256
-0695a49c0b7b782d3eb5723670a1545cf151437bba3e8c596e8967bbc60ab32d).
+27989309b7a24db055c2a333db6831e669c3e0b61f77fe06e539116808222675).

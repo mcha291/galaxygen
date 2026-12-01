@@ -4,11 +4,11 @@
 rim at last by added light, its star clouds soft clumps, the stippled bulge and the ring arcs round the nucleus gone,
 the disc inside the frame fading into a blue-grey haze; by the tool nearer the photograph on its colours, darkness,
 slope and bright points. **Still unlike:** brighter and more even than the photograph; the dust soft and low in
-contrast (arm contrast 1.96 against 2.72); the nucleus a smooth cream glow without the photograph's bright point; the
-rim a clean oval; at the close stand flatter and milkier than S112's. **The Milky Way**: a darker ground with pale
+contrast (arm contrast 1.96 against 2.72); the rim a clean oval; at the close stand its dust soft smears (a last
+pick gave the nucleus its bright point back and took some of the milkiness off the close stand). **The Milky Way**: a darker ground with pale
 bands, the first winding an oval from the bar's ends, arms that swell and fork, lanes along every arm, the pink at the
 goal's measured hue, forty sharp bright stars. **Still unlike:** the inner zone a crowded ring of large red-pink
-regions round a long cream bar (by the tool far warmer than the goal), the bar scored by two thin straight lines; the
+regions round a long cream bar (by the tool far warmer than the goal; its two lanes faint since a last pick); the
 ground blue-slate, not lavender; at the close stand the lowest arc gone. The frames: `docs/pictures/s113/`.
 
 ## TWO THINGS ONLY YOU CAN RULE (#238, #239: entered in the register on your word; nothing waits on them)
@@ -30,7 +30,7 @@ spark mode (`floc.sparkSharp`) gone. The Milky Way: the grade, `skeloval` 0.78, 
 ## The state (2026-12-01)
 S113 straight on from S112's close: a Fable lead, four lanes on a machine you were using (captures took 3 to 5
 minutes; one lane handed back unfinished; three builders at most from here); the lead's picks with a fast capture
-tool; the final head 61caffd4. **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117
+tool, the last ones on the second reader's five findings (three mended); the final head 1da41bf3. **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117
 open = 50 + 67, 104 discharged. GitHub: S112's head (46638155399) and `main` at its close (46651053542) green; S113's
 dispatched at the close. Next: #240, D285.
 
