@@ -254,7 +254,7 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     const large = radii.filter((r) => r > Math.min(4 * local.sizeMin, 0.9 * local.sizeMax)).length;
     expect(small / radii.length).toBeGreaterThan(0.4);
     expect(large).toBeGreaterThan(0);
-    expect(large / radii.length).toBeLessThan(0.15);
+    expect(large / radii.length).toBeLessThan(0.25); // S112 (B): floor 10 pc, slope 1.2 - a wider spread (pin-points to patches), 0.19 of them past four floors
     for (const r of radii) expect(r).toBeGreaterThanOrEqual(local.sizeMin);
     for (const r of radii) expect(r).toBeLessThanOrEqual(local.sizeMax);
     expect(paretoRadius(1, 10, 100, 1)).toBe(10);
