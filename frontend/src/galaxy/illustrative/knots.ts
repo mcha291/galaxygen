@@ -130,6 +130,9 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tipPoints", label: "skeleton: bar tips' blue knots", min: 0, max: 80, step: 1, default: 0, perTemplate: { milky_way: 40 }, about: "This many blue-white knots scattered about each bar end's complex; 0 none. Illustrative (S112)." },
   { key: "tipGain", label: "skeleton: tips' knots' light", min: 0, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 2.5 }, about: "A bar tip's blue-white knot's light, times a floor region's at the bar-end gain. Illustrative (S112)." },
   { key: "tipSpread", label: "skeleton: tips' knots' reach", min: 0.2, max: 6, step: 0.05, unit: "×", default: 1.5, about: "How far along the arm a bar tip's blue-white knots scatter, times the complex's length. Illustrative (S112)." },
+  { key: "haze", label: "skeleton: regions' nebulosity", min: 0, max: 3, step: 0.01, unit: "×", default: 0, about: "A soft pink envelope round each larger region, its light this share of the region's: a ragged nebulosity with the region's dots and core in it; 0 none. Illustrative (S112)." },
+  { key: "hazeSize", label: "skeleton: nebulosity size", min: 1, max: 8, step: 0.1, unit: "×", default: 3, about: "The envelope's radius, times its region's. Illustrative (S112)." },
+  { key: "hazeFrom", label: "skeleton: nebulosity from", min: 1, max: 8, step: 0.1, unit: "floors", default: 2, about: "Only regions of at least this many floor radii carry the envelope. Illustrative (S112)." },
   { key: "seed", label: "skeleton: seed", min: 1, max: 99, step: 1, default: 7, about: "The placement's fixed seed (the viewer's own). Illustrative (S106)." },
   {
     key: "dust", label: "regions' dust", min: 0, max: 1.5, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4 },
