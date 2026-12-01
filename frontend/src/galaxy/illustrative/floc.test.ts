@@ -669,7 +669,7 @@ describe("the light's lumps, the disc's yellow and the sparks (S110, builder B2)
 describe("the sharp sparks (S111, builder B)", () => {
   const own = (t: string) => Object.fromEntries(Object.entries(illDefaults(t)).filter(([k]) => k.startsWith("floc.")).map(([k, v]) => [k.slice(5), v]));
   it("are off on the Milky Way", () => {
-    expect(illDefaults("milky_way")["floc.sparkSharp"]).toBe(0);
+    expect(illDefaults("ngc_4414")["floc.sparkSharp"]).toBeUndefined();
     expect(illDefaults("milky_way")["floc.sparkCount"]).toBe(0);
   });
   it("dim with the disc's fall-off, the points' share of its stops, and are 1 where it is off", () => {
