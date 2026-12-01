@@ -20,9 +20,9 @@
 
 import { ILL_MAP, ILL_MAP_CHANNELS, type IllControl, type IllContext, type IllFeature, type IllFrame, type IllParams, memoOn } from "./feature";
 import { LANE_ARRAYS, LANE_MAP, type LaneShape, type Ridge, SHAPE_KEYS, buildLaneMap, geometryOf, ridgeOfPoints, ridgeStep, traceRidges } from "./lanesMap";
-import { skeletonParamsOf } from "./armsSkeleton";
+import { skeletonOn, skeletonParamsOf } from "./armsSkeleton";
 import { type SkeletonParams, buildSkeleton, patchAt, ridgeAt, ridgeLine } from "./skeleton";
-import { arms, barAddUniforms, shapeOf as armShapeOf } from "./arms";
+import { arms, shapeOf as armShapeOf } from "./arms";
 import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
@@ -168,8 +168,8 @@ const mapPlane = memoOn((frame: unknown, template: unknown, skelJson: unknown, b
   }
   // S113 (B): the bar lanes on the drawn bar (the arms' added bar: lanes.ts drawnBarKey).
   if (g.bar && typeof barJson === "string") {
-    const d = JSON.parse(barJson) as { halfLength: number; axisRatio: number };
-    if (d.halfLength > 0) g.bar = { ...g.bar, halfLength: d.halfLength, axisRatio: d.axisRatio };
+    const d = JSON.parse(barJson) as { length: number; slim: number };
+    if (d.length > 0) g.bar = { ...g.bar, halfLength: g.bar.halfLength * d.length, axisRatio: Math.min(1, g.bar.axisRatio * d.slim) };
   }
   const map = buildLaneMap(g, shape, ILL_MAP.width, ILL_MAP.height);
   lanesBuild.ms = now() - started;
@@ -264,13 +264,16 @@ export function bandMaskOf(frame: IllFrame, params: SkeletonParams, reach: numbe
 }
 
 /**
- * S113 (B): the drawn bar's half-length and axis ratio (arms.ts barAddUniforms at the arms' current sliders) as one
- * JSON string, a key of the lanes' plane; null where the arms draw no added bar.
+ * S113 (B): the drawn bar's length and slimness against the published bar's, as the arms draw it in added light
+ * (arms.ts barAddUniforms: skelstart on the skeleton times baraddlen; baraddq) at the arms' current sliders, as one
+ * JSON string, a key of the lanes' plane; null where the arms draw no added bar. Reads no frame and no memo (the
+ * main thread's probe of the plane builds nothing).
  */
 export const drawnBarKey = (context: IllContext): string | null => {
   const p = context.paramsOf?.("arms") ?? armsDefaultsOn(context.template);
-  const [reach, q, , gain] = barAddUniforms(p, context.frame).illArmsBarAdd;
-  return gain > 0 && reach > 0 ? JSON.stringify({ halfLength: reach, axisRatio: q }) : null;
+  if (!((p.baradd ?? 0) > 0)) return null;
+  const length = (skeletonOn(p) ? (p.skelstart ?? 1) : 1) * (p.baraddlen ?? 1);
+  return length > 0 ? JSON.stringify({ length, slim: p.baraddq ?? 1 }) : null;
 };
 
 const MAX = LANE_MAP.shapeMax.toFixed(1);
