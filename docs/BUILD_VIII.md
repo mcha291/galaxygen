@@ -11,7 +11,11 @@ second look; #238 and #239 entered in the register on the owner's word; rows 127
 again with soft cloud banks (the cauliflower cloud not achieved), NGC 4414 edge-on mended; rows 130 to 132 run at
 S111 on 2026-11-24 (D282), a lean session of one pass a lane: the Milky Way's arms leave the bar's tips and wind as
 four; NGC 4414's innermost grooves broken by dust blotches and its disc inside the frame, its close-up S110's again
-after the second reader found the merged head's a loss.** The
+after the second reader found the merged head's a loss; rows 133 to 137 run at S112 on 2026-12-01 (D283), four
+lanes on the owner's renewed mandate: the Milky Way's bar a long cream bar in added light (a new hook kind, `glow`)
+with fans at its tips and the disc at the goal's size, its pink in groups and its lanes broken; NGC 4414's light
+smooth and carved by its dust (every sprinkle off) and about two hundred sharp bright points drawn after the bloom.**
+The
 owner, after the status review of that day: "i want to prioritise being able to produce images akin to the goal. the
 physics is secondary and can be incrementally improved later", and then, on the lead's list of what the display lacks
 and its recommendation: "i accept your recommendations, please begin working on it ... do your best to do as much as
@@ -78,6 +82,11 @@ goals is drawn here by the viewer, as a declared layer of its own, and the model
 | 130 | S111 | **the Milky Way**: defaults only, no code - the oval round the bar and the violet moat gone (`skeloval` 1, `skelcoreblue` 0.3), the major arms starting at the drawn bar's tips (`skelstart` 0.6, `skelopen` -0.3, `skelopenturns` 0.3), about four arcs along a radius (`skelpitch` 0.95), the inner arms as wide as the outer (`skelwidthgrow` -0.3), the pink weighted inward (`knots.fadeR` 7, `veil` 0.8); the builder's composition c6 from eight; the bar unchanged; the cost S110's on a quiet machine | Opus (A) | S111 |
 | 131 | S111 | **NGC 4414**: the record grooves traced by switch-off to the narrow lanes' gate and veil and broken by dust blotches of three sizes drawn in the march (`floc.blot*`, `illFlocBlotAt`), kept only inside 2 kpc after the second reader found the close-up a loss at 3.5 (`blotReach` 2.0); the lumps as soft clouds without a threshold (`lumpForm` 1) and sparks as their own Points material (`CloudsLayer.tsx`) built and OFF (`lumpForm` 0, `sparkCount` 0), the light S110's (`lumps` 1.0, `litGrain` 1.3); the fall-off steeper and the disc inside the frame (`framing.scale` 0.48, the lead's pick); the outer blue not the outer colour's controls (cause unknown) | Opus (B); the lead's picks | S111 |
 | 132 | S111 | **the gate and the close**: a lean session, one pass a lane read by the lead on the builders' sheets, the merged head 220f6f4 checked by hash and number; the documents' writer the first eyes on its frames (NGC 4414's close-up a loss in its lower half), the lead's last pick on that finding from close-ups beside S110's at full size (4b370c7: typecheck, vitest 922, build, look 8; the two physical frames unchanged); an independent review against `main`'s own build: no blocker, 28 stands and 7 swap paths of the physical look byte-identical, the march's and the worker's cost equal to `main`'s, one finding left latent (the sharp sparks ignore the exposure; they are off) | Opus (the reviewer, the documents' writer); the Fable lead | S111 |
+| 133 | S112 | **the Milky Way's bar, arms and frame**: the disc at the goal's size (`framing.scale` 0.68); the arms' glow a broader band than the skeleton (`arms.skelglow` 1.4, `glowSkeleton()`), a swell where the majors leave the tips (`skeltipswell`, `skeltipturns`), the grain spread across the band; the round yellow ball traced by switch-off to the bar's light MULTIPLYING the model's round inner starlight, and the bar drawn instead in ADDED cream light from tip to tip by a new hook kind `glow` (`index.ts`, `feature.ts`; `arms.baradd*`; the ball retired, `barglow` 1, `barcore` 0); white fans with dense grain at the tips (`skelfan*`, `fanOf`, `fanAt`); whiter bands, denser two-size stipple and white field stars; the band's raised feet (`skelfootgain`) built and off; irregular arms not achieved | Opus (A), then Fable (A2, a fresh builder) | S112 |
+| 134 | S112 | **the Milky Way's pink and lanes**: the pearl necklace broken - the regions in groups with bare stretches (`knots.groups` 0.45, `groupLength` 2.5 kpc, `total` 900), a saturation control (`knots.sat`), blue-white knots at the bar tips (`tipPoints`, `tipGain`, `tipSpread`); the pink pink-magenta with white cores, richest on the inner windings; the lanes broken red-brown knots and threads that fade with their arm (`lanes.knot`, `knotLength`, `lightPow`, `lanePatch`, `rust`), none past 12 kpc; a soft pink envelope (`knots.haze`) built and off; the bar's two lanes tried and reverted; two test bounds moved with the defaults | Opus (B, two passes) | S112 |
+| 135 | S112 | **NGC 4414, cloud not grain**: the lead's hypothesis, "carved, not painted", held on the first switch-off capture - every sprinkle term off (`litGrain`, `cloudCount`, `scAmt`, `clump`, `young`, `patch`, `lumps`, `puffs` 0) leaves a smooth disc carved by its drawn dust; the close-up's straight seam went with them; the mesh softened and wider; new `flocShine.ts` (27 controls): soft swells (`billow*`), star clouds as strokes cut by the dust (`shine*`), soft dark dust clumps (`murk*`), every octave fading near the pixel size (`viewLimit`, uniform `illFlocView`); S111's blotches off (`blot` 0, the lead's pick); the warm core and crisp dust knots not done | Fable (C, one pass); the lead's pick | S112 |
+| 136 | S112 | **sharp bright points**: a pass drawn after the bloom and before the grade (`afterBloom.ts`, layer bit `ILL_AFTER_BLOOM` 5, added in `GalaxyView.tsx` under the illustrative look only); NGC 4414's sparks moved into it (`sharpSparks.ts`): a star's light that follows the exposure, dimmed by the dust and the ink veil, in loose groups on the star clouds, seeded by `floc.seed`; 220 at the lead's pick (the tool's bright points 10 -> 66 against the photograph's 97); the pass 0.70 ms of GPU time; the Milky Way's sprinkle of sharp stars not done | Opus (D, one pass); the lead's pick | S112 |
+| 137 | S112 | **the gate and the close**: four builders at once on disjoint files (ruling 68); each lane merged into `session-112`, the merged head captured and its tone re-picked by the lead from variant sheets at both ranges (616f28b: the Milky Way's grain, fans, bar, lanes and pink; NGC 4414's blotches, dust, star clouds and sparks); the gates on 616f28b (typecheck, vitest 949 passed with one timing test failed under load and passed alone twice, build, look 8, picture 16, docs; the two physical frames unchanged; no model byte moved); the documents' writer the second reader of the final frames; an independent review against `main`'s own build | Opus (the reviewer, the documents' writer); the Fable lead | S112 |
 
 ## 3. Parallelism and pacing
 
@@ -161,6 +170,23 @@ restarted on another model rather than resumed into the same overload (D277).
 | 64 | A lean session | one pass a lane, the lead's reading from the builders' sheets, the merged head's frames checked by hash and number; the documents' writer and the reviewer the eyes on the merged head (D282) |
 | 65 | S111's frames | committed as plain pictures in `docs/pictures/s111/` (the two stands and the two edge-on captures of the final head 4b370c7; the close-ups not committed); not pinned (D282) |
 | 66 | NGC 4414's close-up, mended on the second reader's finding | the lead's last pick from close-ups beside S110's at full size (two sheets, six then three): `blotReach` 2.0, `lumpForm` 0, `lumps` 1.0, `litGrain` 1.3, `sparkCount` 0; the close-up S110's again with its innermost grooves broken; by the tool a little nearer S110 on outer colour, colour gradient and arm contrast (D282) |
+| 67 | The mandate of 2026-12-01 | read as 2026-11-23's renewed, until the weekly reset (2026-12-02 03:00Z): rulings in the owner's absence taken on recommendation and written down for review (D283) |
+| 68 | The concurrency at S112 | four builders at once on disjoint files for part of the session (ruling 7 says two): the weekly quota was nearly unused; the 5-hour window, not the week, set the pace (D283) |
+| 69 | The lead's tools | a durable folder outside the repository (`galaxygen-lead/`) for bundles, sheets and gate scripts; the temp directory had been wiped (D283) |
+| 70 | The Milky Way's frame | `framing.scale` 0.68: the disc at the goal's size in the frame (S109's size re-ruled); the close and edge-on stands do not move with it (D283) |
+| 71 | A new hook kind `glow` | light ADDED to the disc's starlight after `light`, in units of the model's own starlight at the innermost ring, read from the march's own `plane` texture (no new sampler), faded by `illGraze`: the bar could not be made long by multiplying (D283) |
+| 72 | The Milky Way's bar | drawn in added cream light (`baradd` 6.5, `baraddlen` 1.3 and the rest); the old multiplying ball retired by its values (`barglow` 1, `barcore` 0) (D283) |
+| 73 | The Milky Way's grain and glow band | 320000 points and 80000 field stars, the glow band 1.4 skeleton widths: dearer worker jobs accepted for the picture; the reviewer's numbers in its review (D283) |
+| 74 | The pink regions | in groups with bare stretches (`groups` 0.45), 900 not 2000; two test bounds moved with the defaults (the share past four floor radii 0.15 -> 0.25; the skeleton region count 0.75 -> 0.7 of `total`) (D283) |
+| 75 | The Milky Way's lanes | pulled toward a fixed red-brown (`rust`), drawn as knots and threads, fading with their arm's light; none past 12 kpc (D283) |
+| 76 | `knots.haze`; the bar's lanes | the pink envelope built and off (under the regions' veil it drew dark purple blotches); the bar's two lanes tried and reverted (straight scratches past the drawn bar) (D283) |
+| 77 | NGC 4414's light | every sprinkle term OFF (`litGrain`, `cloudCount`, `scAmt`, `clump`, `young`, `patch`, `lumps`, `puffs` 0): the light smooth, the detail in the dust; rulings 52, 57, 63 and 66 (the grain kept, the lumps as soft banks) replaced; S111's blotches off (`blot` 0; ruling 60 replaced) (D283) |
+| 78 | NGC 4414 darker and bluer outside than the photograph | by the tool (dark fraction 0.241 against 0.157, outer colour +0.304 against +0.234 at the lead's pick): accepted for this close on the eye's verdict at both ranges; the next session's first item (D283) |
+| 79 | A pass after the bloom | in `GalaxyView.tsx`, outside the layer's directory: it exists only under the illustrative look; the physical frames byte for byte (D283) |
+| 80 | NGC 4414's sharp points | on, 220, a wide range of brightness (`sparkCount` 220, `sparkGain` 3e7, `sparkRange` 80, `sparkSlope` 1.4; at the builder's 350 a sprinkle of equal white dots); ruling 62's "built, off" replaced (D283) |
+| 81 | The Milky Way's tone on the merged head | the lead's pick m5 from six variants at both ranges: `sparklegain` 64000, `skelfanbright` 0.7, `baradd` 6.5, `lanes.depth` 2, `lanes.ink` 0.9, `knots.sat` 1.5 (the inner windings had gone white and the lanes nearly vanished) (D283) |
+| 82 | S112's frames | committed as plain pictures in `docs/pictures/s112/` (the two stands and the two edge-on captures of 616f28b; the close-ups not committed); not pinned (D283) |
+| 83 | The close | the fast gates here; the full suite dispatched to GitHub on the session's head, as D246 has it (D283) |
 
 ## 5. What done means
 
@@ -190,7 +216,13 @@ gained modestly - it sits in its frame, its innermost grooves are broken, by the
 outer colour, colour gradient and arm contrast - and its texture is S110's: the light still grain, no sharp bright
 points (the new clouds and sparks built and off). The merged head's NGC 4414 close-up was a loss, passed by the lead
 on a builder's sheet and caught by the second reader, the first to look; it is mended. The owner's eye has still not
-ruled** (Part S111).
+ruled** (Part S111). **S112's gate: both pictures took their largest step of the build. The Milky Way's yellow ball is
+a long cream bar with fans at its tips, the disc at the goal's size, the pink in groups, and by the tool it is nearer
+on the colour step, A₂, the arm contrast and the slope; it is paler and flatter than the goal, its pink more magenta,
+and at the close stand its lanes are darker and its outer arcs fainter than S111's. NGC 4414's grain is gone: a smooth
+disc carved by its dust, with sharp bright points; it is darker and greyer than the photograph, most of all in its
+outer half and at the close stand, where S111's blue-white clouds are lost. The owner's eye has still not ruled**
+(Part S112).
 
 ## 6. What is left, in the order of what a viewer would gain
 
@@ -198,26 +230,38 @@ ruled** (Part S111).
    filter; no slider freezes the view) **and the owner's rulings**: #238 (the dust transmission's float32 underflow:
    the physical fix and the re-capture of the four NGC 4414 committed frames) and #239 (the model's central extinction
    on NGC 4414). Both are entered in the register on the owner's word (ruling 48); the rulings are still open.
-2. **NGC 4414**: the light as cloud, not grain - **not achieved**, twice tried (flat flakes at S110, cotton puffs at
-   S111; `lumpForm` 1 built and off, ruling 63); about a hundred bright points drawn after the bloom so they stay sharp
-   (the sparks built and off, ruling 62; 10 bright points by the tool against 97); the outer zone's blue (outer colour
-   +0.149 against the photograph's +0.234; the cause unknown - not `outerBlue`, `scBlue` or `cloudBlue`, which move
-   nothing); the rim fading into a haze; the dust as a dark branching network rather than salmon streaks, with a few
-   large dark blotches (the blotches at the builder's reach read as rust flakes and streaks; they are kept only inside
-   2 kpc, ruling 60); the arm contrast (2.03 against 2.72); the disc touching the frame's side edges by a few pixels.
-3. **The Milky Way**: the starved stretch of inner arm just past each bar tip, thin with a dark lane where the goal's
-   arms are thick and bright from the tips (no control cures it: code in `skeleton.ts` near the majors' starts, or a
-   larger bar-end complex); bright blue-white-and-pink knots at the tips, not pink blobs; a saturated red pink (a
-   colour change in `knotsMath`; the `magenta` slider turns it salmon); the stipple white-turquoise (ours bluer); the
-   bar's flatness, colour and length (a flat cream-gold ellipse, a little short against the arms; since S111 softer-
-   edged, with two darker smudges at its flanks); the winding less coiled near the centre (it reads like a shell); the
-   far arm's dimness; the close stand's lanes lighter (dark grey cords there since S111, a kink near (210, 620), the
-   outermost arc a bare lane).
-4. **Away from the tuned stands**: the seam at the top of NGC 4414's close-up (in the star-cloud field's own value
-   path; the field is Cartesian, so not an azimuth wrap); both edge-on bulges (the Milky Way's hardly a bulge, NGC
-   4414's broad and boxy); exposure +3 washes the look out; one bar-end complex blooming white at the Milky Way's close
-   stand.
-5. **Cost and the rest**: the Milky Way's worker cost unchanged from S110's on a quiet machine (the arms map 636 to 740
-   ms, the sparkle job 593 to 707 ms; the builder's doubled figures were a loaded machine); NGC 4414's march with the
-   blotches 146 to 151 ms, `main`'s 147 to 149; the sharp sparks ignore the exposure and the dust (off; mend before use); `FluxPoints`' instrument wing pass reads the unlifted position inside the
-   handover (the instrument only; S108's low item); a third template would want its own preset.
+2. **NGC 4414, lighter and cleaner in its outer half**: since S112 the outer third is grey murk with dark smudges where
+   S111 had blue-white glittering clouds, most of all at the close stand (the second reader's finding); by the tool
+   the dark fraction 0.245 against the photograph's 0.157 and the outer colour +0.287 against +0.234 (bluer than the
+   photograph; ruling 78). Less dust and more blue-white cloud outside (`murk`, `meshDepth`, `shine*`); the tool's
+   ellipse is smaller than S111's (a 470 -> 427 px) because the outer disc is darker, not the framing.
+3. **NGC 4414's texture**: the star clouds read as flat peach-cream strokes, not the photograph's white flocculent
+   clumps; the dust at close range soft smears and clumps, not crisp knots and cross-links (murk at depth 1.2 drew black
+   camouflage flakes; a ridged-noise filament network was wormy and never ported); the warm core's large glow (smaller
+   than the photograph's); the bulge's grey dither speckle, now the only grain in a smooth picture; the sparks
+   blue-white in the inner disc (peach there: the dust reddens them), none past the rim (a few lie on the sky), less
+   alike in brightness; the arm contrast (2.09 against 2.72); A₁ (0.072 against 0.099).
+4. **The Milky Way's tone**: paler and flatter than the goal - the inter-arm ground light blue-grey where the goal's is
+   darker lavender; the inner windings near white; the pink hot magenta where the goal's is salmon-red (S111's hue was
+   nearer); by the tool the inner band bluer (-0.548 against -0.459) and the outer bluer than the goal (-0.865 against
+   -0.813).
+5. **The Milky Way's forms**: the bar's body brighter at its ends, slimmer and sharper-edged (it is brightest at the
+   centre and fades toward its tips inside a wide pale glow); the fans as thick arm starts, not a white wash; the first
+   winding leaving the bar's ends (a near-circle standing off the bar; `skeloval`); irregular arms (forks, swelling,
+   gaps: `skelfade`, `skelbreaks`, `skelragged`, `skelpatch` shortened the outer arms and moved the regions); turquoise
+   mottle in the stipple (`arms.cyan` not taken); the regions at close range ragged nebulae, not clouds of dots
+   (`knots.haze` exempted from the regions' veil in `knotsLayer.ts`); the bar's two lanes from the drawn bar, not the
+   model's longer bar.
+6. **The Milky Way's close stand**: the lanes darker than S111's (near-black brown at `lanes.depth` 2), one bare and off
+   its arm in the top right (about x 800 to 900, y 10 to 180) with fine dark hairs along one side; the two outer arcs
+   fainter than S111's, their glow band mostly gone, the lane on the nearer one a bare scratch (the second reader's
+   findings).
+7. **Away from the tuned stands**: both edge-on bulges (the Milky Way's hardly a bulge, NGC 4414's broad and boxy);
+   NGC 4414's edge-on frame differs in 87 pixels (the handover ends at 88 degrees, the stand's angle); exposure +3
+   washes the look out; a reroll of each template with the new bar, fans, star clouds and sparks (the reviewer's
+   findings); a sprinkle of sharp stars on the Milky Way (the pass after the bloom is there).
+8. **Cost and the rest**: the Milky Way's arms planes and sparkle job dearer (the builder's loaded-machine figures about
+   1.5x and 1.45x; the fans' grain read per proposal and not tabulated); NGC 4414's march +7 % (157 against 147 ms on a
+   shared machine); the pass after the bloom 0.70 ms of GPU time; the reviewer's quiet-machine numbers in D283;
+   `FluxPoints`' instrument wing pass reads the unlifted position inside the handover (the instrument only; S108's low
+   item); a third template would want its own preset.
