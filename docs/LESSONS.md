@@ -2549,3 +2549,31 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   beside variants at full size, agreed and mended it. It is the second time in two sessions that the lead misjudged the
   close stand (S110 on a mean brightness, S111 on a builder's sheet). A sheet the builder made is the builder's
   reading. (S111, D282)
+
+## From S112 (BUILD_VIII rows 133-137: four lanes and six builder passes - Opus and Fable - a reviewer and a documents' writer; the Fable lead and gate)
+
+- [viewer] **"Carved, not painted": when two attempts to add a texture fail, switch every additive term off and look.**
+  NGC 4414's cloud look had failed twice as something added (flakes at S110, cotton puffs at S111); with every
+  sprinkle term at 0 the frame was already a smooth disc carved by its drawn dust, and each term had been washing the
+  dust out. The structure wanted may already be there, hidden under the terms. (S112, D283)
+- [viewer] **A shape that no slider moves may be a product, not a term.** The Milky Way's round yellow ball was the bar's
+  light multiplying the model's round inner starlight; no bar control could make it long. Drawing the bar in ADDED
+  light (a new hook kind) did it. When every control of a feature leaves a form unchanged, ask what it is multiplied
+  by. (S112, D283)
+- [viewer] **A lane's frames are judged against a moving head when another lane works on the same picture.** Lane B's
+  thin lanes nearly vanished under lane A's brighter grain and fans on the merged head; the lead captured the merged
+  head and re-picked the tone there. Re-pick the tone on the merged head, not on any lane's. (S112, D283)
+- [viewer] **A gain at the full frame can hide a loss at the close stand.** The second reader agreed with the lead at
+  both full frames and found at the close stands darker lanes (one bare, off its arm), fainter outer arcs and NGC 4414's
+  blue-white outer clouds gone to grey murk - none named in the lead's reading. Read each close stand beside the last
+  session's at full size, and say what it LOST as well as what it gained. (S112, D283)
+- [viewer] **Timing tests fail under load; rerun them alone before believing them, and never loosen a bound for
+  load.** `skeleton.test.ts`'s budget test read 899 ms against 600 beside the reviewer's build, and 964 ms on the
+  unchanged head under three builders; alone it passed twice. `test_audit.py`'s per-cell pricing test failed the same
+  way beside the capture and passed alone. (S112, D283)
+- [close] **A resumed builder has no room left.** A first pass uses most of a builder's context (lane A's about 270k
+  tokens); send a second pass to a fresh builder with the first one's findings in its brief. (S112, D283)
+- [close] **Nothing a later session needs may live only in a temp directory.** The old lead's scripts and the exported
+  bundles had been wiped by the system; they were rebuilt in a durable folder outside the repository. (S112, D283)
+- [close] **The 5-hour window, not the weekly quota, paces a many-agent session.** With the week nearly unused, a
+  builder pass cost about 8 points of the window; read it before every spawn. (S112, D283)
