@@ -370,6 +370,8 @@ export function skeletonAttributes(regions: readonly PlacedRegion[], p: IllParam
     radius: new Float32Array(m),
     dir: new Float32Array(3 * m),
     tint: new Float32Array(4 * m),
+    /** S113 (B): the share of the regions' veil a point carries - 0 for a nebulosity's envelope (kind 2: added light only, no dark blotch under it), 1 else. */
+    veil: new Float32Array(m),
     blobs: Array.from({ length: MAX_BLOBS }, () => new Float32Array(4 * m)),
   };
   const pink = p.pink ?? 1;
@@ -402,6 +404,7 @@ export function skeletonAttributes(regions: readonly PlacedRegion[], p: IllParam
       }
     }
     out.radius[k] = r.radius;
+    out.veil[k] = r.kind === 2 ? 0 : 1;
     const { blobs, tint } = skeletonLobes(r.id, r.kind, p.blobs ?? 4, p.irregular ?? 1, p.soft ?? 1, p.elong ?? 1.8);
     blobs.forEach((b, j) => out.blobs[j].set(b, 4 * k));
     out.tint.set(tint, 4 * k);
