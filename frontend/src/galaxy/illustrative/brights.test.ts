@@ -5,8 +5,8 @@ import { illDefaults } from "./index";
 import { buildSkeleton } from "./skeleton";
 
 describe("the bright stars on the arms (S113, lane D)", () => {
-  it("are off on both templates", () => {
-    expect(illDefaults("milky_way")["brights.count"]).toBe(0);
+  it("are forty on the Milky Way (the lead's pick at S113) and off on NGC 4414", () => {
+    expect(illDefaults("milky_way")["brights.count"]).toBe(40);
     expect(illDefaults("ngc_4414")["brights.count"]).toBe(0);
     expect(brights.controls.every((c) => c.default >= c.min && c.default <= c.max)).toBe(true);
   });
