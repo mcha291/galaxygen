@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { SKEL_CONTRAST_MAX, SKEL_MEAN_SAMPLES, skeletonParamsOf, skeletonPlanes } from "./armsSkeleton";
 import type { Piece } from "./lanesMap";
-import { SKELETON_DEFAULTS, armAt, bandProfile, buildSkeleton, grainDensity, ovalIn, ovalOut, patchAt, piecesPitch, ridgeAt, ridgeLine, sampleRidges, skeletonBand } from "./skeleton";
+import { SKELETON_DEFAULTS, armAt, bandProfile, buildSkeleton, grainDensity, ovalIn, ovalOut, patchAt, piecesPitch, ridgeAt, ridgeLine, sampleRidges, sideWidth, skeletonBand } from "./skeleton";
 
 /** Pieces of a trailing 12-degree winding (phi growing outward), two chains half a turn apart. */
 const pieces: Piece[] = [0, 1].flatMap((c) =>
@@ -338,5 +338,34 @@ describe("the band without straight edges (S109 A3)", () => {
     // steps by 0.28.
     const old = largestStep(skeletonBand(buildSkeleton({ pieces, bar }, { ...mw, foot: 0, mottle: 0, patchScale: 0.5, ragged: 0.5, raggedScale: 0.25 }), W, H, 30, 0.05));
     expect(old).toBeGreaterThan(0.2);
+  });
+});
+
+describe("S112 (A): the majors broad at the bar's tips, the grain spread", () => {
+  it("widens only the two majors near their start, back to their own width after tipTurns", () => {
+    const plain = buildSkeleton({ pieces, bar }, { lesser: 2, spurs: 0 });
+    const swell = buildSkeleton({ pieces, bar }, { lesser: 2, spurs: 0, tipSwell: 1.5, tipTurns: 0.4 });
+    const [a, b] = [plain.arms[0], swell.arms[0]];
+    // At the start: 2.5 times the width on both sides.
+    expect(sideWidth(b, a.r0 * 1.001, 1) / sideWidth(a, a.r0 * 1.001, 1)).toBeCloseTo(2.5, 2);
+    expect(sideWidth(b, a.r0 * 1.001, -1) / sideWidth(a, a.r0 * 1.001, -1)).toBeCloseTo(2.5, 2);
+    // Far along the arm: its own width; the lesser arms untouched; the crest unmoved.
+    expect(sideWidth(b, 15, 1)).toBeCloseTo(sideWidth(a, 15, 1), 9);
+    expect(sideWidth(swell.arms[2], 9, 1)).toBeCloseTo(sideWidth(plain.arms[2], 9, 1), 9);
+    expect(armAt(b, 9)!.phi).toBeCloseTo(armAt(a, 9)!.phi, 12);
+    expect(b.wMax!).toBeGreaterThanOrEqual(2.5 - 1e-9);
+  });
+
+  it("at 0 is the skeleton of S111, byte for byte", () => {
+    const a = skeletonBand(buildSkeleton({ pieces, bar }), 120, 180, 20, 0.05);
+    const b = skeletonBand(buildSkeleton({ pieces, bar }, { tipSwell: 0, tipTurns: 0.9 }), 120, 180, 20, 0.05);
+    expect(Array.from(b)).toEqual(Array.from(a));
+  });
+
+  it("spreads the grain across the band: denser off the crest, the crest the same", () => {
+    const hit = (d: number) => ({ distance: d, strength: 1, arm: 0, side: 1, width: 1 });
+    expect(grainDensity(hit(0), 0, 1, 2)).toBeCloseTo(grainDensity(hit(0), 0, 1), 9);
+    expect(grainDensity(hit(0.6), 0, 1, 2)).toBeGreaterThan(2 * grainDensity(hit(0.6), 0, 1));
+    expect(grainDensity(hit(0.6), 0.05, 1.5, 1)).toBeCloseTo(grainDensity(hit(0.6), 0.05, 1.5), 12);
   });
 });

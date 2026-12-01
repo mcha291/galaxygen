@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { features, illDefaults, illKey } from "./index";
 import { knots } from "./knots";
-import { modelLightRef, paretoRadius, placeOnSkeleton, skeletonAttributes, skeletonLobes } from "./knotsPlace";
+import { groupGate, modelLightRef, paretoRadius, placeOnSkeleton, saturated, skeletonAttributes, skeletonLobes } from "./knotsPlace";
 import type { Piece } from "./lanesMap";
 import { armAt, buildSkeleton, ridgeAt } from "./skeleton";
 import {
@@ -224,7 +224,7 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     expect(placeOnSkeleton(sk, local)).toEqual(a);
     const nebulae = a.filter((r) => r.kind === 0);
     // About `total`: fewer where the gaps leave no room on the ridges.
-    expect(nebulae.length).toBeGreaterThan(0.75 * local.total);
+    expect(nebulae.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
     expect(nebulae.length).toBeLessThan(1.2 * local.total + 40);
     let inner = 0;
     let inside = 0;
@@ -254,7 +254,7 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     const large = radii.filter((r) => r > Math.min(4 * local.sizeMin, 0.9 * local.sizeMax)).length;
     expect(small / radii.length).toBeGreaterThan(0.4);
     expect(large).toBeGreaterThan(0);
-    expect(large / radii.length).toBeLessThan(0.15);
+    expect(large / radii.length).toBeLessThan(0.25); // S112 (B): floor 10 pc, slope 1.2 - a wider spread (pin-points to patches), 0.19 of them past four floors
     for (const r of radii) expect(r).toBeGreaterThanOrEqual(local.sizeMin);
     for (const r of radii) expect(r).toBeLessThanOrEqual(local.sizeMax);
     expect(paretoRadius(1, 10, 100, 1)).toBe(10);
@@ -384,5 +384,66 @@ describe("the complexes and ragged regions (S107, MW2)", () => {
       return d.reduce((s, v) => s + v, 0) / Math.max(1, d.length);
     };
     expect(offCrest(1)).toBeLessThan(0.8 * offCrest(0));
+  });
+});
+
+describe("the regions in groups, saturated, with blue knots at the bar tips (S112, B)", () => {
+  const tanp = Math.tan((12 * Math.PI) / 180);
+  const pieces: Piece[] = [0, 1].flatMap((c) =>
+    [0, 1, 2].map((o) => ({ chain: c, order: o, r0: 5 * Math.exp(o * 0.8 * tanp), phi0: c * Math.PI + 1 + o * 0.8, pitchDeg: 12, extent: 0.8, join: 0 })),
+  );
+  const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
+  const base = { total: 600, gap: 0.15, complexes: 0, barEnds: 8, sparkle: 2, minStrength: 0.1 };
+
+  it("place as before at the new controls' defaults", () => {
+    const a = placeOnSkeleton(sk, base);
+    expect(placeOnSkeleton(sk, { ...base, groups: 0, groupLength: 2, tipPoints: 0, tipGain: 1, tipSpread: 1.5 })).toEqual(a);
+    expect(skeletonAttributes(a, { ...base, sat: 1 }, 1)).toEqual(skeletonAttributes(a, base, 1));
+  });
+
+  it("leave bare stretches: fewer regions, and a gate that is 0 or 1 over most of an arm", () => {
+    const plain = placeOnSkeleton(sk, { ...base, total: 20000 }).filter((r) => r.kind === 0).length;
+    const grouped = placeOnSkeleton(sk, { ...base, total: 20000, groups: 0.6 }).filter((r) => r.kind === 0).length;
+    expect(grouped).toBeLessThan(0.75 * plain);
+    const arm = sk.arms[0];
+    let bare = 0;
+    let n = 0;
+    for (let R = arm.r0; R < arm.r1; R += 0.02, n++) if (groupGate(arm, 0, R, 0.6, 1.5, 7) < 0.5) bare++;
+    expect(bare / n).toBeGreaterThan(0.3);
+    expect(bare / n).toBeLessThan(0.9);
+    expect(groupGate(arm, 0, arm.r0 + 1, 0, 1.5, 7)).toBe(1);
+  });
+
+  it("saturates the pink away from grey, keeping its mean", () => {
+    const c = saturated([1.6, 0.6, 0.8], 2);
+    expect((c[0] + c[1] + c[2]) / 3).toBeCloseTo(1, 9);
+    expect(c[0] - c[1]).toBeGreaterThan(1.0);
+    expect(Math.min(...c)).toBeGreaterThan(0);
+    expect(saturated([1.6, 0.6, 0.8], 1)).toEqual([1.6, 0.6, 0.8]);
+  });
+
+  it("scatters blue-white knots about each bar end", () => {
+    const a = placeOnSkeleton(sk, { ...base, sparkle: 0 }).filter((r) => r.kind === 1).length;
+    const b = placeOnSkeleton(sk, { ...base, sparkle: 0, tipPoints: 20 }).filter((r) => r.kind === 1).length;
+    expect(b - a).toBe(40);
+  });
+});
+
+describe("the regions' nebulosity (S112, B second pass)", () => {
+  const tanp = Math.tan((12 * Math.PI) / 180);
+  const pieces: Piece[] = [0, 1].flatMap((c) =>
+    [0, 1, 2].map((o) => ({ chain: c, order: o, r0: 5 * Math.exp(o * 0.8 * tanp), phi0: c * Math.PI + 1 + o * 0.8, pitchDeg: 12, extent: 0.8, join: 0 })),
+  );
+  const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
+  const base = { total: 400, gap: 0.15, complexes: 0, barEnds: 0, sparkle: 0, minStrength: 0.1, sizeMin: 10, sizeMax: 80, slope: 1.2 };
+  it("places as before at its default and wraps each larger region in one wide coreless halo", () => {
+    const a = placeOnSkeleton(sk, base);
+    expect(placeOnSkeleton(sk, { ...base, haze: 0, hazeSize: 3, hazeFrom: 2 })).toEqual(a);
+    const b = placeOnSkeleton(sk, { ...base, haze: 0.5, hazeSize: 3, hazeFrom: 2 });
+    const large = a.filter((r) => r.kind === 0 && r.radius >= 20);
+    const halos = b.filter((r) => r.kind === 2);
+    expect(halos.length).toBe(large.length);
+    expect(halos[0].radius).toBeCloseTo(3 * large[0].radius, 9);
+    expect(b.slice(0, a.length)).toEqual(a);
   });
 });

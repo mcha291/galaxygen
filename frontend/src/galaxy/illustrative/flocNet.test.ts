@@ -11,11 +11,14 @@ import { illDefaults, paramsOf } from "./index";
 const RHI = 30;
 const G: FlocGeometry = { rHi: RHI, pitchDeg: 20, gas: null, pattern: null, gasProfile: null };
 // NGC 4414's network with its threads drawn (its default draws its dust as the march's mesh, netDepth 0; S106 C4).
-const SHAPE = { ...shapeOf(paramsOf(floc, illDefaults("ngc_4414"))), netDepth: 1.6, cloudGlow: 1 }; // S109: the clouds' glow held on (NGC 4414's default is now 0) so the knots are drawn
+// S112 (C): the cloud points are off on NGC 4414 since S112 (cloudCount 0: they read as salt); the tests of the
+// points' placing hold S111's count on.
+const S111_CLOUDS = { cloudCount: 15000 };
+const SHAPE = { ...shapeOf({ ...paramsOf(floc, illDefaults("ngc_4414")), ...S111_CLOUDS }), netDepth: 1.6, cloudGlow: 1 }; // S109: the clouds' glow held on (NGC 4414's default is now 0) so the knots are drawn
 
 describe("the star clouds", () => {
   it("places NGC 4414's points in groups in the outer disc, inside its edge, fast", () => {
-    const p = paramsOf(floc, illDefaults("ngc_4414"));
+    const p: Record<string, number> = { ...paramsOf(floc, illDefaults("ngc_4414")), ...S111_CLOUDS };
     const t0 = performance.now();
     const c = buildClouds(G, SHAPE, cloudShapeOf(p));
     const ms = performance.now() - t0;
@@ -153,7 +156,7 @@ describe("the network drawn in the plane", () => {
 describe("the star clouds thinned by the fall-off (S109 B2)", () => {
   it("changes nothing on the Milky Way; on NGC 4414 leaves the inner clouds and takes some of the outer away", () => {
     expect(cloudThin(paramsOf(floc, illDefaults("milky_way"))).thin).toBeUndefined();
-    const p = paramsOf(floc, illDefaults("ngc_4414"));
+    const p: Record<string, number> = { ...paramsOf(floc, illDefaults("ngc_4414")), ...S111_CLOUDS };
     const { thin } = cloudThin(p);
     expect(thin).toBeDefined();
     expect(thin!(p.fallIn - 0.1)).toBe(1);

@@ -79,6 +79,12 @@ export interface IllHooks {
   /** `vec3 f(vec2 rp)`: a per-channel multiplier on the disc's starlight at rp (S108); multiplied over features. */
   light?: string;
   /**
+   * `vec3 f(vec2 rp)` (S112, the bar): light ADDED to the disc's starlight at rp, after `light`'s multipliers, in units
+   * of the model's own starlight at the grid's innermost ring (its mean over the channels, read once per ray); summed
+   * over features. It lies in the stars' layer and under the dust as the disc's light does. The march only.
+   */
+  glow?: string;
+  /**
    * `float f(vec2 rp)` (S108, the points' edge): a multiplier on every point FluxPoints draws, at the point's midplane
    * place rp; multiplied over features. The points' vertex shader only (the march's emission is the edge hook's).
    */
@@ -111,6 +117,15 @@ export interface IllLayerProps {
   /** The march's dust as the points read it (FluxPoints' PointDust), or null. */
   dust: unknown;
 }
+
+/**
+ * (S112) The three.js layer bit a layer's object sets (object.layers.set(ILL_AFTER_BLOOM)) to be drawn AFTER the bloom:
+ * GalaxyView's composer draws only this bit, additively, onto the bloomed linear light before the illustrative grade,
+ * so the tone curve and the grade apply but the bloom does not spread it (the sharp sparks). The main render pass's
+ * camera sees layer 0 only, so such an object is not drawn twice. The frame probes (__galaxygenFrameSum and the ring
+ * profile) count it. Only under the illustrative look with an HDR canvas; nothing sets it under the physical look.
+ */
+export const ILL_AFTER_BLOOM = 5;
 
 /** index.ts IllRuntime's shape, restated so this file imports nothing of its siblings. */
 export interface IllRuntimeLike {

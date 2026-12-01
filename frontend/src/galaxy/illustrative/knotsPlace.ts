@@ -12,6 +12,7 @@
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
 import type { IllContext, IllParams } from "./feature";
 import { CORE_COLOUR, MAX_BLOBS, hash01, quantile, radialWeight, regionColour } from "./knotsMath";
+import { laneKey, laneNoise } from "./lanesMap";
 import { type Skeleton, armAt, ovalOut, patchAt, radiusAtTurn, sampleRidges } from "./skeleton";
 
 const TAU = 2 * Math.PI;
@@ -83,6 +84,26 @@ function frameAt(sk: Skeleton, a: number, R: number): { x: number; y: number; tx
   };
 }
 
+/**
+ * S112 (B, the necklace broken): a gate in [0, 1] on a bunch at radius R of arm `a` (index `ai`), from a smooth noise
+ * along the arm's length (s, kpc, about (R - r0) / sin(pitch)) at `length` kpc: about `share` of each arm's length
+ * bare (0), the rest kept (1), a soft edge between - so the regions come in groups with long empty stretches between,
+ * as the goal's do. 0 share: 1 everywhere.
+ */
+export function groupGate(a: Skeleton["arms"][number], ai: number, R: number, share: number, length: number, seed: number): number {
+  if (!(share > 0)) return 1;
+  const h = armAt(a, R);
+  const tanp = h ? Math.abs(h.tanp) : 0.2;
+  const sin = Math.max(0.05, tanp / Math.sqrt(1 + tanp * tanp));
+  const s = (R - a.r0) / sin;
+  const key = laneKey(seed, 3001 + ai, 0, 21);
+  const v = (laneNoise(s / Math.max(0.1, length), key) + 0.5 * laneNoise((2.3 * s) / Math.max(0.1, length) + 4.1, key ^ 0x5bd1e995)) / 1.5;
+  // The noise is about uniform over [-0.8, 0.8]: the cut that leaves `share` of the length under it.
+  const cut = -0.8 + 1.6 * share;
+  const t = Math.min(1, Math.max(0, (v - cut + 0.08) / 0.16));
+  return t * t * (3 - 2 * t);
+}
+
 /** A size from the steep (Pareto) spread: floor u^(-1/slope), clamped to the ceiling. */
 export function paretoRadius(u: number, floor: number, ceiling: number, slope: number): number {
   const r = floor * Math.pow(Math.max(1e-9, u), -1 / Math.max(0.1, slope));
@@ -121,6 +142,9 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
   const innerR = p.innerR ?? 0;
   const minStrength = Math.max(0, p.minStrength ?? 0);
   const patchPow = Math.max(0, p.patchPow ?? 0);
+  const groups = Math.min(0.95, Math.max(0, p.groups ?? 0));
+  const groupLength = Math.max(0.1, p.groupLength ?? 2);
+  const groupSeed = Math.round(p.seed ?? 7);
   const out: PlacedRegion[] = [];
   const centres: number[] = [];
   let id = 0;
@@ -170,6 +194,26 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
       if (!f) continue;
       complex(f, barEnds);
       centres.push(f.x, f.y);
+      // S112 (B): the bar tip's cluster of blue-white knots about its complex (the goal's tips), `tipPoints` of them
+      // spread over the complex's reach along the arm and across it, each `tipGain` times a floor region's light.
+      const tipPoints = Math.max(0, Math.round(p.tipPoints ?? 0));
+      const tipGain = Math.max(0, p.tipGain ?? 1);
+      const tipReach = bunchLen * Math.max(1, complexSpread) * Math.max(0.2, p.tipSpread ?? 1.5);
+      for (let t = 0; t < tipPoints && tipGain > 0; t++) {
+        const along = gaussOf(next) * tipReach;
+        const off = (inner + 0.6 * gaussOf(next)) * f.width;
+        const u = next();
+        out.push({
+          x: f.x + along * f.tx + off * f.nx,
+          y: f.y + along * f.ty + off * f.ny,
+          tx: f.tx,
+          ty: f.ty,
+          radius: Math.max(1, 0.25 * floor * (1 + 2 * u)),
+          light: tipGain * barEnds * (0.3 + 0.7 * next()),
+          kind: 1,
+          id: id++,
+        });
+      }
     }
   }
   // S107: the large complexes along the major arms, each at a strength-weighted place no nearer another (or a bar end)
@@ -205,7 +249,9 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     if (!f) continue;
     if (f.strength < minStrength) continue;
     const clumps = patchPow > 0 ? Math.pow(patchAt(sk.arms[cand.arm[k]], R), patchPow) : 1;
-    const w = clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
+    // S112 (B): the bunches gathered into groups along each arm, long bare stretches between (groupGate).
+    const grouped = groups > 0 ? groupGate(sk.arms[cand.arm[k]], cand.arm[k], R, groups, groupLength, groupSeed) : 1;
+    const w = grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
     if (next() > w) continue;
     // Each candidate's own reach (0.4-1.6 gap): the gaps uneven, not a necklace.
     const reach = gap * (0.4 + 1.2 * next());
@@ -222,6 +268,20 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     const count = Math.min(Math.round(4 * bunch), 1 + Math.floor(-Math.log(Math.max(1e-9, next())) * (bunch - 1)));
     members(f, count, 1, false, sk.arms[cand.arm[k]].kind === "spur" ? spurCrest : 0);
   }
+  // S112 (B, second pass): a soft pink nebulosity about the larger regions - one wide halo (kind 2: four soft lobes
+  // along the arm, no core) of `hazeSize` times the region's radius and `haze` times its light round each region of at
+  // least `hazeFrom` floors; 0 none. Placed after the bunches, so the bunches' stream is as before.
+  const haze = Math.max(0, p.haze ?? 0);
+  if (haze > 0) {
+    const hazeSize = Math.max(1, p.hazeSize ?? 3);
+    const from = Math.max(1, p.hazeFrom ?? 2) * floor;
+    const n0 = out.length;
+    for (let i = 0; i < n0; i++) {
+      const r = out[i];
+      if (r.kind !== 0 || r.radius < from) continue;
+      out.push({ x: r.x, y: r.y, tx: r.tx, ty: r.ty, radius: hazeSize * r.radius, light: haze * r.light, kind: 2, id: id++ });
+    }
+  }
   // The blue-white points beside the larger regions.
   const sparkle = Math.max(0, Math.round(p.sparkle ?? 0));
   const sparkleGain = Math.max(0, p.sparkleGain ?? 0.2);
@@ -229,7 +289,7 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     const n = out.length;
     for (let i = 0; i < n; i++) {
       const r = out[i];
-      if (r.kind === 2) continue;
+      if (r.kind !== 0) continue;
       const k = Math.round(sparkle * Math.min(1, r.radius / (3 * floor)));
       for (let j = 0; j < k; j++) {
         const reach = (0.6 + 1.2 * next()) * (r.radius / 1000);
@@ -286,6 +346,15 @@ export function skeletonLobes(id: number, kind: 0 | 1 | 2, count: number, irregu
   return { blobs, tint };
 }
 
+/** S112 (B): a colour of mean 1 with its spread about the mean scaled by `sat` (each channel at least 0.03); 1 as it is. */
+export function saturated(c: readonly number[], sat: number): [number, number, number] {
+  if (sat === 1) return [c[0], c[1], c[2]];
+  const m = (c[0] + c[1] + c[2]) / 3;
+  const out = [0, 1, 2].map((k) => Math.max(0.03 * m, m + (c[k] - m) * sat));
+  const n = (out[0] + out[1] + out[2]) / 3;
+  return [(out[0] * m) / n, (out[1] * m) / n, (out[2] * m) / n];
+}
+
 /**
  * The skeleton regions' attribute values (knotsLayer.ts's skeleton shader): scene positions (x, 0, -y), the two lobe
  * colours (light times the redder and the more magenta pink), the core (white to the knots' white-blue by `coreBlue`),
@@ -307,8 +376,11 @@ export function skeletonAttributes(regions: readonly PlacedRegion[], p: IllParam
   const magenta = p.magenta ?? 0;
   const hue = p.hue ?? 0.4;
   const white: [number, number, number] = [1, 1, 1];
-  const c1 = regionColour(white, pink, magenta - hue / 2);
-  const c2 = regionColour(white, pink, magenta + hue / 2);
+  // S112 (B): the pink's saturation - each colour's spread about its mean (1) times `sat`, floored at a small share
+  // of the mean so no channel goes negative; 1 (the default) leaves the colours exactly as they were.
+  const sat = p.sat ?? 1;
+  const c1 = saturated(regionColour(white, pink, magenta - hue / 2), sat);
+  const c2 = saturated(regionColour(white, pink, magenta + hue / 2), sat);
   const blue = Math.min(1, Math.max(0, p.coreBlue ?? 1));
   const coreC = [0, 1, 2].map((k) => (1 - blue) + blue * CORE_COLOUR[k]);
   const share = p.coreShare ?? 0.9;
