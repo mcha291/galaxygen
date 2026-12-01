@@ -32,6 +32,7 @@ import { extent } from "./positions";
 import { screenRings } from "./ringProfile";
 import { POINTS_ORDER_WITHOUT_REGION, type PointsRegionUniforms, REGION_ORDER, REGION_TRANSMISSION_KEY, patchPointsForRegion } from "./region";
 import { type SpritePsf, psfTexture } from "./psf";
+import { AfterBloomPass, withAfterBloom } from "./illustrative/afterBloom";
 import { GRADE_FRAGMENT, GRADE_VERTEX } from "./illustrative/grade";
 import { rollAfterLookAt } from "./illustrative/framing";
 import { galaxyRenderer } from "./renderer";
@@ -368,6 +369,8 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     c.addPass(new UnrealBloomPass(new Vector2(size.width, size.height), t.bloomStrength, t.bloomRadius, t.bloomThreshold));
     // The illustrative grade (S105): on the bloomed linear light, before the output pass, which then only encodes sRGB.
     if (graded) {
+      // S112 (illustrative/afterBloom.ts): the objects on the after-bloom bit, added onto the bloomed light unbloomed.
+      c.addPass(new AfterBloomPass(scene, camera));
       const uniforms: Record<string, { value: unknown }> = { tDiffuse: { value: null } };
       for (const [k, v] of Object.entries(gradeNow.current ?? {})) uniforms[k] = { value: v };
       c.addPass(new ShaderPass({ uniforms, vertexShader: GRADE_VERTEX, fragmentShader: GRADE_FRAGMENT }));
@@ -460,7 +463,7 @@ function FrameProbe() {
       gl.setRenderTarget(target);
       gl.setClearColor(0x000000, 1);
       gl.clear();
-      gl.render(scene, camera);
+      withAfterBloom(camera, () => gl.render(scene, camera)); // S112: the after-bloom objects' light counted too
       const pixels = new Float32Array(size.x * size.y * 4);
       gl.readRenderTargetPixels(target, 0, 0, size.x, size.y, pixels);
       gl.setRenderTarget(before);
@@ -507,7 +510,7 @@ function RingProbe({ spriteSize, defaultSprite }: { spriteSize: number; defaultS
       gl.setRenderTarget(target);
       gl.setClearColor(0x000000, 1);
       gl.clear();
-      gl.render(scene, camera);
+      withAfterBloom(camera, () => gl.render(scene, camera)); // S112: the after-bloom objects' light counted too
       const pixels = new Float32Array(size.x * size.y * 4);
       gl.readRenderTargetPixels(target, 0, 0, size.x, size.y, pixels);
       gl.setRenderTarget(before);

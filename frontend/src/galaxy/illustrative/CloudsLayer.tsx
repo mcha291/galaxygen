@@ -4,70 +4,18 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector2 } from "three";
+import { type PerspectiveCamera, type ShaderMaterial, Vector2 } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { toScene } from "../positions";
 import { cloudShapeOf, cloudThin, shapeOf, sparkFallOf } from "./floc";
-import { buildClouds, buildSparks, cloudFlux } from "./flocClouds";
+import { buildClouds, buildSparks, cloudDensity, cloudFlux } from "./flocClouds";
 import { geometryOf } from "./flocMap";
 import { type IllLayerProps, illMeasure, illNow } from "./feature";
-import { grazePair } from "./sky";
+import { placeSparks, sharpPoints as sharpSparkPoints, updateSharp } from "./sharpSparks";
 
 /** The frame side the sharp sparks' sizes are given at, px (as the sky's stars). */
 const SPARK_SIZE_AT = 1024;
 const SPARK_BUFFER = new Vector2();
-
-// S111 (B): the sharp sparks - each a tight gaussian core a pixel or so across at a given PEAK brightness in the frame's
-// linear light (not a sprite of unit sum, whose peak the bloom then spreads into a soft disc), a faint halo of its own
-// and, at will, a faint four-ray cross along the frame's axes. The peak is set near the bloom's threshold, so the
-// bloom adds little and the point stays sharp; the halo and the cross are drawn here, not by the bloom. Lying in the
-// disc's plane; they fade with the grazing handover (index.ts illGraze) as the disc's light does.
-const SPARK_VERTEX = /* glsl */ `
-  attribute vec3 sparkColour;
-  uniform float sparkPeak;
-  uniform float sparkCore;
-  uniform float sparkHalo;
-  uniform float sparkCross;
-  uniform float sparkPx;
-  uniform vec2 sparkGrazeAt;
-  varying vec3 vSparkColour;
-  varying float vSparkSigma;
-  varying float vSparkHalf;
-  float sparkGrazeOf(vec3 d) {
-    float c = clamp(abs(d.y) / max(length(d), 1e-20), 0.0, 1.0);
-    float a = acos(c);
-    if (sparkGrazeAt.y <= 0.0 || a <= sparkGrazeAt.x) return 1.0;
-    if (sparkGrazeAt.y <= sparkGrazeAt.x) return 0.0;
-    return 1.0 - smoothstep(sparkGrazeAt.x, sparkGrazeAt.y, a);
-  }
-  void main() {
-    vec4 w = modelMatrix * vec4(position, 1.0);
-    float g = sparkGrazeOf(w.xyz - cameraPosition);
-    gl_Position = projectionMatrix * viewMatrix * w;
-    vSparkSigma = max(sparkCore * sparkPx, 0.2);
-    float reach = (sparkHalo > 0.0 || sparkCross > 0.0) ? 6.0 * vSparkSigma + 2.0 * sparkPx : 3.0 * vSparkSigma;
-    gl_PointSize = g > 0.0 ? 2.0 * ceil(reach) + 1.0 : 0.0;
-    vSparkHalf = 0.5 * gl_PointSize;
-    vSparkColour = sparkColour * sparkPeak * g;
-  }
-`;
-const SPARK_FRAGMENT = /* glsl */ `
-  uniform float sparkHalo;
-  uniform float sparkCross;
-  varying vec3 vSparkColour;
-  varying float vSparkSigma;
-  varying float vSparkHalf;
-  void main() {
-    vec2 d = (gl_PointCoord - 0.5) * 2.0 * vSparkHalf;
-    float s2 = vSparkSigma * vSparkSigma;
-    float r2 = dot(d, d);
-    float core = exp(-0.5 * r2 / s2);
-    float halo = sparkHalo * 0.08 * exp(-0.5 * r2 / (9.0 * s2));
-    float edge = 1.0 - smoothstep(0.6 * vSparkHalf, vSparkHalf, sqrt(r2));
-    float cross = sparkCross * 0.25 * (exp(-0.5 * d.y * d.y / (0.25 * s2)) * exp(-abs(d.x) / (2.0 * vSparkSigma)) + exp(-0.5 * d.x * d.x / (0.25 * s2)) * exp(-abs(d.y) / (2.0 * vSparkSigma))) * edge;
-    gl_FragColor = vec4(vSparkColour * (core + (halo + cross) * edge), 1.0);
-  }
-`;
 
 export default function CloudsLayer({ params, runtime, context, knotsGain, dust }: IllLayerProps) {
   const shape = shapeOf(params);
@@ -114,7 +62,7 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   };
   const sparkKey = JSON.stringify(spark);
   const sparks = useMemo(() => {
-    if (spark.count <= 0 || shape.style < 0.5) return null;
+    if (spark.count <= 0 || shape.style < 0.5 || (params.sparkSharp ?? 0) >= 0.5) return null;
     const s = buildSparks(spark);
     const n = s.weight.length;
     const radius = new Float32Array(n);
@@ -126,58 +74,55 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
     }
     return { s, positions: toScene(radius, azimuth, new Float32Array(n)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sparkKey, shape.style]);
+  }, [sparkKey, shape.style, params.sparkSharp]);
   const sparkGain = params.sparkGain ?? 30000;
-  // S111 (B): sparkSharp 1 draws the sparks as sharp cores of a given peak (SPARK_VERTEX), not through FluxPoints.
+  // S111 (B), S112 (D): sparkSharp 1 draws the sparks as sharp cores after the bloom (sharpSparks.ts), not through FluxPoints.
   const sharp = (params.sparkSharp ?? 0) >= 0.5;
   const sparkFlux = useMemo(() => (sparks && !sharp ? cloudFlux({ ...sparks.s, groups: [] }, sparkGain, blue, warmR) : null), [sparks, sharp, sparkGain, blue, warmR]);
-  // The sharp sparks' colours: the clouds' cream to blue-white law at unit base, times the disc's fall-off (the points'
-  // share), so a spark on the dim outskirts is as dim as its disc.
+  // S112 (D; sharpSparks.ts): the sharp sparks drawn after the bloom, placed by the star clouds' density, their light a
+  // star's (L_sun times the knots' gain: the exposure), dimmed by the dust and the ink in front of them. Their colours:
+  // the clouds' cream to blue-white law, times the disc's fall-off (the points' share), times the faintest's light.
   const fallKey = JSON.stringify(sparkFallOf(params).key);
+  const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0 };
+  const placeKey = JSON.stringify([place, shape, cloud]);
   const sharpPoints = useMemo(() => {
-    if (!sparks || !sharp) return null;
-    const fall = sparkFallOf(params).at;
-    const colour = cloudFlux({ ...sparks.s, groups: [] }, 1, blue, warmR);
-    for (let i = 0; i < sparks.s.weight.length; i += 1) {
-      const f = fall(Math.hypot(sparks.s.x[i], sparks.s.y[i]));
-      for (let ch = 0; ch < 3; ch += 1) colour[3 * i + ch] *= f;
+    if (!sharp || !frame || place.count <= 0 || shape.style < 0.5) return null;
+    const s = placeSparks(place, cloudDensity(geometryOf(frame), shape, cloud));
+    const n = s.weight.length;
+    if (n === 0) return null;
+    const radius = new Float32Array(n);
+    const azimuth = new Float32Array(n);
+    for (let i = 0; i < n; i += 1) {
+      radius[i] = Math.hypot(s.x[i], s.y[i]);
+      const phi = Math.atan2(s.y[i], s.x[i]);
+      azimuth[i] = phi < 0 ? phi + 2 * Math.PI : phi;
     }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(sparks.positions, 3));
-    geometry.setAttribute("sparkColour", new BufferAttribute(colour, 3));
-    const material = new ShaderMaterial({
-      uniforms: {
-        sparkPeak: { value: 1 }, sparkCore: { value: 0.6 }, sparkHalo: { value: 0 }, sparkCross: { value: 0 }, sparkPx: { value: 1 },
-        sparkGrazeAt: { value: new Vector2() },
-      },
-      vertexShader: SPARK_VERTEX,
-      fragmentShader: SPARK_FRAGMENT,
-      transparent: true, blending: AdditiveBlending, depthTest: false, depthWrite: false,
-    });
-    const object = new Points(geometry, material);
-    object.frustumCulled = false;
-    return object;
+    const fall = sparkFallOf(params).at;
+    const flux = cloudFlux({ ...s, groups: [] }, sparkGain, blue, warmR);
+    for (let i = 0; i < n; i += 1) {
+      const f = fall(radius[i]);
+      for (let ch = 0; ch < 3; ch += 1) flux[3 * i + ch] *= f;
+    }
+    return sharpSparkPoints(toScene(radius, azimuth, new Float32Array(n)), flux, runtime);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sparks, sharp, blue, warmR, fallKey]);
+  }, [sharp, frame, placeKey, sparkGain, blue, warmR, fallKey, runtime]);
   useEffect(() => () => {
     if (!sharpPoints) return;
     sharpPoints.geometry.dispose();
     (sharpPoints.material as ShaderMaterial).dispose();
   }, [sharpPoints]);
   const gl = useThree((s) => s.gl);
-  const latest = useRef(params);
-  latest.current = params;
-  useFrame(() => {
+  const latest = useRef({ params, knotsGain, dust });
+  latest.current = { params, knotsGain, dust };
+  useFrame(({ camera }) => {
     if (!sharpPoints) return;
-    const p = latest.current;
-    const u = (sharpPoints.material as ShaderMaterial).uniforms;
-    u.sparkPx.value = gl.getDrawingBufferSize(SPARK_BUFFER).y / SPARK_SIZE_AT;
-    u.sparkPeak.value = p.sparkPeak ?? 1;
-    u.sparkCore.value = p.sparkCore ?? 0.6;
-    u.sparkHalo.value = p.sparkHalo ?? 0;
-    u.sparkCross.value = p.sparkCross ?? 0;
-    const [gFrom, gTo] = grazePair((runtime as unknown as { uniforms?: Record<string, { value: unknown }> })?.uniforms?.illGrazeAt?.value);
-    (u.sparkGrazeAt.value as Vector2).set(gFrom, gTo);
+    const { params: p, knotsGain: g, dust: d } = latest.current;
+    const buffer = gl.getDrawingBufferSize(SPARK_BUFFER);
+    updateSharp(
+      sharpPoints,
+      { bufferX: buffer.x, bufferY: buffer.y, fov: (camera as PerspectiveCamera).fov ?? 45, gain: g, dust: (d as PointDust | null) ?? null },
+      { core: p.sparkCore ?? 0.6, halo: p.sparkHalo ?? 0, cross: p.sparkCross ?? 0, px: buffer.y / SPARK_SIZE_AT, veil: p.sparkVeil ?? 1 },
+    );
   });
   if ((!points || !flux) && !(sparks && sparkFlux) && !sharpPoints) return null;
   return (

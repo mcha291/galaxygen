@@ -1,0 +1,260 @@
+// The sharp sparks (S112, lane D; S111's sparks mended): about a hundred single bright points over NGC 4414's star clouds,
+// drawn by the pass after the bloom (afterBloom.ts, the layer bit ILL_AFTER_BLOOM) so each stays a core of a pixel or two.
+//
+// Their light is a star's as FluxPoints computes it: each spark a luminosity (L_sun over the white point, per channel)
+// times the field's gain (the knots' gain: the field's scale and the exposure) over the sky's area a pixel covers at the
+// point (flux.ts pixelArea), dimmed by the dust between it and the camera through FluxPoints' own dustTo - the published
+// rings, scatter, clouds and gas map, and the layer's A_V (illDustAv) - in the very text FluxPoints draws with (its
+// patched vertex shader, its main renamed and this file's put after it), and by the layer's ink veil read at the spark's
+// own midplane place (a spark in a lane is dimmed as the field there is; `sparkVeil` the share). That whole light is
+// spread over a gaussian core of `sparkCore` px normalised over the pixels it covers, so a point carries its light at any
+// sub-pixel place; a faint halo and a four-ray cross may be added. They fade with the grazing handover (illGraze).
+//
+// Where they lie (placeSparks): drawn by the star clouds' own density (flocClouds.ts cloudDensity: bright light, thin
+// dust, the outer disc, the rich sectors), so they hang on the clouds and follow them, most in the zone [from, to] kpc,
+// the share `inner` over the inner disc; the seed is floc's (a reroll moves them).
+
+import { AdditiveBlending, BufferAttribute, BufferGeometry, DataTexture, Points, RGBAFormat, ShaderMaterial, UnsignedByteType, Vector2, Vector3 } from "three";
+
+import { FLUX_POINTS_SHADER, GAS_SCALARS, GAS_TEXTURES, type PointDust } from "../FluxPoints";
+import { ILL_AFTER_BLOOM } from "./feature";
+import { illustrativePointsVertex } from "./index";
+import { flocKey, flocRandom } from "./flocMap";
+
+/** The spark's own uniforms and its main, after FluxPoints' patched vertex text (its main renamed, never called). */
+const SHARP_MAIN = /* glsl */ `
+  uniform float sparkCore;
+  uniform float sparkHalo;
+  uniform float sparkCross;
+  uniform float sparkPx;
+  uniform float sparkVeil;
+  varying vec3 vSparkColour;
+  varying float vSparkSigma;
+  varying float vSparkHalf;
+  void main() {
+    illPointsPlace();
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float depth = -mv.z;
+    float sigma = max(sparkCore * sparkPx, 0.2);
+    vSparkSigma = sigma;
+    float reach = (sparkHalo > 0.0 || sparkCross > 0.0) ? 6.0 * sigma + 2.0 * sparkPx : 3.0 * sigma;
+    vec3 light = vec3(0.0);
+    if (depth > 0.0 && illGraze > 0.0) {
+      float dist = length(mv.xyz);
+      // The area of sky one pixel covers at the point, pc2 (flux.ts pixelArea): the point's whole light in the frame.
+      float side = 1000.0 * depth / pxPerUnit;
+      float area = side * side * depth / dist;
+      light = flux * gain / area * illGraze;
+      if (dustOn > 0.5) light *= exp(-dustTo(position));
+      float sPhi = atan(-position.z, position.x);
+      vec2 rp = vec2(length(position.xz), sPhi < 0.0 ? sPhi + 6.28318531 : sPhi);
+      if (sparkVeil > 0.0) light *= pow(max(illVeil(rp), vec3(1e-6)), vec3(sparkVeil));
+      // The core's sum over the pixels it lands on (the centre's sub-pixel place), so the point keeps its light.
+      vec2 c = (gl_Position.xy / gl_Position.w * 0.5 + 0.5) * bufferPx;
+      vec2 o = floor(c) + 0.5 - c;
+      float h = min(ceil(3.0 * sigma), 8.0);
+      float sum = 0.0;
+      for (int i = -8; i <= 8; i++) {
+        if (abs(float(i)) > h) continue;
+        for (int j = -8; j <= 8; j++) {
+          if (abs(float(j)) > h) continue;
+          vec2 q = o + vec2(float(i), float(j));
+          sum += exp(-0.5 * dot(q, q) / (sigma * sigma));
+        }
+      }
+      light /= max(sum, 1e-6);
+    }
+    gl_PointSize = dot(light, vec3(1.0)) > 0.0 ? 2.0 * ceil(reach) + 1.0 : 0.0;
+    vSparkHalf = 0.5 * gl_PointSize;
+    vSparkColour = light;
+  }
+`;
+
+/** The sparks' vertex shader: FluxPoints' illustrative vertex text, its own main renamed, this file's main after it. */
+export function sharpVertex(): string {
+  const patched = illustrativePointsVertex(FLUX_POINTS_SHADER.vertex);
+  const n = patched.split("void main() {").length - 1;
+  if (n !== 1) throw new Error(`sharp sparks: FluxPoints' vertex has ${n} mains`);
+  return `${patched.replace("void main() {", "void illFluxMainUnused() {")}\n${SHARP_MAIN}`;
+}
+
+/** The fragment: the core (its peak the vertex's light over the core's sum), a faint halo and the cross. */
+export const SHARP_FRAGMENT = /* glsl */ `
+  uniform float sparkHalo;
+  uniform float sparkCross;
+  varying vec3 vSparkColour;
+  varying float vSparkSigma;
+  varying float vSparkHalf;
+  void main() {
+    vec2 d = (gl_PointCoord - 0.5) * 2.0 * vSparkHalf;
+    float s2 = vSparkSigma * vSparkSigma;
+    float r2 = dot(d, d);
+    float core = exp(-0.5 * r2 / s2);
+    float halo = sparkHalo * 0.08 * exp(-0.5 * r2 / (9.0 * s2));
+    float edge = 1.0 - smoothstep(0.6 * vSparkHalf, vSparkHalf, sqrt(r2));
+    float cross = sparkCross * 0.25 * (exp(-0.5 * d.y * d.y / (0.25 * s2)) * exp(-abs(d.x) / (2.0 * vSparkSigma)) + exp(-0.5 * d.x * d.x / (0.25 * s2)) * exp(-abs(d.y) / (2.0 * vSparkSigma))) * edge;
+    gl_FragColor = vec4(vSparkColour * (core + (halo + cross) * edge), 1.0);
+  }
+`;
+
+/** What the sparks' placement reads (floc's spark* controls and its seed). */
+export interface SparkPlace {
+  count: number;
+  from: number;
+  to: number;
+  inner: number;
+  slope: number;
+  range: number;
+  seed: number;
+  /** The clouds' density's power in the placement: 0 the zone evenly, 1 by the density, more the richest clouds. */
+  hug: number;
+  /** The brightness's lean to the density: the brightest go where the clouds are richest (0 none). */
+  lean: number;
+}
+
+const brightness = (u: number, slope: number, range: number) => Math.min(range, (1 - u) ** (-1 / Math.max(0.1, slope)));
+
+/**
+ * The sparks' places (kpc, face-on x and y) and weights (in units of the faintest): in the zone [from, to] (area-even)
+ * accepted with the star clouds' density to the power `hug` (`density`, flocClouds.ts cloudDensity; null: evenly), the
+ * share `inner` over the disc inside `from`; each a weight of the clouds' brightness law, leaning to the richest clouds
+ * by `lean`. Deterministic in the seed.
+ */
+export function placeSparks(s: SparkPlace, density: ((x: number, y: number) => number) | null): { x: Float32Array; y: Float32Array; weight: Float32Array } {
+  const n = Math.max(0, Math.min(5000, Math.floor(s.count)));
+  const x = new Float32Array(n);
+  const y = new Float32Array(n);
+  const weight = new Float32Array(n);
+  const key = flocKey(Math.round(s.seed), 17, 0, 1);
+  let draw = 0;
+  const u = () => flocRandom(key, draw++);
+  const from = Math.max(0.1, s.from);
+  const to = Math.max(from + 0.1, s.to);
+  for (let i = 0; i < n; i += 1) {
+    const inside = u() < s.inner;
+    const lo = inside ? Math.min(0.3 * from, 1) : from;
+    const hi = inside ? from : to;
+    let px = 0;
+    let py = 0;
+    let d = 1;
+    for (let tries = 0; tries < 400; tries += 1) {
+      const r = Math.sqrt(lo * lo + (hi * hi - lo * lo) * u());
+      const phi = 2 * Math.PI * u();
+      px = r * Math.cos(phi);
+      py = r * Math.sin(phi);
+      d = density && s.hug > 0 ? Math.max(0, density(px, py)) : 1;
+      if (inside || u() < d ** s.hug) break;
+    }
+    x[i] = px;
+    y[i] = py;
+    // The lean: a brighter draw where the clouds are richer (the draw's tail raised by the density).
+    const b = u();
+    weight[i] = brightness(1 - (1 - b) ** (1 + Math.max(0, s.lean) * Math.min(1, d)), s.slope, s.range);
+  }
+  return { x, y, weight };
+}
+
+const DUMMY = (() => {
+  const t = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat, UnsignedByteType);
+  t.needsUpdate = true;
+  return t;
+})();
+
+/** The sparks' Points: `flux` per channel (L_sun over the white point), on the after-bloom bit, the layer's uniforms shared. */
+export function sharpPoints(positions: Float32Array, flux: Float32Array, runtime: { uniforms: Record<string, { value: unknown }> }): Points {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("flux", new BufferAttribute(flux, 3));
+  geometry.setAttribute("extent", new BufferAttribute(new Float32Array(flux.length / 3), 1));
+  const material = new ShaderMaterial({
+    uniforms: {
+      pxPerUnit: { value: 1 },
+      spritePx: { value: 1 },
+      gain: { value: 0 },
+      spriteMean: { value: new Vector3(1, 1, 1) },
+      sprite: { value: DUMMY },
+      rings: { value: DUMMY },
+      scatter: { value: DUMMY },
+      rLo: { value: 0 },
+      rHi: { value: 1 },
+      dustTop: { value: 0 },
+      dustOn: { value: 0 },
+      dustDepthScale: { value: 1 },
+      cloudTex: { value: DUMMY },
+      cloudSlab: { value: DUMMY },
+      cloudExt: { value: new Vector3(0, 0, 0) },
+      cloudsOn: { value: 0 },
+      gasOn: { value: 0 },
+      ...Object.fromEntries(GAS_TEXTURES.map((name) => [name, { value: DUMMY }])),
+      ...Object.fromEntries(GAS_SCALARS.map((name) => [name, { value: 0 }])),
+      profile: { value: 0 },
+      bufferPx: { value: new Vector2(1, 1) },
+      physOn: { value: 0 },
+      psfTable: { value: DUMMY },
+      psfCells: { value: 1 },
+      psfCellPc: { value: 1 },
+      wingsOn: { value: 0 },
+      wingPass: { value: 0 },
+      wingBlock: { value: 1 },
+      wingPx: { value: new Vector2(1, 1) },
+      ...runtime.uniforms,
+      illPointsEdge: { value: 0 },
+      illPointsCap: { value: 0 },
+      illPointsLift: { value: 0 },
+      sparkCore: { value: 0.6 },
+      sparkHalo: { value: 0 },
+      sparkCross: { value: 0 },
+      sparkPx: { value: 1 },
+      sparkVeil: { value: 0 },
+    },
+    vertexShader: sharpVertex(),
+    fragmentShader: SHARP_FRAGMENT,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const object = new Points(geometry, material);
+  object.frustumCulled = false;
+  object.layers.set(ILL_AFTER_BLOOM);
+  return object;
+}
+
+/** The frame's values on the sparks' material: the camera's lens, the gain, the dust as FluxPoints sets them, the look's. */
+export function updateSharp(
+  object: Points,
+  frame: { bufferX: number; bufferY: number; fov: number; gain: number; dust: PointDust | null },
+  look: { core: number; halo: number; cross: number; px: number; veil: number },
+): void {
+  const uniforms = (object.material as ShaderMaterial).uniforms;
+  uniforms.pxPerUnit.value = frame.bufferY / (2 * Math.tan((frame.fov * Math.PI) / 360));
+  (uniforms.bufferPx.value as Vector2).set(frame.bufferX, frame.bufferY);
+  uniforms.gain.value = frame.gain;
+  const dust = frame.dust;
+  uniforms.dustOn.value = dust ? 1 : 0;
+  uniforms.dustDepthScale.value = dust?.depthScale ?? 1;
+  if (dust) {
+    uniforms.rings.value = dust.rings;
+    uniforms.scatter.value = dust.scatter;
+    uniforms.rLo.value = dust.rLo;
+    uniforms.rHi.value = dust.rHi;
+    uniforms.dustTop.value = dust.top;
+  }
+  const clouds = dust?.clouds ?? null;
+  const slab = dust?.slab ?? null;
+  uniforms.cloudsOn.value = clouds && slab ? 1 : 0;
+  const noise = dust?.noise ?? null;
+  uniforms.gasOn.value = noise ? Number(noise.gasFluct?.value ?? 0) : 0;
+  if (noise) for (const name of [...GAS_TEXTURES, ...GAS_SCALARS]) if (noise[name]) uniforms[name].value = noise[name].value;
+  if (clouds && slab) {
+    uniforms.cloudTex.value = clouds;
+    uniforms.cloudSlab.value = slab;
+  }
+  if (dust) (uniforms.cloudExt.value as Vector3).set(...(dust.cloudExt ?? [0, 0, 0]));
+  uniforms.sparkCore.value = look.core;
+  uniforms.sparkHalo.value = look.halo;
+  uniforms.sparkCross.value = look.cross;
+  uniforms.sparkPx.value = look.px;
+  uniforms.sparkVeil.value = look.veil;
+}

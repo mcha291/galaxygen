@@ -112,6 +112,15 @@ export interface IllLayerProps {
   dust: unknown;
 }
 
+/**
+ * (S112) The three.js layer bit a layer's object sets (object.layers.set(ILL_AFTER_BLOOM)) to be drawn AFTER the bloom:
+ * GalaxyView's composer draws only this bit, additively, onto the bloomed linear light before the illustrative grade,
+ * so the tone curve and the grade apply but the bloom does not spread it (the sharp sparks). The main render pass's
+ * camera sees layer 0 only, so such an object is not drawn twice. The frame probes (__galaxygenFrameSum and the ring
+ * profile) count it. Only under the illustrative look with an HDR canvas; nothing sets it under the physical look.
+ */
+export const ILL_AFTER_BLOOM = 5;
+
 /** index.ts IllRuntime's shape, restated so this file imports nothing of its siblings. */
 export interface IllRuntimeLike {
   glsl: string;
