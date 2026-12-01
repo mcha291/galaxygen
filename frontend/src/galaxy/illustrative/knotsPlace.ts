@@ -268,6 +268,20 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     const count = Math.min(Math.round(4 * bunch), 1 + Math.floor(-Math.log(Math.max(1e-9, next())) * (bunch - 1)));
     members(f, count, 1, false, sk.arms[cand.arm[k]].kind === "spur" ? spurCrest : 0);
   }
+  // S112 (B, second pass): a soft pink nebulosity about the larger regions - one wide halo (kind 2: four soft lobes
+  // along the arm, no core) of `hazeSize` times the region's radius and `haze` times its light round each region of at
+  // least `hazeFrom` floors; 0 none. Placed after the bunches, so the bunches' stream is as before.
+  const haze = Math.max(0, p.haze ?? 0);
+  if (haze > 0) {
+    const hazeSize = Math.max(1, p.hazeSize ?? 3);
+    const from = Math.max(1, p.hazeFrom ?? 2) * floor;
+    const n0 = out.length;
+    for (let i = 0; i < n0; i++) {
+      const r = out[i];
+      if (r.kind !== 0 || r.radius < from) continue;
+      out.push({ x: r.x, y: r.y, tx: r.tx, ty: r.ty, radius: hazeSize * r.radius, light: haze * r.light, kind: 2, id: id++ });
+    }
+  }
   // The blue-white points beside the larger regions.
   const sparkle = Math.max(0, Math.round(p.sparkle ?? 0));
   const sparkleGain = Math.max(0, p.sparkleGain ?? 0.2);
