@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { fieldFragment } from "../FieldVolume";
 import pinned from "../fieldFragment.s78.glsl?raw";
-import { arms, barAddUniforms, barOf, barUniforms, fanUniforms, interTint, shapeOf, tint } from "./arms";
+import { INTER_PERI, arms, barAddUniforms, barOf, barUniforms, fanUniforms, groundTint, interTint, shapeOf, tint } from "./arms";
 import {
   YOUNG_CAP,
   armMap,
@@ -485,5 +485,23 @@ describe("the glow hook (S112: the added bar and the fans)", () => {
     expect(fanOf(null, 0.3)).toBeNull();
     expect(fanUniforms({ skeleton: 1, skelfan: 0 }, barred as never).illArmsFan[0]).toBe(0);
     expect(fanUniforms({ skeleton: 0, skelfan: 2 }, barred as never).illArmsFan[0]).toBe(0);
+  });
+});
+
+describe("the ground's periwinkle (S114, arms.lavblue)", () => {
+  it("leaves the inter-arm tint untouched at 0 and raises its blue over its green, red held, above 0", () => {
+    expect(groundTint(0.5, 0)).toEqual(interTint(0.5));
+    expect(groundTint(-0.6, 0)).toEqual(interTint(-0.6));
+    const peri = groundTint(0.5, 0.8);
+    const lav = interTint(0.5);
+    expect((peri[0] + peri[1] + peri[2]) / 3).toBeCloseTo(1, 12);
+    expect(peri[2] - peri[1]).toBeGreaterThan(lav[2] - lav[1]);
+    expect(peri[0] - peri[1]).toBeLessThan(lav[0] - lav[1] + 0.1);
+    expect(INTER_PERI[2]).toBeGreaterThan(INTER_PERI[0]);
+  });
+  it("is the Milky Way's only (NGC 4414 keeps 0)", () => {
+    const c = arms.controls.find((k) => k.key === "lavblue");
+    expect(c?.perTemplate?.milky_way).toBeGreaterThan(0);
+    expect(c?.perTemplate?.ngc_4414 ?? c?.default).toBe(0);
   });
 });

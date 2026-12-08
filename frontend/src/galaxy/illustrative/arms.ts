@@ -266,7 +266,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.66, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.63, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -314,7 +314,7 @@ export const arms: IllFeature = {
       about: "How far past the ring where the model's arms fade out their pattern is carried outward along the arms' own measured winding, kpc, so the arms reach the disc's edge; 0 the model's end. Illustrative.",
     },
     {
-      key: "blue", label: "arm blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.35, ngc_4414: 0.05 },
+      key: "blue", label: "arm blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.8, ngc_4414: 0.05 },
       about: "The arms' light tinted toward blue-white by this share. Illustrative.",
     },
     {
@@ -324,6 +324,10 @@ export const arms: IllFeature = {
     {
       key: "lavender", label: "inter-arm tint", min: -1.5, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.5, ngc_4414: -0.6 },
       about: "The disc's light between the arms (outside the bar's fade) tinted toward lavender by this share; a negative share tints it warm instead. Illustrative.",
+    },
+    {
+      key: "lavblue", label: "inter-arm periwinkle", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.8 },
+      about: "The inter-arm tint's blue raised over its green, the red held (the goal's periwinkle-lavender ground) by this share; 0 the lavender alone. Colour for appearance (S114).",
     },
     {
       key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 320000, ngc_4414: 70000 },
@@ -586,11 +590,11 @@ export const arms: IllFeature = {
       about: "The skeleton's ridge width grows outward as (R / 8 kpc) to this power (held within 0.4-2.5 of the ridge width), so the arms keep one share of their spacing, which grows outward; 0 one width throughout. Illustrative (S109).",
     },
     {
-      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1.2 },
+      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 2.5 },
       about: "The two major arms' band (glow, grain, and what reads the skeleton) widened by 1 + this where they leave the bar's tips, eased back to the arm's own width along the next turns (below); 0 none. Illustrative (S112).",
     },
     {
-      key: "skeltipturns", label: "broad tips' length", min: 0.05, max: 1.5, step: 0.01, unit: "turn", default: 0.5,
+      key: "skeltipturns", label: "broad tips' length", min: 0.05, max: 1.5, step: 0.01, unit: "turn", default: 0.5, perTemplate: { milky_way: 0.4 },
       about: "How far along each major arm (turns from its start) its broad foot reaches; full over the first third. Illustrative (S112).",
     },
     {
@@ -646,7 +650,7 @@ export const arms: IllFeature = {
       about: "How far along each major arm its fan reaches, turns of winding from its start (full over the first third, then fading). Illustrative (S112).",
     },
     {
-      key: "skelfanwidth", label: "fans' width", min: 0.1, max: 3, step: 0.01, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.8 },
+      key: "skelfanwidth", label: "fans' width", min: 0.1, max: 3, step: 0.01, unit: "kpc", default: 0.6, perTemplate: { milky_way: 1.3 },
       about: "The fans' gaussian half-width across the arm, kpc. Illustrative (S112).",
     },
     {
@@ -654,11 +658,11 @@ export const arms: IllFeature = {
       about: "The share of a fan's added light that follows the arm band's own clumps and edges (the rest a smooth wash over the fan's whole width): at 1 the fan is the band itself, brighter - a thick arm start with structure. Illustrative (S113).",
     },
     {
-      key: "skelfangrain", label: "grain in the fans", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.7 },
+      key: "skelfangrain", label: "grain in the fans", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
       about: "The sparkle's density over the fans (their whole width) as a share of a ridge crest's; 0 the arm's own grain there. Illustrative (S112).",
     },
     {
-      key: "skelfanbright", label: "fans' grain brightness", min: 0, max: 6, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 0.25 },
+      key: "skelfanbright", label: "fans' grain brightness", min: 0, max: 6, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1 },
       about: "The sparkle's points in the fans brighter by 1 + this at a fan's crest; 0 none. Illustrative (S112).",
     },
     {
@@ -1042,7 +1046,7 @@ export const arms: IllFeature = {
     return {
       illArmsOn: planes ? 1 : 0,
       illArmsBlue: tint(armTarget(p.cyan ?? 0), p.blue ?? 0),
-      illArmsLavender: interTint(p.lavender ?? 0),
+      illArmsLavender: groundTint(p.lavender ?? 0, p.lavblue ?? 0),
       illArmsStrength: p.strength ?? 1,
       illArmsStart: shape.start,
       illArmsWidth: shape.width,
@@ -1172,3 +1176,18 @@ export function barAddUniforms(p: IllParams, frame: IllFrame | null) {
 
 /** The inter-arm tint: toward lavender for a positive share, toward warm for a negative one (unit mean). */
 export const interTint = (share: number): [number, number, number] => (share >= 0 ? tint(INTER_LAVENDER, share) : tint(INTER_WARM, -share));
+
+/**
+ * S114 (A, arms.lavblue): the goal's ground between the arms is a periwinkle-lavender - its blue raised over the green
+ * with the red held below it - where the lavender share alone (red and blue together over green) turned mauve. The
+ * inter-arm tint times INTER_PERI by `blue` (unit mean); untouched at 0.
+ */
+export const INTER_PERI: readonly [number, number, number] = [0.95, 0.9, 1.15];
+export function groundTint(lavender: number, blue: number): [number, number, number] {
+  const base = interTint(lavender);
+  if (!(blue > 0)) return base;
+  const peri = tint(INTER_PERI, blue);
+  const c = base.map((v, k) => v * peri[k]) as [number, number, number];
+  const mean = (c[0] + c[1] + c[2]) / 3;
+  return c.map((v) => v / mean) as [number, number, number];
+}
