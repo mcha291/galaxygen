@@ -37,6 +37,7 @@ import { ILL_MAP_CHANNELS, type IllControl, type IllFeature, type IllFrame, type
 import { type CloudShape, cloudsOf } from "./flocClouds";
 import { FLOC_ARRAYS, FLOC_MAP, type FlocShape, SHAPE_KEYS, buildFlocChannel, geometryOf } from "./flocMap";
 import { buildNetChannel } from "./flocNet";
+import { ARC_CONTROLS, ARC_GLSL, arcUniforms } from "./flocArcs";
 import { SHINE_CONTROLS, SHINE_GLSL, shineUniforms } from "./flocShine";
 
 const CONTROLS: readonly IllControl[] = [
@@ -308,6 +309,8 @@ const CONTROLS: readonly IllControl[] = [
   { key: "blotFine", label: "small blotches", min: 0, max: 2, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 1.2 }, about: "The smaller blotches (a third and a ninth of the size) as a share of the largest; 0 none. (S111) Illustrative." },
   // S112 (C): the light carved - the swells, the star clouds and the dust's clouds (flocShine.ts).
   ...SHINE_CONTROLS,
+  // S114 (C): the broad dust bands (flocArcs.ts).
+  ...ARC_CONTROLS,
   { key: "lumpVary", label: "cloud strength spread", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, perTemplate: { ngc_4414: 0.7 }, about: "How far the clouds differ in brightness one from the next; 0 all alike. (S111) Illustrative." },
   // S110 (B2): the disc's hue - red taken off the disc's light outside the nucleus, so a salmon-orange reads yellow-tan.
   { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.05}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
@@ -1019,6 +1022,7 @@ export const floc: IllFeature = {
     return mix(m, smoothstep(0.3, 0.7, m + 0.7 * e) * kn, illFlocBlotB.z);
   }
 ${SHINE_GLSL}
+${ARC_GLSL}
   vec3 illFlocVeil(vec2 rp) {
     vec3 veil = vec3(1.0);
     vec3 map = illFlocRead(rp);
@@ -1079,6 +1083,16 @@ ${SHINE_GLSL}
       }
     }
     if (band.x != 1.0) av *= band.x;
+    // S114 (C): the broad dust bands (flocArcs.ts) - the finer dust above kept to their flanks by its share, then the
+    // bands' own depth and their links; the star clouds and the dust's clouds read them as the bands (band y, z).
+    if (illFlocStyle > 0.5 && illFlocAcA.x > 0.0) {
+      vec4 arcs = illFlocArcs(rp);
+      av *= mix(1.0, arcs.z, illFlocAcF.w);
+      av += illFlocDepth * illFlocInk * (arcs.x + arcs.w);
+      float on = min(illFlocAcG.x * arcs.y, 1.0);
+      band.y = max(band.y, on);
+      band.z = illFlocBandA.x < 0.5 ? 1.0 - on : min(band.z, 1.0 - on);
+    }
     // S112 (C): the dust's clouds (flocShine.ts), in the ink, over the lanes and the mesh.
     if (illFlocStyle > 0.5 && illFlocMkA.x > 0.0) av += illFlocDepth * illFlocInk * illFlocMurk(rp, band);
     // S112 (C): the drawn dust's transmission (the middle channel's), which cuts the star clouds.
@@ -1256,6 +1270,8 @@ ${SHINE_GLSL}
       ...fallBandUniforms(p),
       // S112 (C): the swells and the star clouds, along the dust bands' pitch.
       ...shineUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5, Math.min(45, Math.max(3, p.dustArmPitch ?? DEFAULTS.dustArmPitch)) * (Math.PI / 180)),
+      // S114 (C): the broad dust bands.
+      ...arcUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
     };
   },
 };
