@@ -56,15 +56,15 @@ export const edge: IllFeature = {
     // spheroidal radius in (R, z) (the bulge hook, at the march's own step point), raised or lowered by stops. S113's
     // cylinder cut (straight sides, a soft rectangle edge-on) is gone. Face-on nothing moves.
     {
-      key: "grazeBulge", label: "bulge edge-on", min: -4, max: 4, step: 0.05, unit: "stops", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 },
+      key: "grazeBulge", label: "bulge edge-on", min: -4, max: 4, step: 0.05, unit: "stops", default: 0, perTemplate: { milky_way: 2.5, ngc_4414: -1 },
       about: "The bulge's own light edge-on, in stops (with the grazing handover, base.grazeFrom to base.grazeTo): above 0 a brighter bulge standing over the thin disc, below 0 a fainter one; drawn on the spheroid below. Face-on nothing moves; 0 (with the size at 0) none. Illustrative (S113, S114).",
     },
     {
-      key: "grazeBulgeRadius", label: "bulge edge-on size", min: 0, max: 8, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 },
+      key: "grazeBulgeRadius", label: "bulge edge-on size", min: 0, max: 8, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 2.5, ngc_4414: 0.4 },
       about: "The edge-on bulge redrawn: the model's Hernquist profile on this many times its scale length along the disc (its total light kept), on the spheroid's flattening and outline below; above 1 a larger, softer bulge, below 1 a smaller, more concentrated one; 0 the model's own shape (only the stops above). Illustrative (S113, S114).",
     },
     {
-      key: "grazeBulgeFlat", label: "bulge edge-on flattening", min: 0.2, max: 1.5, step: 0.01, unit: "", default: 1,
+      key: "grazeBulgeFlat", label: "bulge edge-on flattening", min: 0.2, max: 1.5, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0.8 },
       about: "The edge-on bulge redrawn (with a size above 0): its height over its radius along the disc (1 round, below 1 flattened toward the disc; the total light kept). Illustrative (S114).",
     },
     {

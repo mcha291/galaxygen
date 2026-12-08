@@ -74,12 +74,12 @@ const CONTROLS: readonly IllControl[] = [
   // stop brightens the picture as a print is brightened: the dark sky stays dark, the structure keeps its contrast. At
   // exposure 0 nothing moves.
   {
-    key: "expshare", label: "exposure as brightness", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+    key: "expshare", label: "exposure as brightness", min: 0, max: 1, step: 0.01, unit: "", default: 1,
     about: "The share of the exposure slider's stops taken out of the light before the stretch and given back as a brightness scale after it (the next control); 0 the exposure as light, as before. At exposure 0 nothing moves. Illustrative (S114).",
   },
   {
-    key: "explift", label: "brightness per stop", min: 0, max: 1, step: 0.01, unit: "stops", default: 0.5,
-    about: "The stretched brightness's scale per stop of exposure so handed over, in stops of the stretched brightness (0.5: +2 stops of exposure make the picture's brightness 2 times). Illustrative (S114).",
+    key: "explift", label: "brightness per stop", min: 0, max: 1, step: 0.01, unit: "stops", default: 0.35,
+    about: "The stretched brightness's scale per stop of exposure so handed over, in stops of the stretched brightness (0.5: +2 stops of exposure make the picture's brightness 2 times; 0.35, +3 stops about 2 times). Illustrative (S114).",
   },
   {
     key: "expblack", label: "black level follows", min: 0, max: 1, step: 0.01, unit: "", default: 1,
@@ -99,7 +99,7 @@ export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number
   const handed = (p.expshare ?? 0) * exposure;
   return {
     uExpIn: 2 ** -handed,
-    uExpOut: 2 ** (handed * (p.explift ?? 0.5)),
+    uExpOut: 2 ** (handed * (p.explift ?? 0.35)),
     uGain: 2 ** (p.gain ?? 0),
     uStretch: p.stretch ?? 30,
     uWhite: p.white ?? 1,
@@ -108,7 +108,7 @@ export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number
     uFaint: p.faint ?? 0,
     uFaintSat: p.faintsat ?? 1,
     uContrast: p.contrast ?? 1,
-    uBlack: Math.min((p.black ?? 0) * (2 ** (handed * (p.explift ?? 0.5))) ** (p.expblack ?? 1), Math.max(p.black ?? 0, 0.45)),
+    uBlack: Math.min((p.black ?? 0) * (2 ** (handed * (p.explift ?? 0.35))) ** (p.expblack ?? 1), Math.max(p.black ?? 0, 0.45)),
     uBalance: p.balance ?? 0,
     uSplit: p.split ?? 0,
     uPivot: p.pivot ?? 0.6,

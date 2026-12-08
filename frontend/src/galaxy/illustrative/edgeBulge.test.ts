@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { edge, edgeBulgeShape } from "./edge";
-import { GRADE_FRAGMENT, gradeColor, gradeTone, gradeUniforms } from "./grade";
+import { GRADE_FRAGMENT, grade, gradeColor, gradeTone, gradeUniforms } from "./grade";
 import { MARCH_PATCHES, illDefaults, illGlsl, paramsOf } from "./index";
 
 // The model's bulge (FieldVolume): L a / (2 pi s (s + a)^3).
@@ -32,13 +32,18 @@ describe("the edge-on bulge redrawn as a spheroid (S114)", () => {
     expect(edge.hooks?.bulge).toBe("illEdgeBulgeShape");
   });
 
-  it("is exactly 1 face-on, and at its defaults at every angle", () => {
+  it("is exactly 1 face-on and with its stops and size at 0; its defaults (S114) pinned", () => {
     const shaped = { grazeBulge: 1.5, grazeBulgeRadius: 3, grazeBulgeFlat: 0.6, grazeBulgeBox: 3 };
     expect(edgeBulgeShape(0.4, 0.3, 0.5, 1, shaped)).toBe(1);
-    for (const t of ["milky_way", "ngc_4414"]) {
-      const p = paramsOf(edge, illDefaults(t));
-      for (const g of [0, 0.5, 1]) expect(edgeBulgeShape(0.4, 0.3, 0.5, g, p)).toBe(1);
-    }
+    for (const g of [0, 0.5]) expect(edgeBulgeShape(0.4, 0.3, 0.5, g, { grazeBulge: 0, grazeBulgeRadius: 0 })).toBe(1);
+    const mw = paramsOf(edge, illDefaults("milky_way"));
+    const n = paramsOf(edge, illDefaults("ngc_4414"));
+    expect([mw.grazeBulge, mw.grazeBulgeRadius, mw.grazeBulgeFlat, mw.grazeBulgeBox]).toEqual([2.5, 2.5, 0.8, 2]);
+    expect([n.grazeBulge, n.grazeBulgeRadius, n.grazeBulgeFlat, n.grazeBulgeBox]).toEqual([-1, 0.4, 1, 2]);
+    for (const p of [mw, n]) expect(edgeBulgeShape(0.4, 0.3, 0.5, 1, p)).toBe(1);
+    // Edge-on the Milky Way's bulge is raised above the disc; NGC 4414's drawn smaller: fainter in its outskirts.
+    expect(edgeBulgeShape(0.5, 1, 0.5, 0, mw)).toBeGreaterThan(2);
+    expect(edgeBulgeShape(0.5, 1, 0.5, 0, n)).toBeLessThan(0.5);
   });
 
   it("keeps the bulge's total light on a larger, flattened, boxy spheroid, times its stops", () => {
@@ -65,7 +70,7 @@ describe("the edge-on bulge redrawn as a spheroid (S114)", () => {
 
 describe("the exposure as brightness (S114)", () => {
   it("moves nothing at exposure 0 or at a share of 0", () => {
-    const p = { expshare: 1, explift: 0.5, stretch: 100, gain: -3 };
+    const p = { expshare: 1, explift: 0.5, stretch: 100, gain: -3, black: 0.18 };
     expect(gradeUniforms(p, 0).uExpIn).toBe(1);
     expect(gradeUniforms(p, 0).uExpOut).toBe(1);
     expect(gradeUniforms({ ...p, expshare: 0 }, 3).uExpIn).toBe(1);
@@ -74,6 +79,18 @@ describe("the exposure as brightness (S114)", () => {
     expect(gradeColor(c, p, 0)).toEqual(gradeColor(c, p));
     expect(GRADE_FRAGMENT).toContain("if (uExpIn != 1.0) c *= uExpIn;");
     expect(GRADE_FRAGMENT).toContain("if (uExpOut != 1.0) y *= uExpOut;");
+    expect(gradeUniforms(p, 0).uBlack).toBe(0.18);
+  });
+
+  it("is on by default (S114): the whole share, 0.35 stops of brightness a stop, the black level following", () => {
+    for (const t of ["milky_way", "ngc_4414"]) {
+      const g = paramsOf(grade, illDefaults(t));
+      expect([g.expshare, g.explift, g.expblack]).toEqual([1, 0.35, 1]);
+      const u = gradeUniforms(g, 3);
+      expect(u.uExpIn).toBe(1 / 8);
+      expect(u.uExpOut).toBeCloseTo(2 ** 1.05, 12);
+      expect(u.uBlack).toBeCloseTo(Math.min(g.black * 2 ** 1.05, Math.max(g.black, 0.45)), 12);
+    }
   });
 
   it("with the whole share, scales the stretched brightness below the knee instead of adding to it", () => {
