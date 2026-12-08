@@ -85,6 +85,13 @@ export interface IllHooks {
    */
   glow?: string;
   /**
+   * `float f(vec3 p, float a)` (S114, the edge-on bulge): a multiplier on the model's bulge light alone at the march's
+   * step point p (scene kpc, y the disc's axis: R = length(p.xz), z = p.y), a the model's Hernquist scale length, kpc,
+   * so a feature can reshape the bulge in (R, z);
+   * multiplied over features. The march only (the points draw no bulge).
+   */
+  bulge?: string;
+  /**
    * `float f(vec2 rp)` (S108, the points' edge): a multiplier on every point FluxPoints draws, at the point's midplane
    * place rp; multiplied over features. The points' vertex shader only (the march's emission is the edge hook's).
    */

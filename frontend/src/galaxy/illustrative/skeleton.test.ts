@@ -374,6 +374,8 @@ describe("S113 (A): arms that swell and thin, spurs as forks", () => {
   it("swells both sides' widths together along the arm and moves neither the crest nor the strength nor the length", () => {
     const plain = buildSkeleton({ pieces, bar }, { spurs: 0 });
     const sk = buildSkeleton({ pieces, bar }, { spurs: 0, swell: 0.6, swellScale: 4 });
+    expect(sk.arms.length).toBeGreaterThanOrEqual(2);
+    expect(sk.arms).toHaveLength(plain.arms.length);
     for (let k = 0; k < sk.arms.length; k++) {
       const a = sk.arms[k];
       const b = plain.arms[k];
@@ -407,6 +409,9 @@ describe("S113 (A): arms that swell and thin, spurs as forks", () => {
   it("makes a spur a fork: stronger and longer, leaving its arm at the same place", () => {
     const a = buildSkeleton({ pieces, bar }, { spurs: 4 }).arms.filter((x) => x.kind === "spur");
     const b = buildSkeleton({ pieces, bar }, { spurs: 4, spurLevel: 1, spurLength: 2 }).arms.filter((x) => x.kind === "spur");
+    // The four spurs asked for exist in both (a loop over none would assert nothing).
+    expect(a).toHaveLength(4);
+    expect(b).toHaveLength(4);
     for (let k = 0; k < a.length; k++) {
       expect(b[k].r0).toBe(a[k].r0);
       expect(b[k].phi[0]).toBe(a[k].phi[0]);
@@ -417,6 +422,8 @@ describe("S113 (A): arms that swell and thin, spurs as forks", () => {
     // The spur's pitch near its arm's: it runs on beside the arm (0: two to three times the arm's, as before).
     const base = buildSkeleton({ pieces, bar }, { spurs: 4, drift: 0, kink: 0 });
     const near = buildSkeleton({ pieces, bar }, { spurs: 4, drift: 0, kink: 0, spurOpen: 1.3 });
+    expect(near.arms.filter((y) => y.kind === "spur")).toHaveLength(4);
+    expect(base.arms.filter((y) => y.kind === "spur")).toHaveLength(4);
     const tanOf = (deg: number) => Math.tan((deg * Math.PI) / 180);
     for (const [k, x] of near.arms.filter((y) => y.kind === "spur").entries()) {
       const wide = base.arms.filter((y) => y.kind === "spur")[k];

@@ -69,6 +69,10 @@
 //               star-first mode's stars and clusters, the region's stars, the knots) at the point's own midplane place
 //               rp. Multiplied over features into illPoints(rp); read in FluxPoints' vertex shader only (the march's
 //               light is the edge hook's), so the points fade with the field's taper.
+//     bulge     float f(vec3 p, float a) (S114, the edge-on bulge): a multiplier on the model's bulge light alone at the
+//               march's step point p (scene kpc, y the disc's axis), a the model's Hernquist scale length (kpc), so its
+//               shape can be redrawn in (R, z) - a spheroid, not a cylinder's cut. Multiplied over features into
+//               illBulge(p, a); the march only.
 //     depth     vec3 f(vec3 d, vec2 rp) (S106, the base's mend and core): the ring texture's published face-on diffuse
 //               depth per channel d (row 0 of `rings`, as read at rp, before the placement, the clouds' share and the
 //               extinction strength multiply it) made the depth the dust's layer carries. Chained over features into
@@ -333,11 +337,13 @@ export const GRAZE_DEFAULT: Readonly<Record<keyof NonNullable<IllFeature["hooks"
   depth: "keep",
   // The star-first points' own taper (S108, points.ts): a point's light by its radius, kept.
   points: "keep",
+  // S114: the bulge's shape in (R, z); the feature hands it over itself (edge.ts: by 1 - illGraze).
+  bulge: "keep",
 });
 
 const grazeOf = (f: IllFeature, kind: keyof typeof GRAZE_DEFAULT): "fade" | "keep" => f.graze?.[kind] ?? GRAZE_DEFAULT[kind];
 
-const hookCall = (kind: "dustAv" | "youngGain" | "edge" | "veil" | "light" | "points" | "glow", arg: string, op: string, unit: string) => {
+const hookCall = (kind: "dustAv" | "youngGain" | "edge" | "veil" | "light" | "points" | "glow" | "bulge", arg: string, op: string, unit: string) => {
   const wrap = kind === "dustAv" ? "illGrazeAdd" : kind === "glow" ? "illGrazeAdd3" : kind === "veil" || kind === "light" ? "illGrazeMul3" : "illGrazeMul";
   const calls = FEATURES.filter((f) => f.hooks?.[kind]).map((f) => {
     const call = `${f.hooks![kind]}(${arg})`;
@@ -412,6 +418,7 @@ export function illGlsl(noise = false): string {
     `  vec3 illLight(vec2 rp) { return ${hookCall("light", "rp", "*", "vec3(1.0)")}; }`,
     `  float illPoints(vec2 rp) { return ${hookCall("points", "rp", "*", "1.0")}; }`,
     `  vec3 illGlow(vec2 rp) { return ${hookCall("glow", "rp", "+", "vec3(0.0)")}; }`,
+    `  float illBulge(vec3 p, float a) { return ${hookCall("bulge", "p, a", "*", "1.0")}; }`,
     ...(noise ? noiseSide() : []),
     "",
   ].join("\n");
@@ -450,6 +457,11 @@ export const MARCH_PATCHES: readonly Patch[] = [
   },
   { anchor: "          vec4 scattered = readPolar(scatter, rp);", apply: (a) => `          starsLight += illGlow(rp) * illGlowUnit;
 ${a}` },
+  // S114: the bulge hook, on the model's bulge light at the step's own point (its shape in R and z).
+  {
+    anchor: "      vec3 bulge = bulgeLight * bulgeScale / (6.28318531 * s * pow(s + bulgeScale, 3.0)) * 1.0e-6 * ds;",
+    apply: (a) => `${a}\n      bulge *= illBulge(p, bulgeScale);`,
+  },
   // S107: the veil, over the ray's whole light at the thin screen's point.
   { anchor: "    gl_FragColor = vec4(light * gain, 1.0);", apply: (a) => a.replace("light * gain", "light * illVeil(screenRP) * gain") },
   // S108: the young light's clustering ratios, a face-on map read on the thin screen like the veil (smeared along a
