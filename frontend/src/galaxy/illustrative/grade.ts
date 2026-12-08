@@ -81,6 +81,10 @@ const CONTROLS: readonly IllControl[] = [
     key: "explift", label: "brightness per stop", min: 0, max: 1, step: 0.01, unit: "stops", default: 0.5,
     about: "The stretched brightness's scale per stop of exposure so handed over, in stops of the stretched brightness (0.5: +2 stops of exposure make the picture's brightness 2 times). Illustrative (S114).",
   },
+  {
+    key: "expblack", label: "black level follows", min: 0, max: 1, step: 0.01, unit: "", default: 1,
+    about: "How far the black level follows the brightness so scaled (its level times the scale to this power, at most 0.45): 1, what was dark at exposure 0 stays dark brighter, so the faint smooth glow and the bloom round the disc do not rise into a pale veil; 0 the black level kept. Illustrative (S114).",
+  },
 ];
 
 export const grade: IllFeature = {
@@ -104,7 +108,7 @@ export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number
     uFaint: p.faint ?? 0,
     uFaintSat: p.faintsat ?? 1,
     uContrast: p.contrast ?? 1,
-    uBlack: p.black ?? 0,
+    uBlack: Math.min((p.black ?? 0) * (2 ** (handed * (p.explift ?? 0.5))) ** (p.expblack ?? 1), Math.max(p.black ?? 0, 0.45)),
     uBalance: p.balance ?? 0,
     uSplit: p.split ?? 0,
     uPivot: p.pivot ?? 0.6,
