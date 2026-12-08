@@ -390,7 +390,7 @@ export const arms: IllFeature = {
       about: "The brightest a sparkle point may be drawn (its largest channel, in the frame's linear light before the bloom): up close the grain's points grow bright as 1 / distance^2 and the bloom spreads the brightest into soft round discs; capped they stay crisp points. 0 no cap (S108). Illustrative.",
     },
     {
-      key: "sparklebar", label: "sparkle on the bar", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.4},
+      key: "sparklebar", label: "sparkle on the bar", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.25 },
       about: "On the skeleton, the sparkle's density over the drawn bar (the bar light's ellipse and profile) as a share of a ridge crest's, so the bar is grainy with stars; 0 none. Illustrative (S109).",
     },
     {
@@ -486,7 +486,7 @@ export const arms: IllFeature = {
       about: "How many short spurs leave the skeleton's arms on their outer sides, more open than the arm. Illustrative (S106).",
     },
     {
-      key: "skelpitch", label: "skeleton pitch", min: 0.3, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.95},
+      key: "skelpitch", label: "skeleton pitch", min: 0.3, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.85 },
       about: "A multiplier on the arm pieces' pitch (their length-weighted median) for the skeleton's winding: below 1 more turns before the edge. Illustrative (S106).",
     },
     {
@@ -710,7 +710,7 @@ export const arms: IllFeature = {
       about: "The ellipse of the bar light and cream, as a multiple of the published bar (the light and cream falling from the centre as exp(-1.6 e^2), e the ellipse radius in its units: a fifth at its edge). Illustrative (S105).",
     },
     {
-      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 },
+      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5, ngc_4414: 0 },
       about: "The inner disc's starlight about the bar (inside 1.6 of its scaled half-length, outside its ellipse) dimmed by this share, so the bar stands on a darker ground; 0 none. Illustrative (S105).",
     },
     {
@@ -734,11 +734,11 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 8 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 10 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1.15 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
@@ -750,7 +750,7 @@ export const arms: IllFeature = {
       about: "The added bar's outline as a superellipse of this exponent: 2 an ellipse, below it a lens with pointed ends, 1 a diamond. Illustrative (S112).",
     },
     {
-      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 6 },
+      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
       about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
     },
     {
