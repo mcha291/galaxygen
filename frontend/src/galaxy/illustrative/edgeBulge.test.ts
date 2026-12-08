@@ -44,7 +44,7 @@ describe("the edge-on bulge redrawn as a spheroid (S114)", () => {
   it("keeps the bulge's total light on a larger, flattened, boxy spheroid, times its stops", () => {
     const a = 0.5;
     const plain = total(a, 0, {});
-    for (const p of [{ grazeBulgeRadius: 3, grazeBulgeFlat: 0.6 }, { grazeBulgeRadius: 2, grazeBulgeFlat: 0.8, grazeBulgeBox: 3 }]) {
+    for (const p of [{ grazeBulgeRadius: 3, grazeBulgeFlat: 0.6, grazeBulgeBox: 2 }, { grazeBulgeRadius: 2, grazeBulgeFlat: 0.8, grazeBulgeBox: 3 }]) {
       // The redrawn Hernquist's wings reach past the sum's box more than the model's: within a few per cent.
       expect(total(a, 0, p) / plain).toBeGreaterThan(0.9);
       expect(total(a, 0, p) / plain).toBeLessThan(1.02);
