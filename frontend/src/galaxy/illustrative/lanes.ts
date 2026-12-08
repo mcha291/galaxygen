@@ -27,7 +27,7 @@ import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
   {
-    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 2, ngc_4414: 0.5 },
+    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 1.5, ngc_4414: 0.5 },
     about: "The depth at the centre of one full strand of a lane, magnitudes of A_V; 0 no lanes. Illustrative.",
   },
   {
@@ -123,7 +123,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "splitSeparation", label: "split width", min: 10, max: 600, step: 5, unit: "pc", default: 120, about: "How far the two threads of a split part at its middle, pc (each 0.7-1.3 of it, to either side). Illustrative (S107)." },
   { key: "majorFeather", label: "majors' feathers", min: 0.2, max: 4, step: 0.05, unit: "×", default: 1, perTemplate: { milky_way: 1.6 }, about: "On the skeleton's two major arms, the feathers this many times as close together. Illustrative (S107)." },
   { key: "spurDepth", label: "spurs' lanes", min: 0, max: 1, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0 }, about: "On the skeleton, a spur's lane at this share of an arm's depth: a spur leaves its arm into the gap between the arms, and its lane with it; 1 as on any arm, 0 none. Illustrative (S110)." },
-  { key: "rust", label: "lane rust", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 }, about: "The ink's colour drawn toward a fixed red-brown (red passed, green and blue dimmed alike: no orange or olive cast): 0 the grains' law at the redness above, 1 the rust. Colour for appearance (S112)." },
+  { key: "rust", label: "lane rust", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.8 }, about: "The ink's colour drawn toward a fixed red-brown (red passed, green and blue dimmed alike: no orange or olive cast): 0 the grains' law at the redness above, 1 the rust. Colour for appearance (S112)." },
   // S112 (B): the Milky Way's lanes broken into knots and threads, fading with their arm's light.
   { key: "lightPow", label: "skeleton lanes: arm light power", min: 0, max: 6, step: 0.05, unit: "power", default: 1, perTemplate: { milky_way: 4 }, about: "On the skeleton, a lane's depth follows its ridge's strength to this power (1 as before): higher, the lane fades out where its arm fades. Illustrative (S112)." },
   { key: "lanePatch", label: "skeleton lanes: on the bright stretches", min: 0, max: 4, step: 0.05, unit: "power", default: 0, perTemplate: { milky_way: 1 }, about: "On the skeleton, a lane's depth follows the arm's clumps (its patchy light) to this power: the lane plainest where the arm is bright; 0 none. Illustrative (S112)." },
