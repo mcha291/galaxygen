@@ -138,8 +138,16 @@ describe("the sharp sparks (S112)", () => {
 describe("the pass after the bloom's disposal (S113)", () => {
   it("frees its timer and may be disposed twice", () => {
     const pass = new AfterBloomPass(new Scene(), new Camera());
+    // No timer before the first render: a dispose then is a no-op, and throws nothing.
+    expect(() => pass.dispose()).not.toThrow();
+    // A timer as the first render makes it: freed once, then forgotten, so a second dispose frees nothing again.
+    let freed = 0;
+    const held = pass as unknown as { timer: { dispose(): void } | null };
+    held.timer = { dispose: () => { freed += 1; } };
     pass.dispose();
-    pass.dispose();
-    expect(true).toBe(true);
+    expect(freed).toBe(1);
+    expect(held.timer).toBeNull();
+    expect(() => pass.dispose()).not.toThrow();
+    expect(freed).toBe(1);
   });
 });
