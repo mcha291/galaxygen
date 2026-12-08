@@ -37,7 +37,7 @@ describe("the broad dust bands (S114, lane C)", () => {
   });
 
   it("hands the march whole windings a turn, the pitch's tangent, half the width and sizes in kpc", () => {
-    const u = arcUniforms(v({ sweep: 1, sweepCount: 9.4, sweepPitch: 14, sweepWidth: 0.4, sweepRagSize: 300, sweepKnotSize: 200, sweepLinkStep: 400, sweepLinkWidth: 50, sweepWanderSize: 2000, sweepFeatherWidth: 100, sweepFeatherAngle: 20 }), true);
+    const u = arcUniforms(v({ sweep: 1, sweepCount: 9.4, sweepPitch: 14, sweepWidth: 0.4, sweepRagSize: 300, sweepKnotSize: 200, sweepWanderSize: 2000, sweepFeatherWidth: 100, sweepFeatherAngle: 20 }), true);
     expect(u.illFlocAcA[0]).toBe(1);
     expect(u.illFlocAcA[1]).toBe(9);
     expect(u.illFlocAcA[2]).toBeCloseTo(Math.tan((14 * Math.PI) / 180), 12);
@@ -45,8 +45,6 @@ describe("the broad dust bands (S114, lane C)", () => {
     expect(u.illFlocAcB[1]).toBeCloseTo(2, 12);
     expect(u.illFlocAcC[1]).toBeCloseTo(0.3, 12);
     expect(u.illFlocAcC[3]).toBeCloseTo(0.2, 12);
-    expect(u.illFlocAcF[1]).toBeCloseTo(0.4, 12);
-    expect(u.illFlocAcF[2]).toBeCloseTo(0.05, 12);
     expect(u.illFlocAcG[2]).toBeCloseTo(Math.tan((20 * Math.PI) / 180), 12);
     expect(u.illFlocAcG[3]).toBeCloseTo(0.1, 12);
     // Off outside the plane style whatever the depth; every array four numbers, all finite.
@@ -63,7 +61,7 @@ describe("the broad dust bands (S114, lane C)", () => {
     const lo = arcUniforms((k) => ARC_CONTROLS.find((c) => c.key === k)!.min, true);
     expect(lo.illFlocAcA[1]).toBeGreaterThanOrEqual(2);
     expect(lo.illFlocAcA[3]).toBeGreaterThan(0);
-    for (const [name, i] of [["illFlocAcB", 1], ["illFlocAcB", 2], ["illFlocAcC", 1], ["illFlocAcC", 3], ["illFlocAcD", 3], ["illFlocAcE", 0], ["illFlocAcE", 1], ["illFlocAcF", 1], ["illFlocAcF", 2], ["illFlocAcG", 3], ["illFlocAcH", 0]] as const) {
+    for (const [name, i] of [["illFlocAcB", 1], ["illFlocAcB", 2], ["illFlocAcC", 1], ["illFlocAcC", 3], ["illFlocAcD", 3], ["illFlocAcE", 0], ["illFlocAcE", 1], ["illFlocAcG", 3], ["illFlocAcH", 0]] as const) {
       expect(lo[name][i], `${name}[${i}]`).toBeGreaterThan(0);
     }
   });

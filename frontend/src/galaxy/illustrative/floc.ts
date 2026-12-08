@@ -1084,12 +1084,12 @@ ${ARC_GLSL}
     }
     if (band.x != 1.0) av *= band.x;
     // S114 (C): the broad dust bands (flocArcs.ts) - the finer dust above kept to their flanks by its share, then the
-    // bands' own depth and their links; the star clouds and the dust's clouds read them as the bands (band y, z).
+    // bands' own depth; the star clouds and the dust's clouds read them as the bands (band y, z).
     if (illFlocStyle > 0.5 && illFlocAcA.x > 0.0) {
       vec4 arcs = illFlocArcs(rp);
-      av *= mix(1.0, arcs.z, illFlocAcF.w);
-      av += illFlocDepth * illFlocInk * (arcs.x + arcs.w);
-      float on = min(illFlocAcG.x * arcs.y, 1.0);
+      av *= mix(1.0, arcs.z, illFlocAcF.x);
+      av += illFlocDepth * illFlocInk * arcs.x;
+      float on = min(illFlocAcF.y * arcs.y, 1.0);
       band.y = max(band.y, on);
       band.z = illFlocBandA.x < 0.5 ? 1.0 - on : min(band.z, 1.0 - on);
     }

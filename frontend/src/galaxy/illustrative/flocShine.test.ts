@@ -55,7 +55,7 @@ describe("the light carved (S112, lane C)", () => {
   it("declares every uniform above its first use, no sampler, and no screen derivative (the GLSL is in vertex shaders too)", () => {
     const glsl = floc.glsl ?? "";
     expect(glsl).toContain(SHINE_GLSL);
-    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocShG", "illFlocDiscA", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
+    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocShG", "illFlocShH", "illFlocDiscA", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
       const declared = glsl.indexOf(`uniform vec4 ${name};`);
       expect(declared, name).toBeGreaterThanOrEqual(0);
       const used = glsl.replace(`uniform vec4 ${name};`, " ".repeat(`uniform vec4 ${name};`.length)).indexOf(name);

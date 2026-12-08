@@ -14,7 +14,9 @@
 //     strength, tapering to its ends) and is as wide as a noise along it says;
 //   - the edge: the profile's edge pushed in and out by view-limited octaves of gradient noise (bays, lobes, islets);
 //   - the inside: an even brown body with darker knots (the clumps' generator of flocShine.ts, view-limited);
-//   - the links: thin short filaments at a steep angle to the windings, only near a band (off its flanks);
+//   - forks: a second set of fewer windings at a steeper pitch, the deeper of the two drawn - where they cross a
+//     band forks or two join (the links between neighbours; thin filaments off the flanks were tried and read as
+//     bristles: not kept);
 //   - the finer dust (the lanes, the mesh) kept near the bands and cleared between them, by a share.
 // Everything is 0 with `arcs` 0: the veil is then the S113 one, bit for bit (the Milky Way's is never touched).
 
@@ -49,9 +51,6 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepFork", label: "dust bands: forks", min: 0, max: 1.5, step: 0.01, default: 0.7, about: "A second set of bands at another pitch, as a share of the first's depth: where the two cross a band forks or two join (0 none). S114. Illustrative." },
   { key: "sweepForkPitch", label: "dust bands: fork pitch", min: 0.3, max: 3, step: 0.01, unit: "×", default: 1.8, about: "The forks' pitch as a multiple of the bands'. S114. Illustrative." },
   { key: "sweepForkCount", label: "dust bands: fork count", min: 0.2, max: 2, step: 0.01, unit: "×", default: 0.6, about: "The forks' windings a turn as a multiple of the bands'. S114. Illustrative." },
-  { key: "sweepLinks", label: "dust bands: links", min: 0, max: 3, step: 0.01, default: 0.5, about: "Thin short filaments leaving a band's flanks at a steep angle toward its neighbours, in full threads (0 none). S114. Illustrative." },
-  { key: "sweepLinkStep", label: "dust bands: link spacing", min: 60, max: 3000, step: 10, unit: "pc", default: 420, about: "The links' spacing along a band. S114. Illustrative." },
-  { key: "sweepLinkWidth", label: "dust bands: link width", min: 10, max: 400, step: 1, unit: "pc", default: 55, about: "A link's full width at half depth. S114. Illustrative." },
   { key: "sweepGather", label: "dust bands: finer dust gathered", min: 0, max: 1, step: 0.01, default: 0.6, about: "How far the finer dust (the lanes, the mesh) keeps to the bands' flanks and is cleared from the zones between them. S114. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
 ];
@@ -67,8 +66,8 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcC: [v("sweepRag"), Math.max(v("sweepRagSize"), 10) * 1e-3, v("sweepKnots"), Math.max(v("sweepKnotSize"), 10) * 1e-3],
     illFlocAcD: [v("sweepBody"), Math.max(0, v("sweepSoft")), v("sweepNear"), Math.max(v("sweepEdge"), 0.02)],
     illFlocAcE: [Math.max(v("sweepFrom"), 0.01), Math.max(v("sweepTo"), 0.1), v("sweepSpread"), v("sweepVary")],
-    illFlocAcF: [v("sweepLinks"), Math.max(v("sweepLinkStep"), 20) * 1e-3, Math.max(v("sweepLinkWidth"), 4) * 1e-3, v("sweepGather")],
-    illFlocAcG: [v("sweepClouds"), v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
+    illFlocAcF: [v("sweepGather"), v("sweepClouds"), 0, 0],
+    illFlocAcG: [0, v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
     illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), 0, 0, 0],
   };
@@ -83,9 +82,8 @@ export const ARC_GLSL = /* glsl */ `
   // half-width over the spacing; B: x the wander (spacings), y its size (kpc), z pieces a turn, w the gap level;
   // C: x the ragged edge (half-widths), y its largest size (kpc), z the knots' contrast, w their largest size (kpc);
   // D: x the body's share, y the softening radius (kpc), z the near side's bias, w the edge's softness (half-widths);
-  // E: x from (kpc), y to (kpc), z the widths' spread, w the pieces' strength spread; F: x the links' depth, y their
-  // spacing (kpc), z their width (kpc), w how far the finer dust gathers on the bands; G: x the star clouds kept off, y
-  // the feathers' share of the ragged edge, z tan(their angle to the band), w a feather's width (kpc); H: x a
+  // E: x from (kpc), y to (kpc), z the widths' spread, w the pieces' strength spread; F: x how far the finer dust
+  // gathers on the bands, y how far the star clouds keep off them; G: y the feathers' share of the ragged edge, z tan(their angle to the band), w a feather's width (kpc); H: x a
   // feather's length over its width, y the fibres inside a band, z the forks' share (0 none), w their windings a turn;
   // I: x tan(the forks' pitch).
   uniform vec4 illFlocAcA;
@@ -106,7 +104,7 @@ export const ARC_GLSL = /* glsl */ `
   }
   // The bands at rp: x their depth in threads (before the feature's depth and ink), y a band's level in [0, 1] (its
   // body, for the star clouds), z how near a band's flank rp is (1 on a band and beside it, 0 mid-way between two
-  // windings: where the finer dust is kept), w the links' depth in threads.
+  // windings: where the finer dust is kept), w nothing.
   vec4 illFlocArcSet(vec2 rp, float n, float tp, float k) {
     if (illFlocAcA.x <= 0.0 || rp.x >= illFlocRingA.w) return vec4(0.0, 0.0, 1.0, 0.0);
     float r = max(rp.x, 0.05);
@@ -119,6 +117,7 @@ export const ARC_GLSL = /* glsl */ `
     // The spacing between windings here, kpc (along the radius).
     float sp = 6.2831853 * tp * (r + illFlocAcD.y) / n;
     float v = n * (log(r + illFlocAcD.y) / tp - rp.y + illFlocScC.w + 0.37 * k) / 6.2831853;
+    float v0 = v;
     vec2 wq = xy / illFlocAcB.y;
     v += illFlocAcB.x * (0.65 * illFlocGN(wq + vec2(71.3, 4.9)) + 0.35 * illFlocGN(2.3 * wq + vec2(8.7, 55.1)));
     float j = floor(v);
@@ -139,21 +138,24 @@ export const ARC_GLSL = /* glsl */ `
     float near = (1.0 - smoothstep(1.3, 2.8, s)) * piece;
     // Cheap exits: far from any band nothing of it is drawn (the ragged edge reaches about 2.2 half-widths).
     float reach = 1.0 + 1.3 * illFlocAcC.x;
-    if (piece <= 0.0 || s > max(reach, 3.5)) return vec4(0.0, 0.0, near, 0.0);
+    if (piece <= 0.0 || s > reach) return vec4(0.0, 0.0, near, 0.0);
     float strength = 1.0 - illFlocAcE.w + illFlocAcE.w * smoothstep(gl, min(gl + 0.4, 1.0), pn);
     // The winding's cell ends half-way to its neighbour: nothing of a band crosses it.
     float cellEnd = 1.0 - smoothstep(0.4, 0.5, abs(f));
     vec4 o = vec4(0.0, 0.0, near, 0.0);
-    // The length along the winding, kpc: its centre line's radius plus the softening, over tan(pitch) - the same
-    // across the winding's cell, so a line of one length-along is a radial line.
-    float along = (r + illFlocAcD.y) * exp(-f * 6.2831853 * tp / n) / tp;
+    // The length along the winding, kpc: the unwandered spiral's radius plus the softening at this azimuth on the
+    // winding's own turn, over tan(pitch) - a function of the azimuth and the winding alone, so a line of one
+    // length-along is a radial line and the wander's noise has no lever on it (taken from the wandered place it had
+    // one of tens of kpc: the feathers' noise crushed into ripples along the wander's contours).
+    float along = (r + illFlocAcD.y) * exp(-(v0 - j - 0.5) * 6.2831853 * tp / n) / tp;
     if (s < reach) {
       // The feathers' field: gradient noise drawn out along a heading at an angle to the band (two sizes, each shown
       // only where the view resolves its width), about rms 0.4: it frays the edge into tongues trailing one way and
       // draws the inside out into fibres.
       float fe = 0.0;
       if (illFlocAcG.y > 0.0 || illFlocAcH.y > 0.0) {
-        float across = f * sp;
+        // Across: the unwandered spiral's own coordinate (the wander strains the band's: its noise crushed).
+        float across = (v0 - j - 0.5) * sp;
         vec2 fc = vec2(along + illFlocAcG.z * across, across - illFlocAcG.z * along) / sqrt(1.0 + illFlocAcG.z * illFlocAcG.z);
         vec2 fs = vec2(illFlocAcG.w * illFlocAcH.x, illFlocAcG.w);
         float v1 = smoothstep(1.0, 3.0, illFlocAcG.w / px);
@@ -197,22 +199,6 @@ export const ARC_GLSL = /* glsl */ `
         o.x = illFlocAcA.x * amt * strength * body * mix(kn, 1.0, illFlocAcD.x);
         o.y = body * strength * min(amt, 1.0);
       }
-    }
-    // The links: thin filaments across the winding's flanks, at a steep angle to it (the cross coordinate sheared by
-    // the place along the band), each its own length; none far from a band.
-    if (illFlocAcF.x > 0.0 && s > 0.6) {
-      // A link is a line of one length-along (a radial line), sheared by 0.7 of the place across.
-      float lt = (along + 0.7 * f * sp) / illFlocAcF.y + 17.0 * illFlocHash(vec2(row, 8.1));
-      lt += 0.6 * illFlocGN(xy / (1.7 * illFlocAcF.y) + vec2(5.5, 91.7));
-      float li = floor(lt);
-      float lf = lt - li - 0.5;
-      float h = illFlocHash(vec2(li, row + 3.7 * sign(f)));
-      float lw = max(0.5 * illFlocAcF.z, 0.75 * px) / illFlocAcF.y;
-      float ridge = exp(-0.693 * lf * lf / (lw * lw));
-      // A link's reach from the band: between 1.4 and 3.4 half-widths, a third of them none.
-      float len = 1.4 + 2.0 * fract(h * 7.31);
-      float have = step(0.33, h) * (1.0 - smoothstep(0.75 * len, len, s)) * smoothstep(0.6, 1.0, s);
-      o.w = illFlocAcF.x * amt * strength * piece * cellEnd * have * ridge * min(1.0, illFlocAcF.z / max(1.5 * px, illFlocAcF.z));
     }
     return o;
   }

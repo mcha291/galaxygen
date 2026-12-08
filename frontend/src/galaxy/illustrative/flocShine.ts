@@ -59,6 +59,7 @@ export const SHINE_CONTROLS: IllControl[] = [
   { key: "shineClumpEdge", label: "star clouds: lumpy outline", min: 0, max: 1.5, step: 0.01, default: 0.3, perTemplate: { ngc_4414: 0.08 }, about: "How far the clumps' field pushes a cloud's outline in and out (with the clumps on): 0 the strokes' own outline, high a crumbled one. S113. Illustrative." },
   { key: "shineBody", label: "star clouds: body", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.2 }, about: "The share of a cloud's brightening left as its even body under the clumps: 0 clumps alone on the disc, 1 the even cloud. S113. Illustrative." },
   { key: "shineEnd", label: "star clouds: end", min: 1, max: 30, step: 0.1, unit: "kpc", default: 30, perTemplate: { ngc_4414: 9 }, about: "No star cloud beyond this radius (they thin out over the last sixth of it): the disc ends in its clouds, none stands off it. S113. Illustrative." },
+  { key: "shineThin", label: "star clouds: fewer outward", min: -0.5, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0 }, about: "The clouds' cover lowered outward (from a third of the network's outer radius to its four fifths): separate bright clumps on a dim outer ground in place of a continuous bright rim; 0 the same cover at every radius. S114. Illustrative." },
   { key: "discGlow", label: "disc light: added", min: 0, max: 1, step: 0.005, default: 0, perTemplate: { ngc_4414: 0.12 }, about: "A smooth light ADDED to the disc's own, in units of the starlight at the centre, falling outward more slowly than the disc (the length below): the outer disc a luminous ground the dust is carved into and the star clouds brighten, where a multiplier on the model's faint outskirts gives grey (0 off). S113. Illustrative." },
   { key: "discGlowScale", label: "disc light: length", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 4, perTemplate: { ngc_4414: 5 }, about: "The added light's e-folding length. S113. Illustrative." },
   { key: "discGlowFrom", label: "disc light: from", min: 0, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { ngc_4414: 5 }, about: "No added light inside a third of this radius, all of it from it: the core keeps its own light. S113. Illustrative." },
@@ -91,6 +92,7 @@ export function shineUniforms(v: (k: string) => number, on: boolean, pitch: numb
     illFlocShC: [v("shineTex"), v("shineBlue"), v("shineFrom"), v("shineBands")],
     illFlocShD: [v("shineDust"), v("shineRich"), (v("cloudAz") * Math.PI) / 180, size],
     illFlocShE: [Math.max(v("shineTo"), 0.1), v("shineOuter"), v("shineHold"), v("shineWhite")],
+    illFlocShH: [v("shineThin"), 0, 0, 0],
     illFlocShG: [v("shineClumpEdge"), v("shineBody"), Math.max(v("shineEnd"), 0.1), Math.max(v("discGlowTo"), 0.1)],
     illFlocDiscA: [on ? v("discGlow") : 0, Math.max(v("discGlowScale"), 0.05), v("discGlowFrom"), v("discGlowBlue")],
     illFlocShF: [v("shineClump"), Math.max(v("shineClumpSize"), 5) * 1e-3, v("shineClumpPeak"), Math.min(1, Math.max(v("shineClumpFine"), 0.1))],
@@ -124,6 +126,9 @@ export const SHINE_GLSL = /* glsl */ `
   // G: x how far the clumps push a cloud's outline, y the share of the brightening left as the cloud's even body,
   // z the radius no cloud lies beyond (kpc), w the radius the disc's added light ends at (kpc).
   uniform vec4 illFlocShG;
+  // H (S114): x the cover lowered outward (the threshold raised by this from a third of the network's outer radius
+  // to four fifths of it; 0 none).
+  uniform vec4 illFlocShH;
   // S113 (C): the disc's added light (the glow hook) - x its amount in units of the centre's starlight (0 off), y
   // its e-folding length (kpc), z from (kpc), w the blue outward.
   uniform vec4 illFlocDiscA;
@@ -290,6 +295,7 @@ export const SHINE_GLSL = /* glsl */ `
     if (from > 0.0) {
       vec2 c = illFlocCloudField(rp, xy, illFlocShB.xy, illFlocShD.w, illFlocScC.z, px);
       float t = 0.6 - 1.2 * illFlocShA.y - 0.3 * illFlocShD.y * cos(rp.y - illFlocShD.z);
+      if (illFlocShH.x != 0.0) t += illFlocShH.x * smoothstep(0.33 * illFlocRingA.w, 0.8 * illFlocRingA.w, r);
       float f = c.x - 1.2 * illFlocShA.w * c.y + 0.35 * illFlocShC.w * (band.z - min(band.y, 1.0));
       // S113 (C): the clumps (their field once: it makes the outline lumpy and gathers the light inside).
       float cl = illFlocShF.x > 0.0 ? illFlocClumps(xy, illFlocShF.y, illFlocShF.w, px, illFlocScC.z) : 0.0;
