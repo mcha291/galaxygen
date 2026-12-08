@@ -67,6 +67,20 @@ const CONTROLS: readonly IllControl[] = [
     key: "highlight", label: "highlight whiten", min: 0, max: 1, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.25, ngc_4414: 0.5 },
     about: "How far the light in the shoulder drifts to a pale warm white (all the way at full scale at 1), and how much of the saturation's boost is taken off above half scale. Illustrative.",
   },
+  // S114 (D): the exposure slider under the illustrative look. The stretch is logarithmic, so each stop of exposure ADDS
+  // a fixed amount to every bright pixel's stretched brightness: at +3 nearly the whole disc is past the knee, in the
+  // shoulder, drifting to the pale white - a wash, not a brighter picture. This share of the exposure is taken back out
+  // of the light before the stretch and given back as a SCALE of the stretched brightness (before the shoulder), so a
+  // stop brightens the picture as a print is brightened: the dark sky stays dark, the structure keeps its contrast. At
+  // exposure 0 nothing moves.
+  {
+    key: "expshare", label: "exposure as brightness", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+    about: "The share of the exposure slider's stops taken out of the light before the stretch and given back as a brightness scale after it (the next control); 0 the exposure as light, as before. At exposure 0 nothing moves. Illustrative (S114).",
+  },
+  {
+    key: "explift", label: "brightness per stop", min: 0, max: 1, step: 0.01, unit: "stops", default: 0.5,
+    about: "The stretched brightness's scale per stop of exposure so handed over, in stops of the stretched brightness (0.5: +2 stops of exposure make the picture's brightness 2 times). Illustrative (S114).",
+  },
 ];
 
 export const grade: IllFeature = {
@@ -76,9 +90,12 @@ export const grade: IllFeature = {
   controls: CONTROLS,
 };
 
-/** The grade pass's uniform values from its parameters. */
-export function gradeUniforms(p: IllParams): Record<string, number> {
+/** The grade pass's uniform values from its parameters and the exposure slider's stops (S114: 0 where not given). */
+export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number> {
+  const handed = (p.expshare ?? 0) * exposure;
   return {
+    uExpIn: 2 ** -handed,
+    uExpOut: 2 ** (handed * (p.explift ?? 0.5)),
     uGain: 2 ** (p.gain ?? 0),
     uStretch: p.stretch ?? 30,
     uWhite: p.white ?? 1,
@@ -133,6 +150,8 @@ export const GRADE_FRAGMENT = /* glsl */ `
   uniform float uWarm;
   uniform float uGreen;
   uniform float uHighlight;
+  uniform float uExpIn;
+  uniform float uExpOut;
   varying vec2 vUv;
   float gradeLum(vec3 c) { return dot(c, vec3(${LUMA.join(", ")})); }
   float gradeAsinh(float x) { return log(x + sqrt(x * x + 1.0)); }
@@ -150,9 +169,12 @@ export const GRADE_FRAGMENT = /* glsl */ `
     // Clamped to the half-float target's range: a bulge's cusp overflows a channel to infinity, which the stretch would
     // turn into a hue of its own (a green-cyan dot at NGC 4414's centre before this clamp).
     vec3 c = clamp(texture2D(tDiffuse, vUv).rgb, vec3(0.0), vec3(${HALF_MAX.toFixed(1)}));
+    // S114: the exposure's handed share out of the light (uExpIn) and back as a scale of the stretched brightness.
+    if (uExpIn != 1.0) c *= uExpIn;
     float L = gradeLum(c);
     float y = gradeAsinh(uStretch * uGain * L) / gradeAsinh(uStretch * uWhite);
     y = pow(max(y, 0.0), uContrast);
+    if (uExpOut != 1.0) y *= uExpOut;
     y = gradeToe(gradeShoulder(y, uKnee), uBlack);
     vec3 c2 = c * (y / max(L, 1e-8));
     c2.g = mix(c2.g, min(c2.g, 0.5 * (c2.r + c2.b)), uGreen);
@@ -212,19 +234,20 @@ export function toe(y: number, b: number): number {
 }
 
 /** The tone curve alone: a grey's stretched, shouldered and toed luminance. */
-export function gradeTone(L: number, p: IllParams): number {
-  const u = gradeUniforms(p);
+export function gradeTone(L: number, p: IllParams, exposure = 0): number {
+  const u = gradeUniforms(p, exposure);
   let y = Math.asinh(u.uStretch * u.uGain * L) / Math.asinh(u.uStretch * u.uWhite);
   y = Math.max(y, 0) ** u.uContrast;
+  if (u.uExpOut !== 1) y *= u.uExpOut;
   return toe(shoulder(y, u.uKnee), u.uBlack);
 }
 
 /** GRADE_FRAGMENT's arithmetic on one linear colour, line for line (the tests' twin). */
-export function gradeColor(input: readonly [number, number, number], p: IllParams): [number, number, number] {
-  const u = gradeUniforms(p);
-  const c = input.map((v) => Math.min(HALF_MAX, Math.max(v, 0)));
+export function gradeColor(input: readonly [number, number, number], p: IllParams, exposure = 0): [number, number, number] {
+  const u = gradeUniforms(p, exposure);
+  const c = input.map((v) => Math.min(HALF_MAX, Math.max(v, 0)) * u.uExpIn);
   const L = lum(c);
-  const y = gradeTone(L, p);
+  const y = gradeTone(L, p, exposure);
   let c2 = c.map((v) => v * (y / Math.max(L, 1e-8)));
   c2[1] = c2[1] + (Math.min(c2[1], 0.5 * (c2[0] + c2[2])) - c2[1]) * u.uGreen;
   const l2 = Math.max(lum(c2), 1e-8);

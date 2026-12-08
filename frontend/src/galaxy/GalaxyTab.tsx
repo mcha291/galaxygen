@@ -760,7 +760,7 @@ export function GalaxyTab({
     });
     return () => setIllDrawnFor(null);
   }, [illRuntime, drawnTemplateName]);
-  const gradeValues = useMemo(() => (illustrative ? gradeUniforms(paramsOf(gradeFeature, illParams)) : null), [illustrative, illParams]);
+  const gradeValues = useMemo(() => (illustrative ? gradeUniforms(paramsOf(gradeFeature, illParams), exposure) : null), [illustrative, illParams, exposure]);
   // The framing (framing.ts): the template stand's radius times the scale. A slider's move is settled first (a new stand
   // remakes the canvas); a landing or a look switched takes its own at once, so the canvas is made once at its stand.
   // The roll and the azimuth's turn ride with the scale, settled the same way ("scale,roll,turn").
