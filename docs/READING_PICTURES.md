@@ -1715,3 +1715,94 @@ close stand its lowest arc is gone. **NGC 4414** is lit to its rim at last and s
 nearer the photograph on its colours, darkness, slope and bright points. It is still not the photograph: brighter and
 more even, its dust softer and lower in contrast, its nucleus without the photograph's bright point, its rim a clean
 oval; at the close stand it is flatter than S112's.
+
+# Part S114 — NGC 4414's dust as its skeleton, the Milky Way's lavender ground and winding arms (D285)
+
+## 64. What S114 changed in the frames
+
+BUILD_VIII rows 143 to 147 (D285), viewer-only (model hash 5a862a70..., no model byte moved; the two physical frames
+byte for byte). Four lanes, three of them cut off by the usage limit for a week and relaunched on the owner's word.
+**NGC 4414**: its dust drawn as a few broad, ragged, knotted bands a turn that fork and join (a band term in the floc
+veil, `floc.sweep` 0.6), the old mesh, soft dust bands and dust clouds off; the star clouds fewer outward. **The Milky
+Way**: the lanes' ink follows the arms' drawn light in the shader and the lanes sit on their grain bands (`offset` 80
+pc), chains of knots of uneven weight, lighter and browner at the lead's pick; the inner pink thinned into bunches;
+the ground periwinkle-lavender (`arms.lavblue`); the outer arms winding round the disc (`skelpitch` 0.85); the arm
+starts broad and grainy; the bar shorter and bright to its ends in a darker oval. **Edge-on**: a flattened spheroid
+bulge on both templates (a new hook kind, `bulge`). **Exposure**: taken out before the grade's stretch, so +2 and +3
+no longer wash the Milky Way out. The four of the final head 84854f1d are committed as plain pictures in
+`docs/pictures/s114/` (ruling 117; sha256 in D285).
+
+## 65. The yardstick on S114's frames
+
+`tools/goal_metrics.py` re-run by the documents' writer on the final head's full frames (`docs/pictures/s114/`, 1024
+px) and on S113's committed ones (`docs/pictures/s113/`, the baseline's bytes; the final head 1da41bf3's capture, so
+NGC 4414's row differs from section 60's, which was 61caffd4's): the Milky Way with `--axis-ratio 1`, NGC 4414 at the
+tool's own geometry. The goal rows are section 50's.
+
+| picture | D(B−R) (in / out) | A₁ | A₂ | A₃ | A₄ | m | arm / inter-arm | dark | slope | points in | q | a (px) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GOAL `milky_way` | −0.354 (−0.459 / −0.813) | 0.052 | 0.194 | 0.059 | 0.107 | 2 | 1.83 | 0.0066 | −1.99 | 518 | 1 (set) | 2006 |
+| illustrative, S113 final (1da41bf3) | −0.632 (−0.171 / −0.803) | 0.064 | 0.097 | 0.053 | 0.092 | 2 | 1.87 | 0.0199 | −1.93 | 726 | 1 (set) | 377 |
+| **illustrative, S114 final (84854f1d)** | −0.653 (−0.331 / −0.984) | 0.072 | 0.126 | 0.046 | 0.084 | 2 | 1.75 | 0.0304 | −2.06 | 714 | 1 (set) | 388 |
+| GOAL `ngc_4414` (the tool's geometry) | −0.274 (+0.508 / +0.234) | 0.099 | 0.068 | 0.055 | 0.068 | 1 | 2.72 | 0.157 | −2.09 | 97 | 0.512 | 664 |
+| illustrative, S113 final (1da41bf3) | −0.334 (+0.574 / +0.240) | 0.055 | 0.066 | 0.044 | 0.045 | 2 | 1.93 | 0.194 | −2.26 | 109 | 0.482 | 414 |
+| **illustrative, S114 final (84854f1d)** | −0.460 (+0.631 / +0.171) | 0.085 | 0.101 | 0.064 | 0.046 | 2 | 2.50 | 0.246 | −2.37 | 106 | 0.563 | 398 |
+
+**The Milky Way.** Nearer than S113 on the inner colour (−0.331 against the goal's −0.459; S113 −0.171: the inner band
+less warm, the pink thinned and the bar shorter), A₂ (0.126 against 0.194) and the bright points. Further on the outer
+colour (−0.984, bluer than the goal's −0.813: the periwinkle ground), so the colour step a little (−0.653 against
+−0.354); further on A₄, the arm contrast (1.75 against 1.83; a bluer ground lowers this blue-channel number by its
+definition), the dark fraction (0.0304, 4.6 times the goal's: the lanes' knots and the darker oval round the bar) and
+the slope (−2.06 against −1.99).
+
+**NGC 4414.** Much nearer on the arm contrast (2.50 against the photograph's 2.72; S113 1.93: the dust carves the disc
+again) and on A₁ (0.085 against 0.099). Further on the inner colour (+0.631 against +0.508: redder), the outer colour
+(+0.171 against +0.234: bluer), so the colour step (−0.460 against −0.274), on A₂ (0.101 against 0.068), the dark
+fraction (0.246 against 0.157: darker than the photograph, where S113 was nearer), the slope (−2.37 against −2.09) and
+the size (398 px against 414). The bright points about the same (106 against 97).
+
+## 66. The second reading (the documents' writer, who built none of it)
+
+The writer read the final head's six illustrative look frames against the baseline (S113's close) and the goals at 900
+px a tile: each full frame, close stand and edge-on frame beside the baseline's; each full frame beside its goal; then
+full-size crops (the Milky Way's centre, its top and bottom edges, its close stand's upper right, upper left and lower
+third, its edge-on disc; NGC 4414's upper-left near side and its close stand's middle). Places are in pixels of the
+1024-px frames. The lead's reading is in D285 (rows 143 to 147); the writer's differs where it says so.
+
+- **The Milky Way's full frame: a gain.** The ground between the arms is periwinkle-lavender, near the goal's; five
+  windings, the outer arms continuous round the disc; the bar shorter and bright to its ends in a darker oval; the pink
+  in fewer, smaller bunches. Still unlike: the lanes are short broken chains where the goal has many long fine ones;
+  the broad grainy arm starts read as pale smudges - one above the bar's upper end (about x 640 to 760, y 330 to 420),
+  a spill off its lower-left end. The haze fades before every edge (the outermost arc now comes within about 35 px of
+  the top); the corners are dark and clean.
+- **The Milky Way's close stand: the lowest arc back, and two losses.** Five arcs again; at the upper left the lanes
+  are chains of brown knots lying on their bands. But **the long diagonal lane with the pink bunches at the upper
+  right (about x 560 to 850, y 50 to 330) lies for its upper third (x 700 to 850, y 50 to 170) on bare lavender haze**
+  between two stipple bands - S113 had no lane there; and **the new lane above the lowest arc (x 0 to 520, y 590 to
+  650) is a near-black torn ribbon with a folded peak (x 120 to 200)**, the hardest shape in the frame, its right half
+  on haze above the arc's grain.
+- **The Milky Way edge-on: a gain, with one thing to watch.** A clear, smooth, warm bulge stands over the thin dusty
+  disc, the lane passing in front of it. A brighter, thicker clump of sparkle lies on the midplane near the near end
+  (about x 245 to 430, y 540 to 590), larger than S113's at the very end: a bright star cloud, not broken.
+- **NGC 4414's full frame: the dust is the skeleton - with the light between greyer.** Broad dark-brown bands wind from
+  the nucleus to the rim, fork and join, heavier on the near side, much as the photograph's pattern; the nucleus
+  bright. But the light between the bands is a greyer, flatter mottle (grey stone) where S113 had cream-white cloud;
+  the rim is ragged with large bright blue-white scraps standing out from the disc, where the photograph's outer disc
+  is dim and soft; a small hard dark dot on the near-side band (about x 238, y 569), tiny at this size.
+- **NGC 4414's close stand: cleaner, greyer.** No hairlines, black flecks or smears; the bands have feathered edges and
+  knots; the outer third's blue-white clumps stand out more than S113's dim mist. The light between the bands greyer
+  than S113's warm clouds (the builder named this loss).
+- **NGC 4414 edge-on:** the bulge a smaller, rounder dome, cleaner than S113's broad one; the points along its lane
+  unchanged.
+- No seam, flake or blown-out blob in any frame.
+
+## 67. The distance, plainly
+
+**The Milky Way** has its goal's lavender ground and its arms wind round the disc as the goal's do; its bar is
+shorter, its inner pink sparser and by the tool its inner band nearer the goal's colour. It is still not the goal: its
+lanes are short knotted chains where the goal has long fine lanes along every arm, its arm starts are grainy smudges,
+its ground a little too blue, and at the close stand one lane lies partly on bare haze and another is a hard black
+ribbon. **NGC 4414** has, for the first time, the photograph's dust pattern - bands winding from the nucleus to the
+rim - and by the tool its arm contrast is nearly the photograph's. It is still not the photograph: darker and greyer
+between its bands, redder inside and bluer outside, its rim ragged with bright blue scraps where the photograph's
+fades softly.
