@@ -31,6 +31,12 @@ const MOVES: Move[] = [
   { template: "milky_way", label: "arms: skeleton pitch", filter: "skeleton pitch", values: [1.05, 0.95, 1, [1.04, 1.08, 1.12, 1.16, 1.1, 1.04, 1]] },
   { template: "milky_way", label: "dust lanes: strand width", filter: "strand width", values: [50, 40, 45] },
   { template: "milky_way", label: "dust lanes: lane depth", filter: "lane depth", values: [1.8, 1.4, 1.6] },
+  // S114: S113's new Milky Way controls - the arms' glow band (a map plane), the sparkle's count and its turquoise (a
+  // per-point noise read when the tiers are rebuilt), and the lanes kept to their arm's band (ridgeAt per texel).
+  { template: "milky_way", label: "arms: glow band width", filter: "glow band width", values: [1.6, 1.2, 1.4] },
+  { template: "milky_way", label: "arms: sparkle points", filter: "sparkle points", values: [300000, 340000, 320000] },
+  { template: "milky_way", label: "arms: sparkle turquoise", filter: "sparkle turquoise", values: [0.4, 0.8, 0.6] },
+  { template: "milky_way", label: "dust lanes: skeleton lanes: kept to the band", filter: "kept to the band", values: [0, 2, 1] },
   // S113: NGC 4414 draws no threads since S107 (the two thread sliders, relabelled at S113, move nothing there): two controls that do.
   { template: "ngc_4414", label: "flocculent network: dust mesh", filter: "dust mesh", values: [1.4, 1.0, 1.2, [1.3, 1.5, 1.7, 1.4, 1.2]] },
   { template: "ngc_4414", label: "flocculent network: star clouds: gain", filter: "star clouds: gain", values: [5, 6, 5.5] },

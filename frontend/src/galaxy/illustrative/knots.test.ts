@@ -223,8 +223,11 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     expect(ms).toBeLessThan(300);
     expect(placeOnSkeleton(sk, local)).toEqual(a);
     const nebulae = a.filter((r) => r.kind === 0);
-    // About `total`: fewer where the gaps leave no room on the ridges.
-    expect(nebulae.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
+    // About `total`: fewer where the gaps leave no room on the ridges. (S114: this skeleton lies wholly inside the
+    // Milky Way's inner zone, thinned there by innerGroups and innerKeep - the count is read without that thinning.)
+    const outer = placeOnSkeleton(sk, { ...local, innerGroups: 0, innerKeep: 1 }).filter((r) => r.kind === 0);
+    expect(nebulae.length).toBeLessThan(0.75 * outer.length);
+    expect(outer.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
     expect(nebulae.length).toBeLessThan(1.2 * local.total + 40);
     let inner = 0;
     let inside = 0;
@@ -452,5 +455,29 @@ describe("the regions' nebulosity (S112, B second pass)", () => {
     const at = skeletonAttributes(b, { ...base, haze: 0.5 }, 1);
     b.forEach((r, k) => expect(at.veil[k]).toBe(r.kind === 2 ? 0 : 1));
     expect(b.some((r) => r.kind === 2)).toBe(true);
+  });
+});
+
+describe("the inner zone's regions thinned (S114, B)", () => {
+  const tanp = Math.tan((12 * Math.PI) / 180);
+  const pieces: Piece[] = [0, 1].flatMap((c) =>
+    [0, 1, 2].map((o) => ({ chain: c, order: o, r0: 5 * Math.exp(o * 0.8 * tanp), phi0: c * Math.PI + 1 + o * 0.8, pitchDeg: 12, extent: 0.8, join: 0 })),
+  );
+  const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
+  const base = { total: 4000, gap: 0.15, complexes: 0, barEnds: 8, sparkle: 0, minStrength: 0.1, groups: 0.3 };
+  const inside = (rs: { x: number; y: number; kind: number }[], R: number) => rs.filter((r) => r.kind === 0 && Math.hypot(r.x, r.y) < R).length;
+
+  it("place as before at the new controls' defaults", () => {
+    expect(placeOnSkeleton(sk, { ...base, innerGroups: 0, innerGroupsR: 6, innerKeep: 1 })).toEqual(placeOnSkeleton(sk, base));
+  });
+
+  it("leave fewer regions inside the zone and the outer ones much as they were", () => {
+    const a = placeOnSkeleton(sk, base);
+    const b = placeOnSkeleton(sk, { ...base, innerGroups: 0.7, innerGroupsR: 6, innerKeep: 0.5 });
+    expect(inside(b, 5)).toBeLessThan(0.6 * inside(a, 5));
+    // S114 review: the outer ones, past the zone's ramp (6 + 1 kpc), much as they were (measured 2279 against 2352).
+    const outside = (rs: { x: number; y: number; kind: number }[]) => rs.filter((r) => r.kind === 0 && Math.hypot(r.x, r.y) > 8).length;
+    expect(outside(a)).toBeGreaterThan(500);
+    expect(Math.abs(outside(b) - outside(a))).toBeLessThan(0.1 * outside(a));
   });
 });

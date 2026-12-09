@@ -510,7 +510,10 @@ describe("the fall-off and the dust arms (S109, builder B)", () => {
     expect(mw.illFlocFallB[2]).toBe(0);
     const ngc = fallBandUniforms(own("ngc_4414"));
     expect(ngc.illFlocFall[0]).toBeGreaterThan(0);
-    expect(ngc.illFlocBandA[0]).toBe(4);
+    // S114 (C): S109's soft bands are off on NGC 4414 (the broad ragged bands of flocArcs.ts draw the dust's arcs in
+    // their place); still a slider, and four of them when it is moved back.
+    expect(ngc.illFlocBandA[0]).toBe(0);
+    expect(fallBandUniforms({ ...own("ngc_4414"), dustArms: 4 }).illFlocBandA[0]).toBe(4);
     expect(ngc.illFlocFall[2]).toBeGreaterThan(ngc.illFlocFall[1]);
     // S109 (B2): the bands' lanes, near side and spread off on the Milky Way, on on NGC 4414.
     expect([mw.illFlocBandC[2], mw.illFlocBandC[3], mw.illFlocBandD[0]]).toEqual([0, 0, 0]);
