@@ -475,5 +475,9 @@ describe("the inner zone's regions thinned (S114, B)", () => {
     const a = placeOnSkeleton(sk, base);
     const b = placeOnSkeleton(sk, { ...base, innerGroups: 0.7, innerGroupsR: 6, innerKeep: 0.5 });
     expect(inside(b, 5)).toBeLessThan(0.6 * inside(a, 5));
+    // S114 review: the outer ones, past the zone's ramp (6 + 1 kpc), much as they were (measured 2279 against 2352).
+    const outside = (rs: { x: number; y: number; kind: number }[]) => rs.filter((r) => r.kind === 0 && Math.hypot(r.x, r.y) > 8).length;
+    expect(outside(a)).toBeGreaterThan(500);
+    expect(Math.abs(outside(b) - outside(a))).toBeLessThan(0.1 * outside(a));
   });
 });
