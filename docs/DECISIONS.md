@@ -20939,8 +20939,7 @@ the repository; S113's GitHub full suite (run 46702798602) was GREEN and every n
    at that stand as the value is read today; left for a builder. **The head these documents describe is 84854f1d.**
    **The gates on 84854f1d** (`s114/final/SUMMARY.txt`): `git diff main -- model/` empty; typecheck 0; vitest 0; build
    0; the look capture 0 after a warm-up (8 of 8; both physical frames the baseline's sha256, 9de9b23b... and
-   bca52b22..., checked by the documents' writer). [LEAD: the picture test, the docs tests and the four probes' results
-   on 84854f1d - one line.] Outside the layer's directory `frontend/src/galaxy/GalaxyTab.tsx` (one line, the exposure
+   bca52b22..., checked by the documents' writer). On 84854f1d every gate green on a quiet machine: the picture test 16 passed (the nine committed physical frames byte for byte), the docs tests 0 (the timing bound that failed under load at S112 and S113 passed), vitest file by file 984 passed, 1 skipped. After the lead's last picks (53006644, below: default values only) the touched test files 91 of 91, the look capture again 8 of 8 after a warm-up (`s114/final2/pics/`), both physical frames the baseline's sha256. The four probes were the reviewer's this time, on the head and on `main`'s own build back to back (below). Outside the layer's directory `frontend/src/galaxy/GalaxyTab.tsx` (one line, the exposure
    to the grade) and `frontend/e2e/ill/sliders.probe.ts` (the stall probe's moves) changed. The documents' writer read
    the final frames as the second reader (below). An independent review on the merged head (below).
 
@@ -20960,7 +20959,21 @@ reviewer's this time), the full suite dispatched. (119) NGC 4414's dust drawn as
 mesh, the soft bands and the dust clouds off; darker than the photograph by the tool, accepted on the eye at both
 ranges.
 
-**The independent review** [LEAD: the reviewer's paragraph - one line placeholder.]
+**The lead's last picks on the second reader's findings (53006644; rulings 120 and 121), not read by the second
+reader.** Each read at BOTH ranges on the fast tool's sheets (`s114/lead/m3-close.png`, `m3-full.png`;
+`n2-close.png`, `n2-full.png`). (1) The Milky Way's two lanes on haze at the close stand: `lanes.followFrom` 0.6
+-> 0.8, `followTo` 1.0 -> 1.3 - a lane now asks for more of its arm's drawn light: the lowest lane (a near-black
+torn ribbon) is a faint trace, the upper-right lane shorter, and the lanes stay plain along the middle arcs at
+the full frame (five variants; a stricter pair, 1.0 / 1.5, thinned the outer lanes at the full frame and was not
+taken). (2) NGC 4414's light between its bands greyer and flatter than S113's, and its rim's bright scraps:
+`floc.shineWhite` 0.45 -> 0.7, `shine` 5 -> 6, `warmth` 0.32 -> 0.4, `shineOuter` 1 -> 0.6, `shineHold` 1 -> 0.8 -
+whiter, warmer light between the bands and a calmer rim; by the tool the dark fraction 0.246 -> 0.234 (the
+photograph 0.157), arm contrast 2.50 -> 2.47 (2.72). NOT mended: the Milky Way's arm starts as pale grainy
+smudges, its lanes short knotted chains, the tiny dark knot on NGC 4414's near-side band, its outer disc's fine
+net of dust. **The final head is 53006644**: default values only after 84854f1d; the four committed frames are
+its capture; both physical look frames the baseline's bytes again.
+
+**The independent review** (Opus, on c130b641 and again on 84854f1d - the commits after it change default values and one test - against `main`'s own viewer built afresh from `git archive main frontend interface`; the builders' reports withheld; evidence in the lead's folder, `s114/r/`). **No blocker.** The physical look is `main`'s byte for byte: at c130b641 31 of 31 stands identical (both templates' defaults and star-first, exposure -2 / +2 / +3, a tuned combination, inclinations 30 to 88 at several azimuths, zooms, the close stand, two physical captures carrying pasted illustrative keys) and 13 frames along 7 swap paths; at 84854f1d 14 stands and 8 frames along 5 swap paths. The contract: no new sampler or derivative (the band term's test asserts it; the bulge hook is a uniform-only patch); no main-thread map build on any slider move on either build; the edge-on handover looked at 72, 80 and 88 degrees on both templates and with the bar end-on and side-on - no hard edge or seam (lifted to gamma 4 the Milky Way's redrawn bulge leaves an envelope 1 to 3 levels above black at 80 degrees: not visible); one template's values move no frame of the other (NGC 4414's close frame at c130b641 differs from the baseline in 14 pixels by one level at its foot: the new edge-on bulge on the grazing rays there). **All four probes, on 84854f1d and on `main`'s build back to back:** the stall probe, the GL program probe, the look-switch probes (4 tests) and the controls probe (physics only, orbit, star-first, reroll) pass on both builds; the stalls' longest frame gaps are 117 to 167 ms on both builds for the same moves (over 0.1 s, and already so on `main`). **The remount probe's warnings are NOT what S113 took them for:** on this quiet machine the head logged 24, 12 and 0 `glGetProgramiv` warnings over three runs and `main`'s build - which carries S113's narrowed dispose - 12, 12 and 12. S113's reading (12 on the head against 0 on the older build, then 0 after the mend) was one run a side; the count varies from run to run and the mend did not remove the warnings. They are open (section 6), and ruling 107's "regression mended" is withdrawn as unproven; the narrowed dispose stays, being the smaller change. **Cost, on a quiet machine for the first time since S111** (head / `main`'s build, two runs each): the Milky Way's worker arms 1162, 1159 / 1171, 1167 ms, lanes 349, 321 / 321, 301, sparkle 1169, 1131 / 1162, 1155; the march's GPU time 89.5, 91.2 / 115.3, 90.7 ms on the Milky Way and 194.4, 203.4 / 208.3, 193.1 on NGC 4414: the head is not dearer. Vitest 984 passed whole and file by file; `arms.test.ts` "arms.flat ... carries the model's contrast" takes 19.2 s alone on the head and 17.8 s on `main` - slow on both trees, inside its 30 s bound when the machine is quiet. **Findings.** Should mend: none certain. Low: (i) NGC 4414 at exposure +3 is still a flat cream wash over its inner disc (far better than `main`, where the whole frame is veiled); (ii) at exposure -2 `grade.expblack` lowers the black level and the sky turns navy, lighter than at 0 - it follows from the design and reads backwards; (iii) `lanes.ts` declares a GLSL prototype of `illArmsShaped` that resolves only because the arms' GLSL comes after the lanes' in the feature list: a reorder of the features would break the program; (iv) `edge.grazeBulgeRadius` changed its meaning from kpc to a multiple of the bulge's scale length and its top from 10 to 8: a tuning saved at S113 would be read in the new unit. Mended by the reviewer (37fa96e8): a test named for the inner AND the outer regions asserted only the inner count; it now also holds the regions beyond 8 kpc within 10 % (2279 against 2352). Checked and clean: the bulge's normalisation and its quadrature, every division, the grade's identity at exposure 0, the band term's continuity across the azimuth wrap, the new controls' ranges. Outside the layer's directory: one line in `GalaxyTab.tsx` (the exposure passed to the grade's uniforms, only under the illustrative look) and four new moves in the stall probe. Frames away from the tuned stands (a 2x zoom in and out, 15 and 40 degrees, the edge-on angles, a reroll): nothing broken. One first illustrative capture after a server start came out unsettled again (only the sparkle drawn) and was right on re-capture. Not checked: swimming during a live drag beyond the stall probe; the reroll by eye on the Milky Way only.
 
 **The frames beside the goals** (`READING_PICTURES.md` Part S114; the second reader, who built none of it, read the
 final head's six illustrative look frames against the baseline and the goals at 900 px a tile, then in full-size
@@ -21017,9 +21030,9 @@ committed frame, `frames.json` or thumbnail; the two physical frames byte for by
 nightly on `main` from 2026-12-02 to 12-08: green, read at the resume; on S114's head: dispatched at the close, not
 read. Next: #240, D286. The four frames of this close, the final head 84854f1d's capture:
 `docs/pictures/s114/milky_way-illustrative.png` (sha256
-8031c6f5a57a2e377c9ab476be7eb365c54b45c8f1f3b019e2144d5687825202), `docs/pictures/s114/ngc_4414-illustrative.png`
-(sha256 99b80d97b966c7ea96101a65dead7742394afac742cae6a1b6bc38ed2c69904a),
+8c998c493535448b1bc5e30d8bdfc88de3bb15fc3acf13992a151e1612670f8d), `docs/pictures/s114/ngc_4414-illustrative.png`
+(sha256 179735723ff8125c5616ca703c7a04aba42db79cea9a2b1704c8b60bf289bdfd),
 `docs/pictures/s114/milky_way-illustrative-edge.png` (sha256
-6c113ba372c1fcdbf898c37d941e86f1756338aa2c79ee71c98eaadd6a2e627b) and
+17f78d76bf39eddcf0c04ed848a50acd6aa74f7b7a112cf93db76248fcb0eb8f) and
 `docs/pictures/s114/ngc_4414-illustrative-edge.png` (sha256
-5a92b2acd89cdb38c7e7f89fb26518fcc2bbb7dac8dba3a0e6e380874b548a7e).
+b25f6acef34f66f14ee89452ab61afb333310d26bdc8535bf00d2304899ef64a).

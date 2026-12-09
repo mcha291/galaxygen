@@ -7,8 +7,8 @@ forking, heavier on the near side; by the tool its arm contrast is nearly the ph
 the photograph, its rim ragged with bright blue-white scraps where the photograph fades softly. **The Milky Way**: the
 goal's lavender ground, the outer arms winding round the disc, the bar shorter and bright to its ends, the inner pink
 sparser, the lowest arc back at the close stand, a bulge edge-on. **Still unlike:** the lanes short knotted chains
-where the goal has long fine ones; the arm starts grainy smudges; at the close stand one lane partly on bare haze and
-another a hard near-black ribbon. The frames: `docs/pictures/s114/`.
+where the goal has long fine ones; the arm starts grainy smudges. (The second reader found two lanes on bare haze at
+the close stand and NGC 4414's light grey between its bands: last picks took both down, not away.) The frames: `docs/pictures/s114/`.
 
 ## TWO THINGS ONLY YOU CAN RULE (#238, #239: entered in the register on your word; nothing waits on them)
 - **#238 - a defect in the PHYSICAL look.** At NGC 4414's centre the dust is so thick (optical depth about 97 / 122 /
@@ -29,7 +29,7 @@ NGC 4414: `floc.sweep*` (the dust bands), the mesh and `murk` off, `shineThin`. 
 ## The state (2026-12-09)
 S114 opened on 2026-12-01 beside S113's close; three of its four lanes died at once on the usage limit and the session
 sat dead for a week. On your "Try again" (2026-12-08) the lead relaunched them with a watchdog that resumes a cut-off
-agent, finished S114 through its close and stops for your word. Final head 84854f1d. **No byte under `model/galaxy`
+agent, finished S114 through its close and stops for your word. Final head 53006644. **No byte under `model/galaxy`
 moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged. GitHub: S113's head (46702798602)
 and every nightly on `main` 2026-12-02 to 12-08 green; S114's dispatched at the close. Next: #240, D286.
 

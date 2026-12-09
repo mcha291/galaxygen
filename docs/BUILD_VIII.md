@@ -242,6 +242,9 @@ restarted on another model rather than resumed into the same overload (D277).
 | 117 | S114's frames | committed as plain pictures in `docs/pictures/s114/` (the two stands and the two edge-on captures of the final head 84854f1d); not pinned (D285) |
 | 118 | The close | the fast gates, all four probes on both builds (the reviewer's this time), the full suite dispatched to GitHub (D285) |
 | 119 | NGC 4414's dust | drawn as the band term (`floc.sweep` 0.6); the mesh, the soft dust bands and the dust clouds off; darker than the photograph by the tool, accepted on the eye at both ranges (D285) |
+| 120 | The Milky Way's lanes at the close stand, on the second reader's finding | a lane asks for more of its arm's drawn light (`lanes.followFrom` 0.6 -> 0.8, `followTo` 1.0 -> 1.3): the two lanes lying partly on bare haze are a faint trace and a shorter lane; the lanes stay plain at the full frame; the lead's pick at both ranges (D285) |
+| 121 | NGC 4414's light between its bands and its rim, on the second reader's findings | whiter and warmer between the bands (`floc.shineWhite` 0.45 -> 0.7, `shine` 5 -> 6, `warmth` 0.32 -> 0.4), a calmer rim (`shineOuter` 1 -> 0.6, `shineHold` 1 -> 0.8); the final head 53006644 (D285) |
+| 122 | The remount probe's WebGL warnings | ruling 107's "regression mended" is WITHDRAWN as unproven: on a quiet machine the head logged 24, 12 and 0 `glGetProgramiv` warnings over three runs and `main`'s build, which carries S113's narrowed dispose, 12 each time - S113 had compared one run a side. The warnings are open; the narrowed dispose stays as the smaller change; a count from this probe is read over several runs on both builds before it is called a difference (D285) |
 
 ## 5. What done means
 
