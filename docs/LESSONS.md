@@ -2604,3 +2604,23 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   not stop its own server; the lead did not stop it for it, and the owner was told. (S113, D284)
 - [close] **A test that pins a default moves in the same commit as the default.** The lead committed `base.core` 2 with
   `base.test.ts` still pinning 0.6 and mended it one commit later. (S113, D284)
+
+## From S114 (BUILD_VIII rows 143-147: four lanes - Opus and Fable - a reviewer and a documents' writer; the Fable lead and gate; a week lost to a cut-off)
+
+- [close] **A cut-off must not end the work.** Three lanes launched a minute after the 5-hour window's stated reset
+  died at once on the limit; the lead's turn ended on the failure notices with nothing set to bring it back, and the
+  session sat dead for a week with a whole weekly quota unused. Set a watchdog (a recurring prompt that resumes any
+  agent cut off once its limit has reset) before any long agent run; never end a turn on a failed-agent notice without
+  one; a stated reset time is not exact - launch a few minutes after it. (S114, D285)
+- [viewer] **What a map cannot tell apart, the shader can.** A Milky Way lane's ridge was strong where its arm's drawn
+  light was faint, so two map-side attempts (the ridge's strength, a cut to the arm's band) left a lane on bare haze;
+  scaling the ink by the arms' drawn light at the point, in the shader, removed the bare lanes. (S114, D285)
+- [viewer] **A colour that goes wrong along one slider may want another axis.** Pushing `lavender` turned the Milky
+  Way's ground mauve; the goal's ground measured as blue over green with red held, and a tint on that axis gave the
+  periwinkle. (S114, D285)
+- [viewer] **A cut through a volume shows its shape; redraw the thing itself on a profile.** S113's edge-on bulge,
+  raised inside a cylinder, read as a soft rectangle; the model's bulge redrawn on a flattened profile reads as a
+  bulge. (S114, D285)
+- [viewer] **Darker bands need lighter gaps.** NGC 4414's new dust bands brought its arm contrast near the
+  photograph's, but the light between them went greyer than the clouds they replaced and the dark fraction moved
+  further from the photograph's: judge the gaps as well as the bands. (S114, D285; the documents' writer's reading)
