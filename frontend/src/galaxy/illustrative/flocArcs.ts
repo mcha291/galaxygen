@@ -23,7 +23,7 @@
 import type { IllControl } from "./feature";
 
 export const ARC_CONTROLS: IllControl[] = [
-  { key: "sweep", label: "dust bands: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.6 }, about: "The dust drawn as a few broad ragged bands along the spiral, each one body with dark knots inside: the depth of a band's knots, in full threads (0 off). S114. Illustrative." },
+  { key: "sweep", label: "dust bands: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.9 }, about: "The dust drawn as a few broad ragged bands along the spiral, each one body with dark knots inside: the depth of a band's knots, in full threads (0 off). S114. Illustrative." },
   { key: "sweepCount", label: "dust bands: a turn", min: 2, max: 16, step: 1, default: 11, about: "How many windings of bands a turn of the disc crosses. S114. Illustrative." },
   { key: "sweepPitch", label: "dust bands: pitch", min: 3, max: 45, step: 0.5, unit: "°", default: 15, about: "The bands' pitch angle far out, degrees (the inner windings are more open by the softening below). S114. Illustrative." },
   { key: "sweepSoft", label: "dust bands: inner softening", min: 0, max: 8, step: 0.1, unit: "kpc", default: 1.5, about: "The windings' spacing grows as the radius plus this (0 a log spiral: crowded inner grooves): more even spacing, a more open inner spiral. S114. Illustrative." },
