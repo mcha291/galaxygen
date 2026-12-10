@@ -38,6 +38,7 @@ import { type CloudShape, cloudsOf } from "./flocClouds";
 import { FLOC_ARRAYS, FLOC_MAP, type FlocShape, SHAPE_KEYS, buildFlocChannel, geometryOf } from "./flocMap";
 import { buildNetChannel } from "./flocNet";
 import { ARC_CONTROLS, ARC_GLSL, arcUniforms } from "./flocArcs";
+import { FINE_CONTROLS, FINE_GLSL, fineUniforms } from "./flocFine";
 import { SHINE_CONTROLS, SHINE_GLSL, shineUniforms } from "./flocShine";
 
 const CONTROLS: readonly IllControl[] = [
@@ -311,6 +312,8 @@ const CONTROLS: readonly IllControl[] = [
   ...SHINE_CONTROLS,
   // S114 (C): the broad dust bands (flocArcs.ts).
   ...ARC_CONTROLS,
+  // S115 (C): the fine net (flocFine.ts).
+  ...FINE_CONTROLS,
   { key: "lumpVary", label: "cloud strength spread", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, perTemplate: { ngc_4414: 0.7 }, about: "How far the clouds differ in brightness one from the next; 0 all alike. (S111) Illustrative." },
   // S110 (B2): the disc's hue - red taken off the disc's light outside the nucleus, so a salmon-orange reads yellow-tan.
   { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.05}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
@@ -1023,6 +1026,7 @@ export const floc: IllFeature = {
   }
 ${SHINE_GLSL}
 ${ARC_GLSL}
+${FINE_GLSL}
   vec3 illFlocVeil(vec2 rp) {
     vec3 veil = vec3(1.0);
     vec3 map = illFlocRead(rp);
@@ -1085,13 +1089,22 @@ ${ARC_GLSL}
     if (band.x != 1.0) av *= band.x;
     // S114 (C): the broad dust bands (flocArcs.ts) - the finer dust above kept to their flanks by its share, then the
     // bands' own depth; the star clouds and the dust's clouds read them as the bands (band y, z).
+    float dense = 0.0;
     if (illFlocStyle > 0.5 && illFlocAcA.x > 0.0) {
       vec4 arcs = illFlocArcs(rp);
+      dense = clamp(arcs.y, 0.0, 1.0);
       av *= mix(1.0, arcs.z, illFlocAcF.x);
       av += illFlocDepth * illFlocInk * arcs.x;
       float on = min(illFlocAcF.y * arcs.y, 1.0);
       band.y = max(band.y, on);
       band.z = illFlocBandA.x < 0.5 ? 1.0 - on : min(band.z, 1.0 - on);
+    }
+    // S115 (C): the fine net (flocFine.ts) - thin filaments on the borders of the heaps of light, denser on the
+    // bands; the heaps' light multiplies the veil below, after the star clouds.
+    vec2 fine = vec2(0.0, 1.0);
+    if (illFlocStyle > 0.5 && (illFlocFnA.x > 0.0 || illFlocFnC.x > 0.0)) {
+      fine = illFlocFine(rp, dense);
+      av += illFlocDepth * illFlocInk * fine.x;
     }
     // S112 (C): the dust's clouds (flocShine.ts), in the ink, over the lanes and the mesh.
     if (illFlocStyle > 0.5 && illFlocMkA.x > 0.0) av += illFlocDepth * illFlocInk * illFlocMurk(rp, band);
@@ -1181,6 +1194,8 @@ ${ARC_GLSL}
       }
       // S112 (C): the light's swells and the star clouds, smooth at the view's own scale (flocShine.ts).
       if (illFlocBwA.x > 0.0 || illFlocShA.x > 0.0) veil *= illFlocShine(rp, band, dustT);
+      // S115 (C): the heaps of the fine net.
+      veil *= fine.y;
       // S106 (C3): the outer disc's light toward a blue-white, the inner left cream.
       if (illFlocCool > 0.0) veil *= mix(vec3(1.0), vec3(0.84, 0.97, 1.24), illFlocCool * smoothstep(0.7 * illFlocCoolR, 1.5 * illFlocCoolR, rp.x));
     }
@@ -1272,6 +1287,8 @@ ${ARC_GLSL}
       ...shineUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5, Math.min(45, Math.max(3, p.dustArmPitch ?? DEFAULTS.dustArmPitch)) * (Math.PI / 180)),
       // S114 (C): the broad dust bands.
       ...arcUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
+      // S115 (C): the fine net.
+      ...fineUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
     };
   },
 };
