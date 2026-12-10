@@ -23,20 +23,24 @@
 // line of one width that ends at a junction, which neither gives.
 // Everything is off with `fine` 0 and `fineLight` 0: the veil is then S114's, bit for bit (the Milky Way's is never
 // touched).
+// AS SHIPPED AT S115: the HEAPS are on for NGC 4414 (`fineLight` 0.4: a quiet isotropic grain of the light at both
+// ranges) and the NET IS OFF (`fine` 0). No setting of the net tried was a gain at the close stand: thin gaps read
+// as hairlines and cracked glaze, wide ones as brown mortar between angular flagstones, bent ones as scribbles; the
+// controls are left at the least bad values found (gaps of 0.3, nothing thinner than 3 px) for whoever goes on.
 
 import type { IllControl } from "./feature";
 
 export const FINE_CONTROLS: IllControl[] = [
-  { key: "fine", label: "fine net: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.25 }, about: "The dust drawn as a fine net of thin crisp filaments along the borders of the heaps of light: a filament's depth, in full threads (0 off). S115. Illustrative." },
+  { key: "fine", label: "fine net: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0 }, about: "The dust drawn as a fine net of thin crisp filaments along the borders of the heaps of light: a filament's depth, in full threads (0 off). S115. Illustrative." },
   { key: "fineCell", label: "fine net: heap size", min: 40, max: 1500, step: 5, unit: "pc", default: 260, about: "The largest heaps' size (the spacing of the net's filaments); two finer levels ride on them where the view resolves them. S115. Illustrative." },
-  { key: "fineWidth", label: "fine net: filament width", min: 0.02, max: 0.4, step: 0.005, default: 0.1, about: "How far a heap stands back from its cell's border, as a share of its level's heap size (each heap its own: none to two and a half times it): half a filament's width. S115. Illustrative." },
-  { key: "fineOpen", label: "fine net: open", min: 0, max: 1, step: 0.01, default: 0.5, about: "The share of the heaps that fill their cells (no dust round them), off the dust bands and the patches: 0 every heap in a brown frame, high a few separate filaments. S115. Illustrative." },
+  { key: "fineWidth", label: "fine net: filament width", min: 0.02, max: 0.4, step: 0.005, default: 0.3, about: "How far a heap stands back from its cell's border, as a share of its level's heap size (each heap its own: none to two and a half times it): half a filament's width. S115. Illustrative." },
+  { key: "fineOpen", label: "fine net: open", min: 0, max: 1, step: 0.01, default: 0.6, about: "The share of the heaps that fill their cells (no dust round them), off the dust bands and the patches: 0 every heap in a brown frame, high a few separate filaments. S115. Illustrative." },
   { key: "fineAlong", label: "fine net: along the spiral", min: 0, max: 2, step: 0.01, default: 0.6, about: "How far the borders that run along the spiral are preferred as filaments over those across it (0 no preference). S115. Illustrative." },
   { key: "fineStretch", label: "fine net: heap stretch", min: 1, max: 2.5, step: 0.01, unit: "×", default: 1.3, about: "How many times longer along the spiral than across a heap is (1 round heaps). S115. Illustrative." },
   { key: "fineRatio", label: "fine net: finer level size", min: 0.2, max: 0.8, step: 0.01, unit: "×", default: 0.42, about: "Each finer level's heap size as a share of the last's. S115. Illustrative." },
   { key: "fineShare", label: "fine net: finer level depth", min: 0, max: 1.5, step: 0.01, unit: "×", default: 0.8, about: "Each finer level's filament depth as a share of the last's. S115. Illustrative." },
-  { key: "fineLight", label: "heaps: contrast", min: 0, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.5 }, about: "How far the light is gathered into the net's heaps: rounded, each its own brightness, darker creases between (0 off). S115. Illustrative." },
-  { key: "fineCrease", label: "heaps: crease width", min: 0.02, max: 0.6, step: 0.01, default: 0.22, about: "How far from its border a heap reaches its full light, as a share of its size: low flat-topped tiles with thin creases, high soft domes. S115. Illustrative." },
+  { key: "fineLight", label: "heaps: contrast", min: 0, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.4 }, about: "How far the light is gathered into the net's heaps: rounded, each its own brightness, darker creases between (0 off). S115. Illustrative." },
+  { key: "fineCrease", label: "heaps: crease width", min: 0.02, max: 0.6, step: 0.01, default: 0.4, about: "How far from its border a heap reaches its full light, as a share of its size: low flat-topped tiles with thin creases, high soft domes. S115. Illustrative." },
   { key: "fineSpread", label: "heaps: brightness spread", min: 0, max: 2, step: 0.01, default: 0.4, about: "How far the heaps differ in brightness (0 all alike; high a few brilliant heaps among faint ones). S115. Illustrative." },
   { key: "fineWarp", label: "fine net: bend", min: 0, max: 1.5, step: 0.01, default: 0.5, about: "How far the plane is pushed about under the net, in heap sizes: the filaments bend and the heaps differ in size. S115. Illustrative." },
   { key: "fineDense", label: "fine net: denser on the bands", min: 0, max: 1, step: 0.01, default: 0.4, about: "How many more of the heaps stand back from their borders on a dust band (the open share lowered by this at a band's full level). S115. Illustrative." },
@@ -48,10 +52,10 @@ export const FINE_CONTROLS: IllControl[] = [
   { key: "fineClump", label: "fine net: in patches", min: 0, max: 1.5, step: 0.01, default: 0.6, about: "How far the net gathers into patches of its own (a slow noise added to the open share): dense dark complexes here, clean light there; 0 the same net everywhere off the bands. S115. Illustrative." },
   { key: "fineClumpSize", label: "fine net: patch size", min: 200, max: 6000, step: 10, unit: "pc", default: 1100, about: "The size of the net's patches. S115. Illustrative." },
   { key: "fineKnots", label: "fine net: knots", min: 0, max: 1, step: 0.01, default: 0.4, about: "How far a filament's depth and width swell and thin along it: 0 an even line, 1 a chain of dark knots with faint necks. S115. Illustrative." },
-  { key: "fineWiggle", label: "fine net: wiggle", min: 0, max: 1, step: 0.01, default: 0.5, about: "How far each level's own borders are bent at its own scale: 0 straight-sided cells, high crumpled ones. S115. Illustrative." },
-  { key: "fineCreaseDepth", label: "heaps: crease depth", min: 0, max: 1, step: 0.01, default: 0.3, about: "How dark the crease between two heaps is, with no filament in it (0 none: the heaps differ only in brightness). S115. Illustrative." },
+  { key: "fineWiggle", label: "fine net: wiggle", min: 0, max: 1, step: 0.01, default: 1, about: "How far each level's own borders are bent at its own scale: 0 straight-sided cells, high crumpled ones. S115. Illustrative." },
+  { key: "fineCreaseDepth", label: "heaps: crease depth", min: 0, max: 1, step: 0.01, default: 0.15, about: "How dark the crease between two heaps is, with no filament in it (0 none: the heaps differ only in brightness). S115. Illustrative." },
   { key: "fineBig", label: "fine net: largest heap", min: 10, max: 400, step: 1, unit: "px", default: 80, about: "A level of the net is left out where its heaps are larger than this many pixels and drawn whole to half of it: a close stand draws the finer levels as its net, not the coarse one as fat cords. S115. Illustrative." },
-  { key: "fineThin", label: "fine net: thinnest filament", min: 0.3, max: 4, step: 0.05, unit: "px", default: 1, about: "A filament is never drawn thinner than this half-width, and one that would be fades away (as the square of the shortfall): no hairlines. S115. Illustrative." },
+  { key: "fineThin", label: "fine net: thinnest filament", min: 0.3, max: 4, step: 0.05, unit: "px", default: 3, about: "A filament is never drawn thinner than this half-width, and one that would be fades away (as the square of the shortfall): no hairlines. S115. Illustrative." },
   { key: "fineOuter", label: "fine net: outer share", min: 0, max: 1.5, step: 0.01, default: 0.6, about: "The share of the filaments' depth kept in the outer disc (from half the net's outer radius outward): the outer net fainter than the inner. S115. Illustrative." },
 ];
 
