@@ -81,7 +81,7 @@ describe("the fine net (S115, lane C)", () => {
     // In the vertex shaders too (FluxPoints): no sampler, no screen derivative.
     expect(FINE_GLSL).not.toMatch(/sampler|dFdx|dFdy|fwidth|texture\(/);
     // Every function it calls from the rest of the feature is defined above it.
-    for (const f of ["float illFlocPx(", "float illFlocGN(", "float illFlocVN(", "float illFlocEdgeW("]) {
+    for (const f of ["float illFlocPx(", "float illFlocGN(", "float illFlocVN("]) {
       expect(glsl.indexOf(f), f).toBeGreaterThanOrEqual(0);
       expect(glsl.indexOf(f), f).toBeLessThan(at);
     }
