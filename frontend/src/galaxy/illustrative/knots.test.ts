@@ -230,7 +230,11 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     // S115 (B): the inner thinning is mild now (innerGroups 0.4, innerKeep 0.8) and the bunches small and 0.3 kpc
     // apart, so this short skeleton's ridges are full either way (601 against 598 without the thinning) and hold
     // about half of `total` (0.54; 0.74 at S112's gap of 0.15 kpc).
-    expect(nebulae.length).toBeLessThan(1.05 * outer.length);
+    // S115 (the lead's pick, total 600 / groups 0.6): the bare share outside is now LARGER than the inner zone's
+    // (innerGroups 0.4 in place of groups 0.6), so on this skeleton, which lies wholly inside the inner zone, the
+    // inner rule leaves more regions than the plain share does (405 against 358): bounded both ways.
+    expect(nebulae.length).toBeLessThan(1.25 * outer.length);
+    expect(nebulae.length).toBeGreaterThan(0.75 * outer.length);
     expect(outer.length).toBeGreaterThan(0.45 * local.total);
     expect(nebulae.length).toBeLessThan(1.2 * local.total + 40);
     let inner = 0;

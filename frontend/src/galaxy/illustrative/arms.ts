@@ -332,7 +332,7 @@ export const arms: IllFeature = {
       about: "The inter-arm tint's blue raised over its green, the red held (the goal's periwinkle-lavender ground) by this share; 0 the lavender alone. Colour for appearance (S114).",
     },
     {
-      key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 120000, ngc_4414: 70000 },
+      key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 160000, ngc_4414: 70000 },
       about: "How many small bright young-star points are scattered along the arms' ridges; 0 none. Illustrative.",
     },
     {
@@ -692,7 +692,7 @@ export const arms: IllFeature = {
       about: "The sparkle's points in the fans brighter by 1 + this at a fan's crest; 0 none. Illustrative (S112).",
     },
     {
-      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.55 },
+      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.8 },
       about: "The skeleton's grain laid across this many times its band's width (its crest and shoulder widened together): above 1 the stipple over the band's whole width. Illustrative (S112).",
     },
     {
