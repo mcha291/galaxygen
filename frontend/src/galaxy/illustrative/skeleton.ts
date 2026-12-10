@@ -294,6 +294,10 @@ export interface Skeleton {
   oval?: SkelOval;
   /** S109 (A3): SkeletonParams.foot. */
   foot?: number;
+  /** S115 (A): the glow's wing as this many ridge widths wide (arms.skelwingwidth); absent 3, as since S106. */
+  wingWide?: number;
+  /** S115 (A): the wing on an arm's INNER side this share of that width (arms.skelwingin); absent 1, both sides alike. */
+  wingIn?: number;
 }
 
 /** The pieces' winding: the length-weighted median |pitch| (degrees) and the sign of the length-weighted pitch. */
@@ -763,11 +767,11 @@ export function ridgeAt(sk: Skeleton, Rplane: number, phi: number): RidgeHit {
   return best;
 }
 
-/** The glow's profile across a ridge: a soft Gaussian of FWHM `width` and a faint wing three times as wide. */
-export function bandProfile(d: number, width: number, wing: number): number {
+/** The glow's profile across a ridge: a soft Gaussian of FWHM `width` and a faint wing `wide` (three) times as wide. */
+export function bandProfile(d: number, width: number, wing: number, wide = 3): number {
   const s = width / 2.3548;
   const x = d / s;
-  return Math.exp(-0.5 * x * x) * (1 - wing) + wing * Math.exp(-0.5 * (x / 3) ** 2);
+  return Math.exp(-0.5 * x * x) * (1 - wing) + wing * Math.exp(-0.5 * (x / wide) ** 2);
 }
 
 /**
@@ -840,6 +844,9 @@ function skeletonBandOn(sk: Skeleton, width: number, height: number, rHi: number
   const scrV = new Float32Array(height);
   const scrU = new Float32Array(height);
   const footShare = Math.min(1, Math.max(0, sk.foot ?? 0));
+  // S115 (A): the wing's width in ridge widths on the outer side and on the inner (3 and 3 until S115).
+  const wideOut = Math.max(0.5, sk.wingWide ?? 3);
+  const wideIn = Math.max(0.05, wideOut * (sk.wingIn ?? 1));
   const flushRay =(c: number, w: number, hgt: number, dst: Float32Array, pl: Float32Array | null, pa: Float32Array | null, pc: number): void => {
     for (let j = 0; j < hgt; j++) {
       const v = scrV[j];
@@ -863,14 +870,14 @@ function skeletonBandOn(sk: Skeleton, width: number, height: number, rHi: number
       const s = a.width / 2.3548;
       // (S107: the core's reach at its widest ragged side; the wing's at the even width.)
       const core = 3.5 * s * (a.wMax ?? 1);
-      const reachKpc = wing > 0 ? Math.max(3 * 3.2 * s, core) : core;
+      const reachKpc = wing > 0 ? Math.max(Math.max(wideOut, wideIn) * 3.2 * s, core) : core;
       const ray = rays[ai];
       // The ring reading's share (1 off a ray arm): by the sample where the arm crosses this ring.
       let ringW = 1;
       if (ray) {
         scrV.fill(0);
         scrU.fill(0);
-        rayColumn(a, ray, R, height, reachKpc, wing, scrV, scrU);
+        rayColumn(a, ray, R, height, reachKpc, wing, scrV, scrU, wideOut, wideIn);
         const xr = at(a, R);
         ringW = xr === null ? (R < a.r0 ? 0 : 1) : rayShare(a, xr, false);
       }
@@ -904,6 +911,7 @@ function skeletonBandOn(sk: Skeleton, width: number, height: number, rHi: number
         const strength = (atFoot + (ringStrength - atFoot) * blend) * ringW;
         if (strength <= 1e-3) continue;
         const across = R * dphi * sin;
+        const wide = dphi * sense >= 0 ? wideIn : wideOut;
         let u: number;
         let v: number;
         if (clumped) {
@@ -916,12 +924,12 @@ function skeletonBandOn(sk: Skeleton, width: number, height: number, rHi: number
           const ws = (side ? a.width * lerp(side, xf) : a.width) / 2.3548;
           const x = across / ws;
           const core = Math.exp(-0.5 * x * x) * (1 - wing);
-          const wingPart = wing * Math.exp(-0.5 * (across / ((3 * a.width) / 2.3548)) ** 2);
+          const wingPart = wing * Math.exp(-0.5 * (across / ((wide * a.width) / 2.3548)) ** 2);
           const clump = x * x < 16 ? clumpAt(a, xf, -sense * across) : 1;
           u = strength * (core + wingPart);
           v = strength * ((1 + (clump - 1) * crestShare(x)) * core + wingPart);
         } else {
-          u = strength * bandProfile(across, a.width, wing);
+          u = strength * bandProfile(across, a.width, wing, wide);
           v = u;
         }
         const row = ((j % height) + height) % height;
@@ -1024,7 +1032,7 @@ function rayTable(a: SkelArm, sense: number, height: number): RayTable {
  * point's distance across the crest (R_k - R) cos(pitch), its strength, clumps and sides there; as the ring reading's
  * arithmetic otherwise (the wing even and unclumped, the plain band for the ring means).
  */
-function rayColumn(a: SkelArm, ray: RayTable, R: number, height: number, reachKpc: number, wing: number, outV: Float32Array, outU: Float32Array): void {
+function rayColumn(a: SkelArm, ray: RayTable, R: number, height: number, reachKpc: number, wing: number, outV: Float32Array, outU: Float32Array, wideOut = 3, wideIn = 3): void {
   const { K, x, r, cos } = ray;
   const clumped = !!(a.patch || a.wIn);
   const lnR = Math.log(R);
@@ -1045,6 +1053,7 @@ function rayColumn(a: SkelArm, ray: RayTable, R: number, height: number, reachKp
       const xi = Math.min(a.n - 1, Math.max(0, x[o] + ((lnR - lnRk) * sin2) / a.dlnR));
       const strength = lerp(a.strength, xi) * share;
       if (strength <= 1e-3) continue;
+      const wide = R <= r[o] ? wideIn : wideOut;
       let u: number;
       let v: number;
       if (clumped) {
@@ -1052,12 +1061,12 @@ function rayColumn(a: SkelArm, ray: RayTable, R: number, height: number, reachKp
         const ws = (a.width * (side ? lerp(side, xi) : 1)) / 2.3548;
         const q = d / ws;
         const coreV = Math.exp(-0.5 * q * q) * (1 - wing);
-        const wingPart = wing * Math.exp(-0.5 * (d / ((3 * a.width) / 2.3548)) ** 2);
+        const wingPart = wing * Math.exp(-0.5 * (d / ((wide * a.width) / 2.3548)) ** 2);
         const clump = q * q < 16 ? clumpAt(a, xi, (R - r[o]) * cos[o]) : 1;
         u = strength * (coreV + wingPart);
         v = strength * ((1 + (clump - 1) * crestShare(q)) * coreV + wingPart);
       } else {
-        u = strength * bandProfile(d, a.width, wing);
+        u = strength * bandProfile(d, a.width, wing, wide);
         v = u;
       }
       if (v > outV[j]) outV[j] = v;

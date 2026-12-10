@@ -1,6 +1,6 @@
 // S110 (A2): the sparkle's level table and its field stars (armsSparkle.ts).
 import { describe, expect, it } from "vitest";
-import { buildSparkle, fieldStars, kthSmallest, rng, tabulated, TABLE_RINGS, type SparkleShape } from "./armsSparkle";
+import { buildSparkle, fieldStars, kthSmallest, rng, sparkleTiers, tabulated, TABLE_RINGS, topTier, type SparkleShape } from "./armsSparkle";
 
 const g = { nR: 40, nPhi: 36, rHi: 20 };
 /** An arm map (RGBA, G the share) with one ridge (0.6) along phi cells 0-5. */
@@ -56,5 +56,33 @@ describe("the sparkle's S110 level table and field stars", () => {
     const w = Float32Array.from({ length: 20001 }, () => Math.floor(next() * 50) / 7);
     const sorted = Float32Array.from(w).sort();
     for (const k of [0, 1, 777, 10000, 19999, 20000]) expect(kthSmallest(Float32Array.from(w), k)).toBe(sorted[k]);
+  });
+});
+
+describe("the sparkle's third tier (S115 A, arms.sparklehuge)", () => {
+  it("sets the brightest share of the arms' points to tier 2, never a field star, and nothing at 0", () => {
+    const next = rng(3);
+    const weight = Float32Array.from({ length: 1000 }, () => 1 + 99 * next());
+    // The last 200 are field stars - given the largest weights here, to show they are left alone.
+    for (let i = 800; i < 1000; i++) weight[i] = 500;
+    const base = new Uint8Array(1000);
+    base.set(sparkleTiers(weight.subarray(0, 800), 0.2));
+    expect(Array.from(topTier(base.slice(), weight, 800, 0))).toEqual(Array.from(base));
+    const t = topTier(base.slice(), weight, 800, 0.05);
+    const huge = Array.from(t).filter((v) => v === 2).length;
+    expect(huge).toBe(40);
+    expect(Array.from(t.subarray(800)).every((v) => v === 0)).toBe(true);
+    // Every tier-2 point is at least as bright as every other arm point, and was a bright-tier point before.
+    let least = Infinity;
+    let most = 0;
+    for (let i = 0; i < 800; i++) {
+      if (t[i] === 2) {
+        least = Math.min(least, weight[i]);
+        expect(base[i]).toBe(1);
+      } else most = Math.max(most, weight[i]);
+    }
+    expect(least).toBeGreaterThanOrEqual(most);
+    // The rest of the tiers untouched.
+    for (let i = 0; i < 800; i++) if (t[i] !== 2) expect(t[i]).toBe(base[i]);
   });
 });
