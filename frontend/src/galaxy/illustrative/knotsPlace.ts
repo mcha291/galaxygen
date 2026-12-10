@@ -12,8 +12,8 @@
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
 import type { IllContext, IllParams } from "./feature";
 import { CORE_COLOUR, MAX_BLOBS, hash01, quantile, radialWeight, regionColour } from "./knotsMath";
-import { laneKey, laneNoise } from "./lanesMap";
-import { type Skeleton, armAt, ovalOut, patchAt, radiusAtTurn, sampleRidges } from "./skeleton";
+import { LANE_NEAR, type LaneShape, laneKey, laneKnot, laneLateral, laneNoise } from "./lanesMap";
+import { type Skeleton, armAt, ovalOut, patchAt, radiusAtTurn, ridgeLine, sampleRidges } from "./skeleton";
 
 const TAU = 2 * Math.PI;
 
@@ -109,6 +109,46 @@ const smooth01 = (t: number): number => {
   return x * x * (3 - 2 * x);
 };
 
+/**
+ * S115 (B): the dust lane's own line along the skeleton's arms, as the lanes draw it (lanes.ts skeletonRidges: arm k
+ * is chain 2000 + k, its length run from the ridge's first point; lanesMap.ts laneLateral) - for arm `a` at radius R
+ * (and `along` kpc further along the arm) the lane's first strand's distance to the ridge's inner side, kpc; null on
+ * a spur whose lane is not drawn. So a region can be strung on the lane itself. Each arm's ridge is sampled once.
+ * With `knot` true the value is instead the lane's knots-and-threads swell there (lanesMap.ts laneKnot: 0 a thread,
+ * 1 a dark knot), so the regions can gather on the lane's knots.
+ */
+export function laneLineOf(sk: Skeleton, shape: LaneShape, knot = false): (a: number, R: number, along: number) => number | null {
+  const lines = new Map<number, { r: number[]; s: Float64Array } | null>();
+  const lineOf = (a: number) => {
+    if (lines.has(a)) return lines.get(a)!;
+    const arm = sk.arms[a];
+    let line: { r: number[]; s: Float64Array } | null = null;
+    if (arm && !(arm.kind === "spur" && (shape.spurDepth ?? 1) <= 0)) {
+      const l = ridgeLine(arm, 0.03, sk);
+      const s = new Float64Array(l.r.length);
+      for (let i = 1; i < s.length; i++) s[i] = s[i - 1] + Math.hypot(l.x[i] - l.x[i - 1], l.y[i] - l.y[i - 1]);
+      line = { r: l.r, s };
+    }
+    lines.set(a, line);
+    return line;
+  };
+  return (a, R, along) => {
+    const line = lineOf(a);
+    if (!line || line.r.length < 2) return null;
+    let lo = 0;
+    let hi = line.r.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (line.r[mid] <= R) lo = mid;
+      else hi = mid;
+    }
+    const f = Math.min(1, Math.max(0, (R - line.r[lo]) / Math.max(1e-9, line.r[hi] - line.r[lo])));
+    const s = Math.max(0, line.s[lo] + f * (line.s[hi] - line.s[lo]) + along);
+    if (knot) return laneKnot(shape, 2000 + a, 0, s);
+    return laneLateral(shape, 2000 + a, 0, s) * Math.min(1, R / LANE_NEAR);
+  };
+}
+
 /** A size from the steep (Pareto) spread: floor u^(-1/slope), clamped to the ceiling. */
 export function paretoRadius(u: number, floor: number, ceiling: number, slope: number): number {
   const r = floor * Math.pow(Math.max(1e-9, u), -1 / Math.max(0.1, slope));
@@ -128,7 +168,17 @@ export function paretoRadius(u: number, floor: number, ceiling: number, slope: n
  * bright stretches with long empty ones between; `complexes` large ragged complexes (as the bar ends' are, `complexGain`
  * times a region's light) at strength-weighted places along the two major arms. Each 0 leaves the S106 placement.
  */
-export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
+export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | null = null): PlacedRegion[] {
+  // S115 (B): the regions strung on the dust lane's own line by the share `onLane` (0: the inner-edge bias and the
+  // scatter in ridge widths, as before), scattered `laneScatter` pc about it; `lane` the lanes' current shape (null:
+  // no lane on the skeleton, the share reads 0).
+  const onLane = lane ? Math.min(1, Math.max(0, p.onLane ?? 0)) : 0;
+  const laneScatter = Math.max(0, p.laneScatter ?? 40) * 1e-3;
+  const laneAt = onLane > 0 && lane ? laneLineOf(sk, lane) : null;
+  // S115 (B): a bunch kept with the lane's knots-and-threads swell at its place by the share `laneKnots` (a thread:
+  // 1 - laneKnots as often; a dark knot: always), so the pink sits where the lane thickens; 0 none.
+  const laneKnots = lane ? Math.min(1, Math.max(0, p.laneKnots ?? 0)) : 0;
+  const knotAt = laneKnots > 0 && lane ? laneLineOf(sk, lane, true) : null;
   const next = stream(Math.round(p.seed ?? 7));
   const total = Math.max(0, Math.round(p.total ?? 300));
   const bunch = Math.max(1, p.bunch ?? 4);
@@ -160,6 +210,8 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
   const out: PlacedRegion[] = [];
   const centres: number[] = [];
   let id = 0;
+  /** The arm and radius of the frame the members are being laid about (for the lane's line). */
+  let at: { a: number; R: number } | null = null;
   const add = (f: NonNullable<ReturnType<typeof frameAt>>, along: number, off: number, radius: number, light: number) => {
     out.push({ x: f.x + along * f.tx + off * f.nx, y: f.y + along * f.ty + off * f.ny, tx: f.tx, ty: f.ty, radius, light, kind: 0, id: id++ });
   };
@@ -177,7 +229,12 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     const spread = big ? complexSpread : 1;
     for (let m = 0; m < count; m++) {
       const along = (m === 0 && big ? 0 : gaussOf(next)) * bunchLen * spread;
-      const off = (inner + across * gaussOf(next)) * f.width * (1 - onCrest);
+      const g = gaussOf(next);
+      let off = (inner + across * g) * f.width * (1 - onCrest);
+      if (laneAt && at && onCrest < 1) {
+        const l = laneAt(at.a, at.R, along);
+        if (l !== null) off += onLane * (1 - onCrest) * (l + laneScatter * g - off);
+      }
       const u = next();
       const radius = big && m === 0 ? ceiling : paretoRadius(big ? 0.15 + 0.6 * u : u, floor, ceiling, slope);
       add(f, along, off, radius, scale * Math.pow(radius / floor, lightSize));
@@ -202,8 +259,10 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     for (let a = 0; a < sk.arms.length && a < 2; a++) {
       if (sk.arms[a].kind !== "major") continue;
       // (S109: on a hugging major, a sixth of a radian along it - its radius grows too slowly there for r0 * 1.06.)
-      const f = frameAt(sk, a, sk.arms[a].ray ? radiusAtTurn(sk.arms[a], sk.sense >= 0 ? 1 : -1, 0.16) : sk.arms[a].r0 * 1.06);
+      const tipR = sk.arms[a].ray ? radiusAtTurn(sk.arms[a], sk.sense >= 0 ? 1 : -1, 0.16) : sk.arms[a].r0 * 1.06;
+      const f = frameAt(sk, a, tipR);
       if (!f) continue;
+      at = { a, R: tipR };
       complex(f, barEnds);
       centres.push(f.x, f.y);
       // S112 (B): the bar tip's cluster of blue-white knots about its complex (the goal's tips), `tipPoints` of them
@@ -247,6 +306,7 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
       let near = false;
       for (let j = 0; j < centres.length && !near; j += 2) near = (centres[j] - f.x) ** 2 + (centres[j + 1] - f.y) ** 2 < g2;
       if (near) continue;
+      at = { a, R };
       complex(f, Math.max(0, p.complexGain ?? 3));
       centres.push(f.x, f.y);
       placed++;
@@ -266,7 +326,8 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     const share = inW > 0 && innerGroups > 0 ? groups + (innerGroups - groups) * inW : groups;
     const grouped = share > 0 ? groupGate(sk.arms[cand.arm[k]], cand.arm[k], R, share, groupLength, groupSeed) : 1;
     const thin = inW > 0 ? 1 - (1 - innerKeep) * inW : 1;
-    const w = thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
+    const knotted = knotAt ? 1 - laneKnots * (1 - (knotAt(cand.arm[k], R, 0) ?? 1)) : 1;
+    const w = knotted * thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
     if (next() > w) continue;
     // Each candidate's own reach (0.4-1.6 gap): the gaps uneven, not a necklace.
     const reach = gap * (0.4 + 1.2 * next());
@@ -281,6 +342,7 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams): PlacedRegion[] {
     centres.push(f.x, f.y);
     // The bunch's size: 1 + an exponential of mean bunch - 1 (many small bunches and singles, a few large).
     const count = Math.min(Math.round(4 * bunch), 1 + Math.floor(-Math.log(Math.max(1e-9, next())) * (bunch - 1)));
+    at = { a: cand.arm[k], R };
     members(f, count, 1, false, sk.arms[cand.arm[k]].kind === "spur" ? spurCrest : 0);
   }
   // S112 (B, second pass): a soft pink nebulosity about the larger regions - one wide halo (kind 2: four soft lobes

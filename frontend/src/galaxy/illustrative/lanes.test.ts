@@ -9,7 +9,7 @@ import { ILL_MAP, type IllFrame } from "./feature";
 import { features, illArrays, illContextFor, illDefaults, illEffective, illGlsl, illMapPlanes, illStale, illUniformValues, illustrativeFragment, paramsOf } from "./index";
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
 import { lanes, shapeOf } from "./lanes";
-import { LANE_ARRAYS, LANE_MAP, type LaneGeometry, type LaneShape, type Piece, barAngle, barRidges, buildLaneMap, chainRidge, geometryOf, pieceLength, piecePoint, shapeAt } from "./lanesMap";
+import { LANE_ARRAYS, LANE_MAP, type LaneGeometry, type LaneShape, type Piece, barAngle, barRidges, buildLaneMap, chainRidge, geometryOf, laneLateral, pieceLength, piecePoint, shapeAt } from "./lanesMap";
 
 const DEG = Math.PI / 180;
 const piece = (over: Partial<Piece>): Piece => ({ chain: 0, order: 0, r0: 4, phi0: 1, pitchDeg: 15, extent: 1.2, join: 0, ...over });
@@ -169,7 +169,7 @@ describe("the lanes feature", () => {
     }
     expect(new Set(lanes.controls.map((c) => c.key)).size).toBe(lanes.controls.length);
     for (const name of LANE_ARRAYS) expect(illArrays()).toContain(name);
-    expect(lanes.hooks).toEqual({ dustAv: "illLanesAv", veil: "illLanesVeil" });
+    expect(lanes.hooks).toEqual({ dustAv: "illLanesAv", veil: "illLanesVeil", glow: "illLanesGlow" });
   });
 
   it("takes part in the march through the dust hook and the veil, and reads a one-texel map until the arrays arrive", () => {
@@ -302,7 +302,7 @@ describe("the lanes following the arm's drawn light (S114, B)", () => {
     expect(ngc.illLanesFollow[0]).toBe(0);
     expect(ngc.illLanesFollowBar[0]).toBe(0);
     const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
-    expect(mw.illLanesFollow[0]).toBe(1);
+    expect(mw.illLanesFollow[0]).toBe(0.85); // S115 (B): a faint thread kept through the ribbon's gaps
     expect(mw.illLanesFollow[2]).toBeGreaterThan(mw.illLanesFollow[1]);
     expect(mw.illLanesFollowBar[0]).toBe(0);
   });
@@ -327,4 +327,42 @@ describe("the bar lanes' breaks (S114, B)", () => {
     expect(inkB).toBeLessThan(0.9 * inkA);
     expect(inkB).toBeGreaterThan(0.2 * inkA);
   }, 30_000);
+});
+
+describe("the ink's floor and paint (S115, B)", () => {
+  const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+
+  it("are on by default on the Milky Way: a brown wash with a body colour", () => {
+    const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(mw.illLanesPaint).toEqual([0.45, 1, 0.2, 4]);
+  });
+
+  it("are uniforms, off on NGC 4414: no floor, no paint", () => {
+    const ngc = lanes.uniforms!(on("ngc_4414"), { template: "ngc_4414", frame: null }) as Record<string, number[]>;
+    expect(ngc.illLanesPaint[0]).toBe(0);
+    expect(ngc.illLanesPaint[2]).toBe(0);
+    const u = lanes.uniforms!({ ...on("ngc_4414"), floor: 0.4, floorWarm: 0.5, paint: 0.3, paintScale: 5 }, { template: "ngc_4414", frame: null }) as Record<string, number[]>;
+    expect(u.illLanesPaint).toEqual([0.4, 0.5, 0.3, 5]);
+  });
+
+  it("add the paint through the glow hook, under the veil, and read the shape once per point", () => {
+    const g = lanes.glsl ?? "";
+    expect(lanes.hooks?.glow).toBe("illLanesGlow");
+    expect(g).toContain("uniform vec4 illLanesPaint;");
+    // Off at 0: the veil's own law alone, no added light.
+    expect(g).toContain("if (illLanesPaint.z <= 0.0) return vec3(0.0);");
+    expect(g).toContain("if (illLanesPaint.x > 0.0) {");
+    // The shape's memo: the raw shape defined before it, the hooks reading the memo.
+    expect(g.indexOf("float illLanesShapeRaw(vec2 rp)")).toBeLessThan(g.indexOf("float illLanesShape(vec2 rp)"));
+    expect(illGlsl()).toMatch(/vec3 illGlow\(vec2 rp\) \{ return .*illLanesGlow\(rp\)/);
+  });
+
+  it("laneLateral is the strand's line drawChain draws: the offset alone without meander or braid", () => {
+    const s = { ...PLAIN, offset: 120, wiggle: 0, spread: 0, strands: 1 };
+    for (const at of [0, 0.7, 3.3, 12]) expect(laneLateral(s, 2000, 0, at)).toBeCloseTo(0.12, 12);
+    const w = { ...s, wiggle: 100 };
+    const vals = [0, 0.4, 0.9, 1.7, 2.6, 3.8].map((at) => laneLateral(w, 2000, 0, at));
+    expect(Math.max(...vals) - Math.min(...vals)).toBeGreaterThan(0.02);
+    for (const v of vals) expect(Math.abs(v - 0.12)).toBeLessThanOrEqual(0.1 * 1.35 + 1e-12);
+  });
 });
