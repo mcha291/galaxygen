@@ -42,7 +42,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The smallest drawn radius, pc: regions read as blobs at galaxy scale. Illustrative.",
   },
   {
-    key: "sizeMax", label: "region radius ceiling", min: 10, max: 1000, step: 5, unit: "pc", default: 150, perTemplate: { milky_way: 60, ngc_4414: 180 },
+    key: "sizeMax", label: "region radius ceiling", min: 10, max: 1000, step: 5, unit: "pc", default: 150, perTemplate: { milky_way: 80, ngc_4414: 180 },
     about: "The largest drawn radius, pc. Illustrative.",
   },
   {
@@ -101,7 +101,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "inner", label: "skeleton: inner-edge bias", min: -1, max: 2, step: 0.01, unit: "widths", default: 0.35, perTemplate: { milky_way: 0.2 }, about: "The regions set this many ridge widths (FWHM) to the ridge's inner side, the dust lane's (negative: outer). Illustrative (S106)." },
   { key: "across", label: "skeleton: scatter across", min: 0, max: 1.5, step: 0.01, unit: "widths", default: 0.15, perTemplate: { milky_way: 0.15 }, about: "The regions scattered across the arm by a Gaussian of this many ridge widths. Illustrative (S106)." },
   { key: "ridgePow", label: "skeleton: ridge-strength power", min: 0, max: 6, step: 0.1, unit: "power", default: 1.5, perTemplate: { milky_way: 1.5 }, about: "A bunch is kept with the ridge's strength to this power: denser where the ridge is strong. Illustrative (S106)." },
-  { key: "slope", label: "skeleton: size spread", min: 0.3, max: 4, step: 0.05, unit: "slope", default: 1, perTemplate: { milky_way: 1.5 }, about: "Radii drawn as floor u^(-1/slope) up to the ceiling: lower, more large regions; higher, nearly all at the floor. Illustrative (S106)." },
+  { key: "slope", label: "skeleton: size spread", min: 0.3, max: 4, step: 0.05, unit: "slope", default: 1, perTemplate: { milky_way: 2.2 }, about: "Radii drawn as floor u^(-1/slope) up to the ceiling: lower, more large regions; higher, nearly all at the floor. Illustrative (S106)." },
   { key: "lightSize", label: "skeleton: light with size", min: 0, max: 3, step: 0.05, unit: "power", default: 1, about: "A region's light as (radius / floor)^power: the large complexes the bright ones. Illustrative (S106)." },
   { key: "barEnds", label: "skeleton: bar-end complexes", min: 0, max: 20, step: 0.1, unit: "×", default: 8, perTemplate: { milky_way: 12 }, about: "A bright complex at each bar end (the major arms' starts), its members this many times a region's light; 0 none. Illustrative (S106)." },
   { key: "elong", label: "skeleton: along the arm", min: 1, max: 6, step: 0.05, unit: "×", default: 2.5, perTemplate: { milky_way: 3.5 }, about: "Each region's lobes spread this many times further along the arm than across it. Illustrative (S106)." },
@@ -127,7 +127,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "groups", label: "skeleton: bare stretches", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 }, about: "About this share of each arm's length carries no bunch of regions (a fixed noise along the arm): the regions come in groups with long empty stretches between; 0 none. Illustrative (S112)." },
   { key: "groupLength", label: "skeleton: group length", min: 0.2, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { milky_way: 2.5 }, about: "The length along the arm of the groups and the bare stretches between them, kpc. Illustrative (S112)." },
   { key: "sat", label: "skeleton: pink saturation", min: 0.5, max: 3, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.2 }, about: "The skeleton regions' pink pushed away from grey by this factor (1 as the pink and magenta sliders give it). Colour for appearance (S112)." },
-  { key: "tipPoints", label: "skeleton: bar tips' blue knots", min: 0, max: 80, step: 1, default: 0, perTemplate: { milky_way: 80 }, about: "This many blue-white knots scattered about each bar end's complex; 0 none. Illustrative (S112)." },
+  { key: "tipPoints", label: "skeleton: bar tips' blue knots", min: 0, max: 80, step: 1, default: 0, perTemplate: { milky_way: 40 }, about: "This many blue-white knots scattered about each bar end's complex; 0 none. Illustrative (S112)." },
   { key: "tipGain", label: "skeleton: tips' knots' light", min: 0, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 3 }, about: "A bar tip's blue-white knot's light, times a floor region's at the bar-end gain. Illustrative (S112)." },
   { key: "tipSpread", label: "skeleton: tips' knots' reach", min: 0.2, max: 6, step: 0.05, unit: "×", default: 1.5, perTemplate: { milky_way: 1 }, about: "How far along the arm a bar tip's blue-white knots scatter, times the complex's length. Illustrative (S112)." },
   { key: "haze", label: "skeleton: regions' nebulosity", min: 0, max: 3, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.3 }, about: "A soft pink envelope round each larger region, its light this share of the region's: a ragged nebulosity with the region's dots and core in it; 0 none. Illustrative (S112)." },
@@ -143,7 +143,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "laneKnots", label: "skeleton: on the lane's knots", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.7 }, about: "A bunch kept less often where the dust lane is a thin thread, by this share (always kept where the lane swells into a dark knot): the pink sits on the lane's knots; 0 anywhere along it. Illustrative (S115)." },
   // S115 (B): the blue-white points after the bloom (sharp points, not soft discs).
   { key: "sharp", label: "skeleton: points after the bloom", min: 0, max: 1, step: 1, default: 0, perTemplate: { milky_way: 1 }, about: "1: the skeleton regions' blue-white points (the bar tips' knots, the points beside the larger regions) drawn after the bloom, so each stays a sharp point; 0: before it, spread into soft discs where bright. Illustrative (S115)." },
-  { key: "sharpGain", label: "skeleton: sharp points' light", min: 0, max: 20, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4 }, about: "The light of the points drawn after the bloom, times what they carry before it (the bloom no longer adds its spread). Illustrative (S115)." },
+  { key: "sharpGain", label: "skeleton: sharp points' light", min: 0, max: 20, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.3 }, about: "The light of the points drawn after the bloom, times what they carry before it (the bloom no longer adds its spread). Illustrative (S115)." },
   { key: "seed", label: "skeleton: seed", min: 1, max: 99, step: 1, default: 7, about: "The placement's fixed seed (the viewer's own). Illustrative (S106)." },
   {
     key: "dust", label: "regions' dust", min: 0, max: 1.5, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4 },

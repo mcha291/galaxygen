@@ -472,7 +472,7 @@ export const arms: IllFeature = {
       about: "A field star's brightness against the arms' faintest grain point's: below 1 a dimmer tier. Illustrative (S110).",
     },
     {
-      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 1.3, ngc_4414: 3 },
+      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2, ngc_4414: 3 },
       about: "The sparkle's brightness falls outward as exp(-R / (this times the published thin-disc scale length)) from the arms' start, as the disc's own light does; 0 no falloff. Illustrative.",
     },
     {
@@ -528,7 +528,7 @@ export const arms: IllFeature = {
       about: "Where the skeleton's major arms end, kpc (the lesser arms a little inside): the winding's extent. Illustrative (S106).",
     },
     {
-      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.3},
+      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.15},
       about: "The outer share of each arm's length (in ln R) over which it fades and breaks into flecks. Illustrative (S106).",
     },
     {
@@ -764,7 +764,7 @@ export const arms: IllFeature = {
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.85 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.95 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
@@ -776,15 +776,15 @@ export const arms: IllFeature = {
       about: "The added bar's outline as a superellipse of this exponent: 2 an ellipse, below it a lens with pointed ends, 1 a diamond. Illustrative (S112).",
     },
     {
-      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 5 },
+      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
       about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
     },
     {
-      key: "baraddside", label: "added bar's flanks", min: 0, max: 8, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 2.5 },
+      key: "baraddside", label: "added bar's flanks", min: 0, max: 8, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 3 },
       about: "Above 0, the added bar's light ACROSS it falls as exp(-1.6 d^this), d the distance from its axis over the outline's own half-width there, while along its axis it keeps the edge power above (a flat top to its ends): 2 soft gaussian flanks, higher firmer; 0 one power of the outline's radius for both (at 8 a body cut off along its outline: a hard straight flank). Illustrative (S113).",
     },
     {
-      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.5 },
+      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.3 },
       about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {

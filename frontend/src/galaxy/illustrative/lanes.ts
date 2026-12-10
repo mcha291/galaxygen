@@ -67,7 +67,7 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "wiggleLength", label: "wiggle length", min: 0.2, max: 6, step: 0.05, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.7 }, about: "The meander's length along the arm, kpc. Illustrative." },
   {
-    key: "gaps", label: "gaps", min: 0, max: 0.9, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.25, ngc_4414: 0.25 },
+    key: "gaps", label: "gaps", min: 0, max: 0.9, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.35, ngc_4414: 0.25 },
     about: "The share of a lane's length that is broken away, so it reads as pieces: 0 unbroken. Illustrative.",
   },
   { key: "gapLength", label: "gap length", min: 0.3, max: 8, step: 0.1, unit: "kpc", default: 0.9, perTemplate: { milky_way: 1.2 }, about: "The length of a lane's pieces and of the breaks between them, kpc. Illustrative." },
@@ -96,7 +96,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "featherLength", label: "feather length", min: 0, max: 4, step: 0.05, unit: "kpc", default: 0.8, perTemplate: { milky_way: 0.4, ngc_4414: 1.6 }, about: "A feather's length, kpc (each between half and one and a half of it). Illustrative." },
   { key: "featherPitch", label: "feather pitch", min: 0, max: 85, step: 1, unit: "°", default: 40, about: "How much more open than the arm a feather leaves its lane, degrees (each between half and one and a half of it); it closes back along its length. Illustrative." },
   { key: "featherDepth", label: "feather depth", min: 0, max: 2, step: 0.01, unit: "×", default: 0.8, perTemplate: { milky_way: 0.6 }, about: "A feather's depth at its root, as a share of a strand's. Illustrative." },
-  { key: "fray", label: "fray", min: 0, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.8 }, about: "Short thin wisps leaving the strands at a low angle, their depth as a share of a strand's: a ragged edge; 0 none. Illustrative." },
+  { key: "fray", label: "fray", min: 0, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.2 }, about: "Short thin wisps leaving the strands at a low angle, their depth as a share of a strand's: a ragged edge; 0 none. Illustrative." },
   {
     key: "barDepth", label: "bar lane depth", min: 0, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.2 },
     about: "The depth of the two lanes along the bar's leading edges, as a share of the lane depth; 0 none. Drawn only where the galaxy has a bar. Illustrative.",
@@ -127,7 +127,7 @@ const CONTROLS: readonly IllControl[] = [
   // S112 (B): the Milky Way's lanes broken into knots and threads, fading with their arm's light.
   { key: "lightPow", label: "skeleton lanes: arm light power", min: 0, max: 6, step: 0.05, unit: "power", default: 1, perTemplate: { milky_way: 4 }, about: "On the skeleton, a lane's depth follows its ridge's strength to this power (1 as before): higher, the lane fades out where its arm fades. Illustrative (S112)." },
   { key: "lanePatch", label: "skeleton lanes: on the bright stretches", min: 0, max: 4, step: 0.05, unit: "power", default: 0, perTemplate: { milky_way: 0 }, about: "On the skeleton, a lane's depth follows the arm's clumps (its patchy light) to this power: the lane plainest where the arm is bright; 0 none. Illustrative (S112)." },
-  { key: "knot", label: "knots and threads", min: 0, max: 3, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1.1 }, about: "A strand's depth and width made to swell into thick dark knots joined by thin threads (on top of the clumping), this strongly; 0 as the clumping alone. Illustrative (S112)." },
+  { key: "knot", label: "knots and threads", min: 0, max: 3, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1.6 }, about: "A strand's depth and width made to swell into thick dark knots joined by thin threads (on top of the clumping), this strongly; 0 as the clumping alone. Illustrative (S112)." },
   { key: "knotLength", label: "knot spacing", min: 0.05, max: 2, step: 0.01, unit: "kpc", default: 0.25, perTemplate: { milky_way: 0.2 }, about: "The length along a strand from one knot to the next, kpc. Illustrative (S112)." },
   // S113 (B): the Milky Way's lanes held at full ink along their arm's band and cut where they leave it.
   { key: "holdFloor", label: "skeleton lanes: full ink above strength", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.15 }, about: "On the skeleton, a lane at its full depth wherever its ridge's strength passes this floor (fading in from half of it), in place of the arm-light power above; 0 the power. Illustrative (S113)." },
@@ -146,9 +146,9 @@ const CONTROLS: readonly IllControl[] = [
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "barBreaks", label: "bar lanes' breaks", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.25 }, about: "About this share of each bar lane's length broken away, its pieces tapering into the breaks; 0 unbroken. Illustrative (S114)." },
   // S115 (B): the ink a brown wash, never black - the veil's floor and the ink's own body colour.
-  { key: "floor", label: "ink floor", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.45 }, about: "The least share of the light under a lane that its ink lets through, however deep the lane: a wash over the arm, never a black ribbon; 0 none (the ink goes to black). Colour for appearance (S115)." },
+  { key: "floor", label: "ink floor", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.3 }, about: "The least share of the light under a lane that its ink lets through, however deep the lane: a wash over the arm, never a black ribbon; 0 none (the ink goes to black). Colour for appearance (S115)." },
   { key: "floorWarm", label: "ink floor: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The floor's tint from grey (0) to a fixed brown (1: red passed whole, green under two thirds, blue two fifths). Colour for appearance (S115)." },
-  { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.2 }, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
+  { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.1 }, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
   { key: "paintScale", label: "ink paint: scale length", min: 0, max: 20, step: 0.1, unit: "kpc", default: 4, about: "The paint's fall with radius, an exponential of this scale length, kpc (as the disc's own light falls); 0 the same everywhere. Colour for appearance (S115)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
