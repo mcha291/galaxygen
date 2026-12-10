@@ -435,10 +435,10 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
   ];
   // S115 (B): the lanes' current shape, for the regions set on the lane's own line (knots.onLane; null: not asked,
   // or the lanes are not on the skeleton). Its key moves the placement when a value of the lane's line moves.
-  const laneParams = onSkeleton && (params.onLane ?? 0) > 0 ? (context.paramsOf?.("lanes") ?? null) : null;
+  const laneParams = onSkeleton && ((params.onLane ?? 0) > 0 || (params.laneKnots ?? 0) > 0) ? (context.paramsOf?.("lanes") ?? null) : null;
   const laneShape = laneParams && (laneParams.skeleton ?? 0) >= 0.5 ? laneShapeOf(laneParams) : null;
   const laneKeyOf = laneShape
-    ? JSON.stringify([laneShape.offset, laneShape.wiggle, laneShape.wiggleLength, laneShape.spread, laneShape.braidLength, laneShape.strands, laneShape.seed, laneShape.spurDepth, params.onLane, params.laneScatter])
+    ? JSON.stringify([laneShape.offset, laneShape.wiggle, laneShape.wiggleLength, laneShape.spread, laneShape.braidLength, laneShape.strands, laneShape.seed, laneShape.spurDepth, laneShape.knotLength, params.onLane, params.laneScatter, params.laneKnots])
     : "";
   const geometry = useMemo(() => {
     if (!knots) return null;

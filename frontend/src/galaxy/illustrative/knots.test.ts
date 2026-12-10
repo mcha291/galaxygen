@@ -531,9 +531,43 @@ describe("the regions strung on the dust lane, the points after the bloom (S115,
     if (spur >= 0) expect(line(spur, sk.arms[spur].r0 * 1.05, 0)).toBeNull();
   });
 
+  it("gather on the lane's knots: fewer regions where the lane is a thread", () => {
+    const many = { ...base, total: 3000, gap: 0.05, bunch: 1 };
+    const knot = laneLineOf(sk, lane, true);
+    const arms = sk.arms.map((_, k) => k).filter((k) => sk.arms[k].kind !== "spur");
+    // The swell at each region's place, read on the nearest arm's line (the regions lie on their crests here).
+    const mean = (rs: { x: number; y: number; kind: number }[]) => {
+      let sum = 0;
+      let n = 0;
+      for (const r of rs) {
+        if (r.kind !== 0) continue;
+        const R = Math.hypot(r.x, r.y);
+        const phi = Math.atan2(r.y, r.x);
+        let best = -1;
+        let bestD = Infinity;
+        for (const k of arms) {
+          const h = armAt(sk.arms[k], R);
+          if (!h) continue;
+          const d = Math.abs(Math.atan2(Math.sin(h.phi - phi), Math.cos(h.phi - phi)));
+          if (d < bestD) { bestD = d; best = k; }
+        }
+        if (best < 0 || bestD > 0.02) continue;
+        sum += knot(best, R, 0) ?? 0;
+        n += 1;
+      }
+      return { mean: sum / Math.max(1, n), n };
+    };
+    const a = mean(placeOnSkeleton(sk, many, lane));
+    expect(placeOnSkeleton(sk, { ...many, laneKnots: 0 }, lane)).toEqual(placeOnSkeleton(sk, many));
+    const b = mean(placeOnSkeleton(sk, { ...many, laneKnots: 1 }, lane));
+    expect(a.n).toBeGreaterThan(200);
+    expect(b.n).toBeGreaterThan(100);
+    expect(b.mean).toBeGreaterThan(a.mean + 0.1);
+  });
+
   it("are controls off by default on both templates until a template's frames say otherwise", () => {
     expect(illDefaults("ngc_4414")["knots.onLane"]).toBe(0);
     expect(illDefaults("ngc_4414")["knots.sharp"]).toBe(0);
-    expect(knots.controls.map((c) => c.key)).toEqual(expect.arrayContaining(["onLane", "laneScatter", "sharp", "sharpGain"]));
+    expect(knots.controls.map((c) => c.key)).toEqual(expect.arrayContaining(["onLane", "laneScatter", "laneKnots", "sharp", "sharpGain"]));
   });
 });

@@ -12,7 +12,7 @@
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
 import type { IllContext, IllParams } from "./feature";
 import { CORE_COLOUR, MAX_BLOBS, hash01, quantile, radialWeight, regionColour } from "./knotsMath";
-import { LANE_NEAR, type LaneShape, laneKey, laneLateral, laneNoise } from "./lanesMap";
+import { LANE_NEAR, type LaneShape, laneKey, laneKnot, laneLateral, laneNoise } from "./lanesMap";
 import { type Skeleton, armAt, ovalOut, patchAt, radiusAtTurn, ridgeLine, sampleRidges } from "./skeleton";
 
 const TAU = 2 * Math.PI;
@@ -114,8 +114,10 @@ const smooth01 = (t: number): number => {
  * is chain 2000 + k, its length run from the ridge's first point; lanesMap.ts laneLateral) - for arm `a` at radius R
  * (and `along` kpc further along the arm) the lane's first strand's distance to the ridge's inner side, kpc; null on
  * a spur whose lane is not drawn. So a region can be strung on the lane itself. Each arm's ridge is sampled once.
+ * With `knot` true the value is instead the lane's knots-and-threads swell there (lanesMap.ts laneKnot: 0 a thread,
+ * 1 a dark knot), so the regions can gather on the lane's knots.
  */
-export function laneLineOf(sk: Skeleton, shape: LaneShape): (a: number, R: number, along: number) => number | null {
+export function laneLineOf(sk: Skeleton, shape: LaneShape, knot = false): (a: number, R: number, along: number) => number | null {
   const lines = new Map<number, { r: number[]; s: Float64Array } | null>();
   const lineOf = (a: number) => {
     if (lines.has(a)) return lines.get(a)!;
@@ -142,6 +144,7 @@ export function laneLineOf(sk: Skeleton, shape: LaneShape): (a: number, R: numbe
     }
     const f = Math.min(1, Math.max(0, (R - line.r[lo]) / Math.max(1e-9, line.r[hi] - line.r[lo])));
     const s = Math.max(0, line.s[lo] + f * (line.s[hi] - line.s[lo]) + along);
+    if (knot) return laneKnot(shape, 2000 + a, 0, s);
     return laneLateral(shape, 2000 + a, 0, s) * Math.min(1, R / LANE_NEAR);
   };
 }
@@ -172,6 +175,10 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | nu
   const onLane = lane ? Math.min(1, Math.max(0, p.onLane ?? 0)) : 0;
   const laneScatter = Math.max(0, p.laneScatter ?? 40) * 1e-3;
   const laneAt = onLane > 0 && lane ? laneLineOf(sk, lane) : null;
+  // S115 (B): a bunch kept with the lane's knots-and-threads swell at its place by the share `laneKnots` (a thread:
+  // 1 - laneKnots as often; a dark knot: always), so the pink sits where the lane thickens; 0 none.
+  const laneKnots = lane ? Math.min(1, Math.max(0, p.laneKnots ?? 0)) : 0;
+  const knotAt = laneKnots > 0 && lane ? laneLineOf(sk, lane, true) : null;
   const next = stream(Math.round(p.seed ?? 7));
   const total = Math.max(0, Math.round(p.total ?? 300));
   const bunch = Math.max(1, p.bunch ?? 4);
@@ -319,7 +326,8 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | nu
     const share = inW > 0 && innerGroups > 0 ? groups + (innerGroups - groups) * inW : groups;
     const grouped = share > 0 ? groupGate(sk.arms[cand.arm[k]], cand.arm[k], R, share, groupLength, groupSeed) : 1;
     const thin = inW > 0 ? 1 - (1 - innerKeep) * inW : 1;
-    const w = thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
+    const knotted = knotAt ? 1 - laneKnots * (1 - (knotAt(cand.arm[k], R, 0) ?? 1)) : 1;
+    const w = knotted * thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
     if (next() > w) continue;
     // Each candidate's own reach (0.4-1.6 gap): the gaps uneven, not a necklace.
     const reach = gap * (0.4 + 1.2 * next());

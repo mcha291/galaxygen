@@ -674,6 +674,18 @@ export function laneLateral(shape: LaneShape, chain: number, k: number, s: numbe
   return (shape.offset + meander + shape.spread * (base + 0.45 * laneNoise(s / shape.braidLength, key))) * 1e-3;
 }
 
+/**
+ * S112 (B) / S115 (B): the knots-and-threads swell of strand k of a chain at length s (kpc) - 0 a thin thread, 1 a
+ * thick dark knot (a noise along the strand at `knotLength` kpc). drawChain's own read; exported so the pink regions
+ * can gather where the lane is knotted (knotsPlace.ts).
+ */
+export function laneKnot(shape: LaneShape, chain: number, k: number, s: number): number {
+  const knotLength = Math.max(0.02, shape.knotLength ?? 0.25);
+  const key = laneKey(shape.seed, chain, k, 12);
+  const v = 0.75 * laneNoise(s / knotLength, key) + 0.25 * laneNoise((2.7 * s) / knotLength + 3.3, key ^ 0x2f6b9a1);
+  return smoothstep(-0.25, 0.55, v);
+}
+
 /** The radius, kpc, inside which an arm lane's offsets shrink in proportion to the radius (drawChain's `near`). */
 export const LANE_NEAR = 3;
 
@@ -738,12 +750,9 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
   // S112 (B): knots and threads - a noise along the strand at `knotLength` kpc; where it is high the strand swells
   // into a thick dark knot, where low it thins to a faint thread. Absent or 0: nothing changes (the bytes as before).
   const knot = Math.max(0, shape.knot ?? 0);
-  const knotLength = Math.max(0.02, shape.knotLength ?? 0.25);
   const knotted = (k: number, s: number, out: Float64Array) => {
     if (!(knot > 0)) return;
-    const key = laneKey(shape.seed, ridge.chain, k, 12);
-    const v = 0.75 * laneNoise(s / knotLength, key) + 0.25 * laneNoise((2.7 * s) / knotLength + 3.3, key ^ 0x2f6b9a1);
-    const f = smoothstep(-0.25, 0.55, v);
+    const f = laneKnot(shape, ridge.chain, k, s);
     out[2] *= Math.exp(0.35 * knot * (f - 0.4));
     out[3] *= Math.max(0.12, 1 + knot * (f - 0.45));
   };
