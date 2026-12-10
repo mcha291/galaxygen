@@ -448,6 +448,19 @@ export function sparkleTiers(weight: ArrayLike<number>, share: number): Uint8Arr
   return out;
 }
 
+/**
+ * S115 (A, arms.sparklehuge): the very brightest `share` of the first `count` points (the arms' own: the field stars
+ * at the buffers' end never) set to tier 2 in `tiers`, in place - a third tier over sparkleTiers' two. A share of 0 or
+ * less leaves the tiers as they were.
+ */
+export function topTier(tiers: Uint8Array, weight: ArrayLike<number>, count: number, share: number): Uint8Array {
+  const n = Math.max(0, Math.min(count, tiers.length, weight.length));
+  if (!(share > 0) || n === 0) return tiers;
+  const top = sparkleTiers(Array.prototype.slice.call(weight, 0, n) as number[], share);
+  for (let i = 0; i < n; i++) if (top[i]) tiers[i] = 2;
+  return tiers;
+}
+
 /** S110 (A2): the k-th smallest value (0-based) of `a`, which is reordered in place (quickselect, middle pivot). */
 export function kthSmallest(a: Float32Array, k: number): number {
   let lo = 0;
