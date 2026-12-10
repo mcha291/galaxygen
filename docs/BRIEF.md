@@ -32,8 +32,7 @@ a third tier, off on NGC 4414); `lanes.offset` 0, `lanes.floor` / `paint` (the b
 On your "continue until i say to stop" (2026-12-10) S115 opened from S114's close and closed into `main`; S116 follows
 unless you say stop. Three Fable builders, an early second reader before the final picks. Final code head c32497e8.
 **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged.
-GitHub: `main` at S114's close (48218690988) and the nightly of 2026-12-10 green; S115's dispatched at the close.
-Next: #240, D287.
+GitHub: `main` at S114's close (48218690988) and the nightly of 2026-12-10 green; S115's dispatched. Next: #240, D287.
 
 ## Rulings taken on recommendation — yours to re-rule (`BUILD_VIII.md` section 4 is the table)
 1-122 stand (some values re-ruled by later rulings). S115's: 123. "continue until i say to stop" = sessions back to
@@ -56,8 +55,6 @@ in `git show batch-r:docs/BRIEF.md`); the worktrees on disk, yours to remove or 
 - Judge every pass and every mend at BOTH ranges beside the last session's at full size. What will not light as a
   multiplier on a faint ground must be ADDED. Switch additive terms off before adding a texture; a second pass to a
   fresh builder; nothing needed later in a temp directory; no full suite here.
-- Write a builder's list from FORM before tone, and name what must NOT be lost (S115's lane A undid S114's outer arms).
-- A builder's tidy-up can undo an earlier gain: an early second reader on the merged head, before the picks.
-- Never chain a commit after an edit in one command (a pinned default went in unmoved, twice now).
-- Three builders at most; a warm-up capture first; vitest file by file under load; a pinned default moves with its test.
-- A cut-off must not end the work: a watchdog before any long agent run; measure the quota after twenty minutes.
+- Lists from FORM before tone, naming what must NOT be lost (a tidy-up undid S114's outer arms); an early reader first.
+- Never chain a commit after an edit in one command; a pinned default moves with its test. A watchdog before any long
+  agent run; three builders at most; measure the quota after twenty minutes of a new mix of agents.
