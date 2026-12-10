@@ -137,6 +137,12 @@ const CONTROLS: readonly IllControl[] = [
   { key: "innerGroups", label: "skeleton: inner bare stretches", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.8 }, about: "Inside the inner zone's radius below, about this share of each arm's length carries no bunch (in place of the bare stretches above); 0 as everywhere. Illustrative (S114)." },
   { key: "innerGroupsR", label: "skeleton: inner zone radius", min: 1, max: 15, step: 0.1, unit: "kpc", default: 6, about: "The inner zone's radius, kpc (a ramp of 1 kpc either side). Illustrative (S114)." },
   { key: "innerKeep", label: "skeleton: inner bunches kept", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0.45 }, about: "Inside the inner zone a bunch is kept this share as often: fewer regions there; 1 as everywhere. Illustrative (S114)." },
+  // S115 (B): the regions strung on the dust lane's own line.
+  { key: "onLane", label: "skeleton: on the dust lane", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The regions set on the dust lane's own line (the lanes' first strand on the skeleton, its offset and meander) by this share, in place of the inner-edge bias and the scatter in ridge widths: nodes strung on the lane; 0 as before. Illustrative (S115)." },
+  { key: "laneScatter", label: "skeleton: scatter about the lane", min: 0, max: 400, step: 5, unit: "pc", default: 40, about: "The regions on the lane scattered across it by a Gaussian of this many parsecs. Illustrative (S115)." },
+  // S115 (B): the blue-white points after the bloom (sharp points, not soft discs).
+  { key: "sharp", label: "skeleton: points after the bloom", min: 0, max: 1, step: 1, default: 0, about: "1: the skeleton regions' blue-white points (the bar tips' knots, the points beside the larger regions) drawn after the bloom, so each stays a sharp point; 0: before it, spread into soft discs where bright. Illustrative (S115)." },
+  { key: "sharpGain", label: "skeleton: sharp points' light", min: 0, max: 20, step: 0.01, unit: "×", default: 1, about: "The light of the points drawn after the bloom, times what they carry before it (the bloom no longer adds its spread). Illustrative (S115)." },
   { key: "seed", label: "skeleton: seed", min: 1, max: 99, step: 1, default: 7, about: "The placement's fixed seed (the viewer's own). Illustrative (S106)." },
   {
     key: "dust", label: "regions' dust", min: 0, max: 1.5, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.4 },

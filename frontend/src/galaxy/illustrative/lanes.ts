@@ -145,6 +145,11 @@ const CONTROLS: readonly IllControl[] = [
   { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 1.3 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "barBreaks", label: "bar lanes' breaks", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.25 }, about: "About this share of each bar lane's length broken away, its pieces tapering into the breaks; 0 unbroken. Illustrative (S114)." },
+  // S115 (B): the ink a brown wash, never black - the veil's floor and the ink's own body colour.
+  { key: "floor", label: "ink floor", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, about: "The least share of the light under a lane that its ink lets through, however deep the lane: a wash over the arm, never a black ribbon; 0 none (the ink goes to black). Colour for appearance (S115)." },
+  { key: "floorWarm", label: "ink floor: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The floor's tint from grey (0) to a fixed brown (1: red passed whole, green under two thirds, blue two fifths). Colour for appearance (S115)." },
+  { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
+  { key: "paintScale", label: "ink paint: scale length", min: 0, max: 20, step: 0.1, unit: "kpc", default: 4, about: "The paint's fall with radius, an exponential of this scale length, kpc (as the disc's own light falls); 0 the same everywhere. Colour for appearance (S115)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -301,6 +306,7 @@ export const lanes: IllFeature = {
   uniform float illLanesMottle;
   uniform float illLanesGrain;
   uniform float illLanesRust;
+  uniform vec4 illLanesPaint;
   uniform vec3 illLanesFollow;
   uniform vec4 illLanesFollowBar;
   uniform vec2 illLanesFollowDisc;
@@ -323,7 +329,7 @@ export const lanes: IllFeature = {
   // The map holds sqrt(shape / ${MAX}) (lanesMap.ts): shape 1 at the centre of one full strand, more where strands
   // cross (at most 1.6 here: a crossing is a darker knot, never a hole). The edge: between the soft stroke as drawn and
   // an inked one - nothing under a quarter of a strand's depth, the whole of it from 0.6.
-  float illLanesShape(vec2 rp) {
+  float illLanesShapeRaw(vec2 rp) {
     if (illLanesDepth <= 0.0 || rp.x >= rHi) return 0.0;
     float s = illMap(rp).r;
     float shape = ${MAX} * s * s;
@@ -359,6 +365,16 @@ export const lanes: IllFeature = {
     float inked = smoothstep(0.25, 0.6, shape) * (1.0 + 0.5 * max(shape - 1.0, 0.0));
     return min(mix(shape, inked, illLanesHard), 1.6);
   }
+  // S115 (B): the shape kept from one read to the next at the same point (the dust's share and the paint read it at
+  // each sub-step's point, the veil at the screen's): the same value, read once.
+  vec2 illLanesMemoAt = vec2(-1.0);
+  float illLanesMemo = 0.0;
+  float illLanesShape(vec2 rp) {
+    if (rp == illLanesMemoAt) return illLanesMemo;
+    illLanesMemo = illLanesShapeRaw(rp);
+    illLanesMemoAt = rp;
+    return illLanesMemo;
+  }
   float illLanesAv(vec2 rp) {
     // S108 (the grazing handover, index.ts illGraze): the ink's share handed to the dust's own layer as the ray grazes
     // (the veil, on the thin screen, is faded by the registry), so an edge-on disc keeps the lanes as dust in its layer.
@@ -374,10 +390,27 @@ export const lanes: IllFeature = {
     // S112 (B): the ink's law drawn toward a fixed red-brown one (red passed, green and blue held alike), so a lane over the arms'
     // blue-white reads red-brown (the goal's) rather than olive or orange (blue held most); 0 the grains' law as above.
     if (illLanesRust > 0.0) law = mix(law, cloudExt.g * vec3(0.35, 1.0, 1.1), min(illLanesRust, 1.0));
+    // S115 (B): the ink never darker than a brown wash of the light under it - the veil falls to the floor's tint
+    // (x its level, y its warmth: white to a fixed brown) and no further, however deep the lane; 0 none (as before).
+    if (illLanesPaint.x > 0.0) {
+      vec3 least = illLanesPaint.x * mix(vec3(1.0), vec3(1.0, 0.58, 0.4), illLanesPaint.y);
+      return least + (vec3(1.0) - least) * exp(-av * law);
+    }
     return exp(-av * law);
   }
+  // S115 (B): the ink's own body colour - a red-brown light ADDED under the veil where the lane is (z its light at
+  // 8 kpc in the glow's unit, w the scale length of its fall with radius, kpc; 0 flat), rising with the lane's depth
+  // to its full light at about one magnitude. A multiplier cannot make brown of a blue ground (it makes dark grey):
+  // with this a lane over the faint blue between the arms' stars reads brown as the goal's painted lanes do.
+  vec3 illLanesGlow(vec2 rp) {
+    if (illLanesPaint.z <= 0.0) return vec3(0.0);
+    float av = illLanesDepth * illLanesInk * illLanesShape(rp);
+    if (av <= 0.0) return vec3(0.0);
+    float fall = illLanesPaint.w > 0.0 ? exp((8.0 - rp.x) / illLanesPaint.w) : 1.0;
+    return illLanesPaint.z * fall * (1.0 - exp(-2.0 * av)) * vec3(1.0, 0.3, 0.1);
+  }
 `,
-  hooks: { dustAv: "illLanesAv", veil: "illLanesVeil" },
+  hooks: { dustAv: "illLanesAv", veil: "illLanesVeil", glow: "illLanesGlow" },
   arrays: LANE_ARRAYS,
   map: {
     channels: ILL_MAP_CHANNELS.lanes,
@@ -410,6 +443,12 @@ export const lanes: IllFeature = {
       illLanesMottle: p.mottle ?? DEFAULTS.mottle,
       illLanesGrain: (p.grain ?? DEFAULTS.grain) * 1e-3,
       illLanesRust: p.rust ?? DEFAULTS.rust,
+      illLanesPaint: [
+        Math.min(0.95, Math.max(0, p.floor ?? DEFAULTS.floor)),
+        Math.min(1, Math.max(0, p.floorWarm ?? DEFAULTS.floorWarm)),
+        Math.max(0, p.paint ?? DEFAULTS.paint),
+        Math.max(0, p.paintScale ?? DEFAULTS.paintScale),
+      ] as [number, number, number, number],
     };
   },
 };

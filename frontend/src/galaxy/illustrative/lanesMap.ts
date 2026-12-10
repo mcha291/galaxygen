@@ -659,6 +659,24 @@ function gasWeights(ridges: readonly Ridge[], g: LaneGeometry, followGas: number
   return raw.map((a) => a.map((v) => 1 - followGas + followGas * clamp01(v / full)));
 }
 
+/**
+ * Where strand k of a chain's lane lies at length s (kpc) along its ridge: kpc to the INNER side of the ridge, at full
+ * size (drawChain shrinks it inside NEAR kpc). The whole lane meanders about its line (every strand with it); each
+ * strand braids across the spread and has a finer wiggle of its own, a third as long and a third as far. Exported
+ * (S115, B) so the pink regions can be strung on the lane's own line (knotsPlace.ts).
+ */
+export function laneLateral(shape: LaneShape, chain: number, k: number, s: number): number {
+  const strands = Math.max(1, Math.round(shape.strands));
+  const chainKey = laneKey(shape.seed, chain, 0, 1);
+  const key = laneKey(shape.seed, chain, k, 2);
+  const base = strands > 1 ? 0.35 * ((2 * k + 1) / strands - 1) : 0;
+  const meander = shape.wiggle * (wander(s / shape.wiggleLength, chainKey ^ 0x2468ace) + 0.35 * wander((3 * s) / shape.wiggleLength, key ^ 0x1234567));
+  return (shape.offset + meander + shape.spread * (base + 0.45 * laneNoise(s / shape.braidLength, key))) * 1e-3;
+}
+
+/** The radius, kpc, inside which an arm lane's offsets shrink in proportion to the radius (drawChain's `near`). */
+export const LANE_NEAR = 3;
+
 /** The lanes along one chain's ridge: the envelope, the braided strands and the feathers. */
 function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape: LaneShape): void {
   if (ridge.n < 3 || ridge.length <= 0) return;
@@ -684,14 +702,7 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
   // half a kiloparsec from the nucleus is a fine thread with short twigs, not a blot.
   const near = (i: number) => Math.min(1, Math.hypot(ridge.x[i], ridge.y[i]) / NEAR);
   // Where a strand's centre line lies, to the inner side of the ridge, kpc (at full size).
-  const lateral = (k: number, s: number) => {
-    const key = laneKey(shape.seed, ridge.chain, k, 2);
-    const base = strands > 1 ? 0.35 * ((2 * k + 1) / strands - 1) : 0;
-    // The whole lane meanders about its line (every strand with it); each strand braids across the spread and has a
-    // finer wiggle of its own, a third as long and a third as far.
-    const meander = shape.wiggle * (wander(s / shape.wiggleLength, chainKey ^ 0x2468ace) + 0.35 * wander((3 * s) / shape.wiggleLength, key ^ 0x1234567));
-    return (shape.offset + meander + shape.spread * (base + 0.45 * laneNoise(s / shape.braidLength, key))) * kpc;
-  };
+  const lateral = (k: number, s: number) => laneLateral(shape, ridge.chain, k, s);
   const broken = (k: number, s: number) => {
     const key = laneKey(shape.seed, ridge.chain, k, 3);
     const v = 0.6 * laneNoise(s / shape.gapLength, chainKey) + 0.4 * laneNoise(s / (0.7 * shape.gapLength) + 5.3, key);
