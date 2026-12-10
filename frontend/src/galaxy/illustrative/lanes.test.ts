@@ -302,7 +302,7 @@ describe("the lanes following the arm's drawn light (S114, B)", () => {
     expect(ngc.illLanesFollow[0]).toBe(0);
     expect(ngc.illLanesFollowBar[0]).toBe(0);
     const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
-    expect(mw.illLanesFollow[0]).toBe(1);
+    expect(mw.illLanesFollow[0]).toBe(0.85); // S115 (B): a faint thread kept through the ribbon's gaps
     expect(mw.illLanesFollow[2]).toBeGreaterThan(mw.illLanesFollow[1]);
     expect(mw.illLanesFollowBar[0]).toBe(0);
   });
@@ -331,6 +331,11 @@ describe("the bar lanes' breaks (S114, B)", () => {
 
 describe("the ink's floor and paint (S115, B)", () => {
   const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+
+  it("are on by default on the Milky Way: a brown wash with a body colour", () => {
+    const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(mw.illLanesPaint).toEqual([0.45, 1, 0.2, 4]);
+  });
 
   it("are uniforms, off on NGC 4414: no floor, no paint", () => {
     const ngc = lanes.uniforms!(on("ngc_4414"), { template: "ngc_4414", frame: null }) as Record<string, number[]>;
