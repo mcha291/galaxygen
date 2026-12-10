@@ -11,7 +11,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Group } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { shapeOf } from "./arms";
-import { sparkleFlux, sparkleTiers, tealTint, tierIndices } from "./armsSparkle";
+import { sparkleFlux, sparkleTiers, tealTint, tierIndices, topTier } from "./armsSparkle";
 import { ILL_MAP, type IllLayerProps } from "./feature";
 import { illFieldDrawn, objectToken, requestSparkle, setSparkleDrawnFor, sparkleHeld } from "./illMapClient";
 import { illChannelCurrent } from "./index";
@@ -116,10 +116,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     const t = nField > 0 ? new Uint8Array(points.weight.length) : sparkleTiers(points.weight, bigShare);
     if (nField > 0) t.set(sparkleTiers(points.weight.subarray(0, points.weight.length - nField), bigShare));
     // S115 (A): the very brightest share of the arms' points a third tier (white, its own sprite, gain and cap).
-    if (hugeShare > 0) {
-      const top = sparkleTiers(points.weight.subarray(0, points.weight.length - nField), hugeShare);
-      for (let i = 0; i < top.length; i++) if (top[i]) t[i] = 2;
-    }
+    topTier(t, points.weight, points.weight.length - nField, hugeShare);
     return [0, 1, 2].map((tier) => {
       const idx = tierIndices(t, tier);
       if (idx.length === 0) return null;
