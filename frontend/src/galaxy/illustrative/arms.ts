@@ -134,11 +134,13 @@ const skelContrastOf = memoOn((frame: unknown) => {
   return { ...contrast, plane: contrastPlane(contrast, ILL_MAP.width, ILL_MAP.height) };
 });
 
-const skeletonPlanesOf = memoOn((sk: unknown, frame: unknown, wing: unknown, glow: unknown = 1) => {
+const skeletonPlanesOf = memoOn((sk: unknown, frame: unknown, wing: unknown, glow: unknown = 1, wingWide: unknown = 3, wingIn: unknown = 1) => {
   const f = frame as IllFrame | null;
   // S112 (A): the glow's band drawn glow times the skeleton's widths (armsSkeleton.ts glowSkeleton); the skeleton
   // itself, which the lanes and the regions read, unchanged.
-  const s = glowSkeleton(sk as Skeleton | null, glow as number);
+  // S115 (A): the wing's width and its inner side's share ride on the glow's copy (the same object at 3 and 1).
+  const g = glowSkeleton(sk as Skeleton | null, glow as number);
+  const s = g && (wingWide !== 3 || wingIn !== 1) ? { ...g, wingWide: wingWide as number, wingIn: wingIn as number } : g;
   const pattern = (f?.arrays.pattern_density_contrast as ArrayLike<number> | undefined) ?? (f?.arrays.gas_density_contrast as ArrayLike<number> | undefined);
   if (!f || !s || !pattern) return null;
   const grid = gridOf(f.header, pattern.length);
@@ -179,7 +181,7 @@ const flatOn = (p: IllParams): boolean => !skeletonOn(p) && (p.flat ?? 0) > 0;
 
 const planesFor = (p: IllParams, frame: IllFrame | null) =>
   skeletonOn(p)
-    ? skeletonPlanesOf(armsSkeleton(frame, p), frame, p.skelwing ?? 0.15, p.skelglow ?? 1)
+    ? skeletonPlanesOf(armsSkeleton(frame, p), frame, p.skelwing ?? 0.15, p.skelglow ?? 1, p.skelwingwidth ?? 3, p.skelwingin ?? 1)
     : flatOn(p)
       ? flatPlanesOf(frame, shareKey(shapeOf(p, frame)))
       : planesOf(frame, shareKey(shapeOf(p, frame)));
@@ -384,6 +386,22 @@ export const arms: IllFeature = {
     {
       key: "sparklebigsize", label: "bright sparkle size", min: 0.5, max: 8, step: 0.1, unit: "px", default: 3, perTemplate: { milky_way: 2, ngc_4414: 3 },
       about: "The bright sparkle points' sprite, pixels (S106). Illustrative.",
+    },
+    {
+      key: "sparklehuge", label: "brightest sparkle share", min: 0, max: 0.2, step: 0.001, unit: "", default: 0,
+      about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
+    },
+    {
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 12, step: 0.1, unit: "px", default: 4,
+      about: "The brightest tier's sprite, pixels. Illustrative (S115).",
+    },
+    {
+      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 100, step: 0.01, log: true, unit: "x", default: 1,
+      about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
+    },
+    {
+      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0,
+      about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
     },
     {
       key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 10, ngc_4414: 0 },
@@ -620,6 +638,14 @@ export const arms: IllFeature = {
     {
       key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.05},
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
+    },
+    {
+      key: "skelwingwidth", label: "glow wing's width", min: 1, max: 12, step: 0.1, unit: "x ridge", default: 3,
+      about: "The glow's faint wing this many times the glow band's width (3 since S106): wider, with the band narrow, a broad soft lift of the disc beside a thin ribbon. Illustrative (S115).",
+    },
+    {
+      key: "skelwingin", label: "glow wing inside the arm", min: 0.05, max: 1, step: 0.01, unit: "x", default: 1,
+      about: "The wing on an arm's inner (the centre's) side this share as wide as on its outer side: below 1 the disc is lit outward from each ribbon and falls quickly to a darker zone inside it, as the goal's; 1 both sides alike. Illustrative (S115).",
     },
     {
       key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.4 },
