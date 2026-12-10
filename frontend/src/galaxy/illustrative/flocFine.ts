@@ -13,9 +13,11 @@
 //     heaps, a net that runs with the arms), each end at a junction of three;
 //   - on a dust band (flocArcs.ts: the band's level) more edges are filaments, they are wider and some cells are
 //     filled: the band is the net grown dense;
-//   - three levels, each a share of the last's size (a heap of heaps; a filament's twigs), a level drawn only where
-//     the view resolves its cells: the full frame carries the first (and a faint second), the close stand all three;
-//     a filament thinner than half a pixel fades instead of breaking into dots.
+//   - four levels, each a share of the last's size (a heap of heaps; a filament's twigs), a level drawn only where
+//     its cells are neither smaller than a few pixels nor larger than a few tens: the full frame carries the first
+//     (and a faint second), a close stand the finer ones - a net of thin filaments at every range, never fat cords,
+//     and a filament that would be thinner than a pixel fades away instead of scratching the picture (S113's mesh
+//     was hairlines at the close stand).
 // Ridged noise was tried for this at S112 (worms) and thresholded noise at S112-S113 (flakes): a cell's border is a
 // line of one width that ends at a junction, which neither gives.
 // Everything is off with `fine` 0 and `fineLight` 0: the veil is then S114's, bit for bit (the Milky Way's is never
@@ -24,9 +26,9 @@
 import type { IllControl } from "./feature";
 
 export const FINE_CONTROLS: IllControl[] = [
-  { key: "fine", label: "fine net: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.3 }, about: "The dust drawn as a fine net of thin crisp filaments along the borders of the heaps of light: a filament's depth, in full threads (0 off). S115. Illustrative." },
+  { key: "fine", label: "fine net: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.2 }, about: "The dust drawn as a fine net of thin crisp filaments along the borders of the heaps of light: a filament's depth, in full threads (0 off). S115. Illustrative." },
   { key: "fineCell", label: "fine net: heap size", min: 40, max: 1500, step: 5, unit: "pc", default: 260, about: "The largest heaps' size (the spacing of the net's filaments); two finer levels ride on them where the view resolves them. S115. Illustrative." },
-  { key: "fineWidth", label: "fine net: filament width", min: 0.02, max: 0.4, step: 0.005, default: 0.09, about: "A filament's half-width as a share of its level's heap size (each filament between 0.6 and 1.4 of it). S115. Illustrative." },
+  { key: "fineWidth", label: "fine net: filament width", min: 0.02, max: 0.4, step: 0.005, default: 0.1, about: "A filament's half-width as a share of its level's heap size (each filament between 0.6 and 1.4 of it). S115. Illustrative." },
   { key: "fineOpen", label: "fine net: open", min: 0, max: 1, step: 0.01, default: 0.7, about: "The share of the heaps' borders left without a filament, off the dust bands: 0 a closed honeycomb, high a few separate twigs. S115. Illustrative." },
   { key: "fineAlong", label: "fine net: along the spiral", min: 0, max: 2, step: 0.01, default: 0.6, about: "How far the borders that run along the spiral are preferred as filaments over those across it (0 no preference). S115. Illustrative." },
   { key: "fineStretch", label: "fine net: heap stretch", min: 1, max: 2.5, step: 0.01, unit: "×", default: 1.3, about: "How many times longer along the spiral than across a heap is (1 round heaps). S115. Illustrative." },
@@ -43,11 +45,13 @@ export const FINE_CONTROLS: IllControl[] = [
   { key: "fineFrom", label: "fine net: from", min: 0, max: 10, step: 0.1, unit: "kpc", default: 0.6, about: "No net inside half this radius, all of it from it. S115. Illustrative." },
   { key: "fineTo", label: "fine net: to", min: 1, max: 30, step: 0.1, unit: "kpc", default: 9.5, about: "The net thins over the last third of this radius to nothing at it. S115. Illustrative." },
   { key: "fineEdge", label: "fine net: soft edge", min: 0.05, max: 1.5, step: 0.01, default: 0.3, about: "The softness of a filament's edge, in half-widths (never crisper than the pixel). S115. Illustrative." },
-  { key: "fineClump", label: "fine net: in patches", min: 0, max: 1.5, step: 0.01, default: 0.5, about: "How far the net gathers into patches of its own (a slow noise added to the open share): dense dark complexes here, clean light there; 0 the same net everywhere off the bands. S115. Illustrative." },
+  { key: "fineClump", label: "fine net: in patches", min: 0, max: 1.5, step: 0.01, default: 0.9, about: "How far the net gathers into patches of its own (a slow noise added to the open share): dense dark complexes here, clean light there; 0 the same net everywhere off the bands. S115. Illustrative." },
   { key: "fineClumpSize", label: "fine net: patch size", min: 200, max: 6000, step: 10, unit: "pc", default: 1100, about: "The size of the net's patches. S115. Illustrative." },
-  { key: "fineKnots", label: "fine net: knots", min: 0, max: 1, step: 0.01, default: 0.7, about: "How far a filament's depth and width swell and thin along it: 0 an even line, 1 a chain of dark knots with faint necks. S115. Illustrative." },
+  { key: "fineKnots", label: "fine net: knots", min: 0, max: 1, step: 0.01, default: 0.4, about: "How far a filament's depth and width swell and thin along it: 0 an even line, 1 a chain of dark knots with faint necks. S115. Illustrative." },
   { key: "fineWiggle", label: "fine net: wiggle", min: 0, max: 1, step: 0.01, default: 0.5, about: "How far each level's own borders are bent at its own scale: 0 straight-sided cells, high crumpled ones. S115. Illustrative." },
   { key: "fineCreaseDepth", label: "heaps: crease depth", min: 0, max: 1, step: 0.01, default: 0.3, about: "How dark the crease between two heaps is, with no filament in it (0 none: the heaps differ only in brightness). S115. Illustrative." },
+  { key: "fineBig", label: "fine net: largest heap", min: 10, max: 400, step: 1, unit: "px", default: 80, about: "A level of the net is left out where its heaps are larger than this many pixels and drawn whole to half of it: a close stand draws the finer levels as its net, not the coarse one as fat cords. S115. Illustrative." },
+  { key: "fineThin", label: "fine net: thinnest filament", min: 0.3, max: 4, step: 0.05, unit: "px", default: 1, about: "A filament is never drawn thinner than this half-width, and one that would be fades away (as the square of the shortfall): no hairlines. S115. Illustrative." },
   { key: "fineOuter", label: "fine net: outer share", min: 0, max: 1.5, step: 0.01, default: 0.6, about: "The share of the filaments' depth kept in the outer disc (from half the net's outer radius outward): the outer net fainter than the inner. S115. Illustrative." },
 ];
 
@@ -60,7 +64,7 @@ export function fineUniforms(v: (k: string) => number, on: boolean): Record<stri
     illFlocFnD: [v("fineDense"), v("fineDenseWidth"), v("fineFill"), Math.max(v("fineLimit"), 0.1)],
     illFlocFnE: [Math.max(v("fineFrom"), 0.01), Math.max(v("fineTo"), 0.1), Math.max(v("fineEdge"), 0.05), v("fineOuter")],
     illFlocFnF: [v("fineClump"), Math.max(v("fineClumpSize"), 50) * 1e-3, v("fineKnots"), v("fineWiggle")],
-    illFlocFnG: [v("fineCreaseDepth"), 0, 0, 0],
+    illFlocFnG: [v("fineCreaseDepth"), Math.max(v("fineBig"), 1), Math.max(v("fineThin"), 0.05), 0],
   };
 }
 
@@ -76,7 +80,8 @@ export const FINE_GLSL = /* glsl */ `
   // bend (heap sizes); D: x the open share lowered on a band, y the width's gain on a band, z the share of cells
   // filled on a band, w the finest heap drawn (px); E: x from (kpc), y to (kpc), z the edge's softness
   // (half-widths), w the outer disc's share of the depth; F: x the net's own patches (added to the open share), y
-  // their size (kpc), z the knots along a filament, w each level's own wiggle; G: x the creases' depth.
+  // their size (kpc), z the knots along a filament, w each level's own wiggle; G: x the creases' depth, y the largest
+  // heap drawn (px), z the thinnest filament's half-width (px).
   uniform vec4 illFlocFnA;
   uniform vec4 illFlocFnB;
   uniform vec4 illFlocFnC;
@@ -139,6 +144,7 @@ export const FINE_GLSL = /* glsl */ `
     float dust = 0.0;
     if (illFlocFnA.x > 0.0) {
       float open = illFlocFnA.w - more;
+      float thin = illFlocFnG.z * px;
       // A filament's width: its level's, its own share of it, wider on a band, swelling and thinning along it (the
       // knots: its depth with it); never under half a pixel (a thinner one fades).
       float kn = mix(1.0, 2.0 * smoothstep(0.2, 0.8, 0.6 * illFlocVN(xy / (0.7 * cell) + vec2(k, 3.1)) + 0.4 * illFlocVN(xy / (0.31 * cell) + vec2(9.7, k))), illFlocFnF.z);
@@ -147,17 +153,19 @@ export const FINE_GLSL = /* glsl */ `
       float p2 = smoothstep(open - 0.08, open + 0.08, w2 + illFlocFnB.x * (e2.y - 0.6));
       if (p2 > 0.0) {
         float hw = wide * (0.6 + 0.8 * fract(w2 * 7.13));
-        float hp = max(hw, 0.5 * px);
+        float hp = max(hw, thin);
         float e = max(illFlocFnE.z * hw, 0.6 * px);
-        dust = (1.0 - smoothstep(hp - e, hp + e, e2.x)) * p2 * min(hw / (0.5 * px), 1.0) * min(kn, 1.5);
+        float fd = min(hw / thin, 1.0);
+        dust = (1.0 - smoothstep(hp - e, hp + e, e2.x)) * p2 * fd * fd * min(kn, 1.5);
       }
       float w3 = illFlocEdgeW(c1, c3, k);
       float p3 = smoothstep(open - 0.08, open + 0.08, w3 + illFlocFnB.x * (e3.y - 0.6));
       if (p3 > 0.0) {
         float hw = wide * (0.6 + 0.8 * fract(w3 * 7.13));
-        float hp = max(hw, 0.5 * px);
+        float hp = max(hw, thin);
         float e = max(illFlocFnE.z * hw, 0.6 * px);
-        dust = max(dust, (1.0 - smoothstep(hp - e, hp + e, e3.x)) * p3 * min(hw / (0.5 * px), 1.0) * min(kn, 1.5));
+        float fd = min(hw / thin, 1.0);
+        dust = max(dust, (1.0 - smoothstep(hp - e, hp + e, e3.x)) * p3 * fd * fd * min(kn, 1.5));
       }
       // A filled cell on a band: the heap's own shape in dust (soft at its border, where a neighbour may be light).
       if (illFlocFnD.z > 0.0 && dense > 0.0) {
@@ -199,12 +207,12 @@ export const FINE_GLSL = /* glsl */ `
     float g = 1.0;
     // A heap's mean level (its crease taken off) and the lognormal's mean, so the heaps leave the light's mean alone.
     float mean = max(1.0 - 1.3 * illFlocFnC.y * illFlocFnG.x, 0.2) * (illFlocFnC.z > 0.01 ? (exp(illFlocFnC.z) - exp(-illFlocFnC.z)) / (2.0 * illFlocFnC.z) : 1.0);
-    for (int i = 0; i < 3; i++) {
-      float vis = smoothstep(1.0, 2.0, cell / (illFlocFnD.w * px));
+    for (int i = 0; i < 4; i++) {
+      float vis = smoothstep(1.0, 2.0, cell / (illFlocFnD.w * px)) * (1.0 - smoothstep(0.5, 1.0, cell / (illFlocFnG.y * px)));
       if (vis > 0.0) {
         vec3 l = illFlocFnLevel(xy + vec2(3.7, 1.9) * float(i), t, cell, 5.3 + 11.0 * float(i) + sk, dense, more, px);
         dust = max(dust, g * vis * l.x);
-        if (illFlocFnC.x > 0.0) lit *= max(1.0 + illFlocFnC.x * amt * vis * (i == 0 ? 1.0 : 0.7) * ((1.0 - illFlocFnG.x * (1.0 - l.y)) * exp(illFlocFnC.z * (2.0 * l.z - 1.0)) / mean - 1.0), 0.1);
+        if (illFlocFnC.x > 0.0) lit *= max(1.0 + illFlocFnC.x * amt * vis * (i == 0 ? 1.0 : 0.7) * ((1.0 - illFlocFnG.x * (1.0 - l.y)) * mix(1.0, exp(illFlocFnC.z * (2.0 * l.z - 1.0)), l.y) / mean - 1.0), 0.1);
       }
       cell *= illFlocFnB.z;
       g *= illFlocFnB.w;
