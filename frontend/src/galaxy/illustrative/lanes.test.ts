@@ -334,7 +334,8 @@ describe("the ink's floor and paint (S115, B)", () => {
 
   it("are on by default on the Milky Way: a brown wash with a body colour", () => {
     const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
-    expect(mw.illLanesPaint).toEqual([0.45, 1, 0.2, 4]);
+    // S115 (the lead's pick on the early reader's finding - an even reddish rope): floor 0.45 -> 0.3, paint 0.2 -> 0.1.
+    expect(mw.illLanesPaint).toEqual([0.3, 1, 0.1, 4]);
   });
 
   it("are uniforms, off on NGC 4414: no floor, no paint", () => {
