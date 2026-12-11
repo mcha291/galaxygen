@@ -82,4 +82,15 @@ describe("the broad dust bands (S114, lane C)", () => {
     // The veil calls the bands only in the plane style and only while they are on.
     expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp\);/);
   });
+
+  it("opens the bands' gaps only where the share is set: 0 on the Milky Way, NGC 4414's own (S117)", () => {
+    expect(values("milky_way").illFlocAcF[2]).toBe(0);
+    expect(values("ngc_4414").illFlocAcF[2]).toBeGreaterThan(0);
+    const u = arcUniforms(v({ sweepBreak: 0.4, sweepBreakSize: 300, sweepBreakSoft: 0.2 }), true);
+    expect(u.illFlocAcF[2]).toBe(0.4);
+    expect(u.illFlocAcF[3]).toBeCloseTo(0.3, 9);
+    expect(u.illFlocAcI[1]).toBe(0.2);
+    // The gaps' level and edge: none of it runs at a share of 0.
+    expect(ARC_GLSL).toContain("if (illFlocAcF.z > 0.0 && body > 0.0)");
+  });
 });

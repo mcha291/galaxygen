@@ -23,7 +23,7 @@
 import type { IllControl } from "./feature";
 
 export const ARC_CONTROLS: IllControl[] = [
-  { key: "sweep", label: "dust bands: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0.8 }, about: "The dust drawn as a few broad ragged bands along the spiral, each one body with dark knots inside: the depth of a band's knots, in full threads (0 off). S114. Illustrative." },
+  { key: "sweep", label: "dust bands: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 1.2 }, about: "The dust drawn as a few broad ragged bands along the spiral, each one body with dark knots inside: the depth of a band's knots, in full threads (0 off). S114. Illustrative." },
   { key: "sweepCount", label: "dust bands: a turn", min: 2, max: 16, step: 1, default: 11, about: "How many windings of bands a turn of the disc crosses. S114. Illustrative." },
   { key: "sweepPitch", label: "dust bands: pitch", min: 3, max: 45, step: 0.5, unit: "°", default: 15, about: "The bands' pitch angle far out, degrees (the inner windings are more open by the softening below). S114. Illustrative." },
   { key: "sweepSoft", label: "dust bands: inner softening", min: 0, max: 8, step: 0.1, unit: "kpc", default: 1.5, about: "The windings' spacing grows as the radius plus this (0 a log spiral: crowded inner grooves): more even spacing, a more open inner spiral. S114. Illustrative." },
@@ -42,7 +42,7 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepFeatherRun", label: "dust bands: feather length", min: 1, max: 12, step: 0.1, unit: "×", default: 4.5, about: "How many times longer than wide a feather is. S114. Illustrative." },
   { key: "sweepFibre", label: "dust bands: fibres", min: 0, max: 2, step: 0.01, default: 0.4, about: "How far a band's inside is drawn out into darker and paler fibres along the feathers' heading. S114. Illustrative." },
   { key: "sweepEdge", label: "dust bands: soft edge", min: 0.02, max: 1.5, step: 0.01, default: 0.7, about: "The softness of a band's edge, in half-widths (never crisper than the view's own limit). S114. Illustrative." },
-  { key: "sweepBody", label: "dust bands: body", min: 0, max: 1, step: 0.01, default: 0.28, about: "The share of the depth a band's even brown body carries under its knots. S114. Illustrative." },
+  { key: "sweepBody", label: "dust bands: body", min: 0, max: 1, step: 0.01, default: 0.28, perTemplate: { ngc_4414: 0.4 }, about: "The share of the depth a band's even brown body carries under its knots. S114. Illustrative." },
   { key: "sweepKnotSize", label: "dust bands: knot size", min: 30, max: 1500, step: 10, unit: "pc", default: 160, about: "The largest knots' size; finer ones ride on them where the view resolves them. S114. Illustrative." },
   { key: "sweepKnots", label: "dust bands: knot contrast", min: 0, max: 5, step: 0.05, default: 2.6, about: "How far the knots stand over the body: 0 an even band, high a few black knots in a pale band. S114. Illustrative." },
   { key: "sweepFrom", label: "dust bands: from", min: 0, max: 10, step: 0.1, unit: "kpc", default: 0.4, about: "No bands inside half this radius, all of them from it. S114. Illustrative." },
@@ -52,8 +52,9 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepForkPitch", label: "dust bands: fork pitch", min: 0.3, max: 3, step: 0.01, unit: "×", default: 1.8, about: "The forks' pitch as a multiple of the bands'. S114. Illustrative." },
   { key: "sweepForkCount", label: "dust bands: fork count", min: 0.2, max: 2, step: 0.01, unit: "×", default: 0.6, about: "The forks' windings a turn as a multiple of the bands'. S114. Illustrative." },
   { key: "sweepGather", label: "dust bands: finer dust gathered", min: 0, max: 1, step: 0.01, default: 0.6, about: "How far the finer dust (the lanes, the mesh) keeps to the bands' flanks and is cleared from the zones between them. S114. Illustrative." },
-  { key: "sweepBreak", label: "dust bands: broken", min: 0, max: 1, step: 0.01, default: 0, about: "The share of a band's length and breadth opened into lit gaps: ragged holes of the size below cut through the band, the disc's light showing between the pieces (0 none). S117. Illustrative." },
+  { key: "sweepBreak", label: "dust bands: broken", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.25 }, about: "The share of a band's length and breadth opened into lit gaps: ragged holes of the size below cut through the band, the disc's light showing between the pieces (0 none). S117. Illustrative." },
   { key: "sweepBreakSize", label: "dust bands: gap size", min: 50, max: 3000, step: 10, unit: "pc", default: 450, about: "The size of the noise that opens the bands' gaps (a gap is about half of it across). S117. Illustrative." },
+  { key: "sweepBreakSoft", label: "dust bands: gap edge", min: 0.02, max: 0.6, step: 0.01, default: 0.1, perTemplate: { ngc_4414: 0.3 }, about: "How soft a gap's edge is (in the gaps' noise): small a cut edge, large the band thinning gradually into the gap. S117. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
 ];
 
@@ -71,7 +72,7 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcF: [v("sweepGather"), v("sweepClouds"), Math.min(1, Math.max(0, v("sweepBreak"))), Math.max(v("sweepBreakSize"), 10) * 1e-3],
     illFlocAcG: [0, v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
-    illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), 0, 0, 0],
+    illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), Math.max(v("sweepBreakSoft"), 0.02), 0, 0],
   };
 }
 
@@ -87,7 +88,7 @@ export const ARC_GLSL = /* glsl */ `
   // E: x from (kpc), y to (kpc), z the widths' spread, w the pieces' strength spread; F: x how far the finer dust
   // gathers on the bands, y how far the star clouds keep off them, z the share broken into gaps, w the gaps' noise size (kpc); G: y the feathers' share of the ragged edge, z tan(their angle to the band), w a feather's width (kpc); H: x a
   // feather's length over its width, y the fibres inside a band, z the forks' share (0 none), w their windings a turn;
-  // I: x tan(the forks' pitch).
+  // I: x tan(the forks' pitch), y the gaps' edge (in their noise).
   uniform vec4 illFlocAcA;
   uniform vec4 illFlocAcB;
   uniform vec4 illFlocAcC;
@@ -193,8 +194,8 @@ export const ARC_GLSL = /* glsl */ `
       if (illFlocAcF.z > 0.0 && body > 0.0) {
         vec2 bq = xy / illFlocAcF.w;
         float bn = 0.65 * illFlocGN(bq + vec2(23.1, 61.7)) + 0.35 * illFlocGN(2.3 * rot * bq + vec2(5.9, 17.3)) + 0.06 * rg;
-        float t0 = 0.32 - 0.7 * illFlocAcF.z;
-        body *= 1.0 - smoothstep(t0, t0 + 0.1, bn);
+        float t0 = 0.37 - 0.7 * illFlocAcF.z - 0.5 * illFlocAcI.y;
+        body *= 1.0 - smoothstep(t0, t0 + illFlocAcI.y, bn);
       }
       if (body > 0.0) {
         // The inside: the even body, and the knots (a lognormal of the clumps' field, its mean kept, rounded off at

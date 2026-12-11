@@ -584,7 +584,9 @@ describe("the star-cloud field, the glow, the opaque ink, the bands' breaks (S10
     const ngc = fallBandUniforms(own("ngc_4414"));
     expect(ngc.illFlocScA[0]).toBe(0);
     expect(fallBandUniforms({ ...own("ngc_4414"), scAmt: 2.6 }).illFlocScA[0]).toBeGreaterThan(0);
-    expect(ngc.illFlocFallB[3]).toBeGreaterThan(0);
+    // S117 (C): NGC 4414 ships the opaque ink off (the sienna extinction: a warm brown, not charcoal); it still draws.
+    expect(ngc.illFlocFallB[3]).toBe(0);
+    expect(fallBandUniforms({ ...own("ngc_4414"), inkOpaque: 0.5 }).illFlocFallB[3]).toBeGreaterThan(0);
     expect(ngc.illFlocBandD[2]).toBeLessThan(1);
     expect(ngc.illFlocGlow[0]).toBeLessThan(2);
   });
