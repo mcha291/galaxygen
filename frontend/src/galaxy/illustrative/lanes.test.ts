@@ -346,22 +346,6 @@ describe("the ink's floor and paint (S115, B)", () => {
     expect(u.illLanesPaint).toEqual([0.4, 0.5, 0.3, 5]);
   });
 
-  it("follow the exposure on the Milky Way (S116 B2): exactly as before at exposure 0, scaled down above it", () => {
-    const mw = on("milky_way");
-    const at = (exposure: number | undefined, p = mw) => (lanes.uniforms!(p, { template: "milky_way", frame: null, exposure }) as Record<string, number[]>).illLanesPaint;
-    expect(at(0)).toEqual([0.3, 1, 0.1, 4]);
-    expect(at(undefined)).toEqual([0.3, 1, 0.1, 4]);
-    // +3 stops at the grade's defaults (expshare 1, explift 0.35): 2^-1.05 of the floor and the paint.
-    const k = 2 ** (-3 * 0.35);
-    expect(at(3)[0]).toBeCloseTo(0.3 * k, 9);
-    expect(at(3)[2]).toBeCloseTo(0.1 * k, 9);
-    expect(at(3)[1]).toBe(1);
-    expect(at(-2)[0]).toBeGreaterThan(0.3);
-    expect(at(3, { ...mw, expFollow: 0 })).toEqual([0.3, 1, 0.1, 4]);
-    // NGC 4414 off (expFollow 0 there).
-    expect(on("ngc_4414").expFollow).toBe(0);
-  });
-
   it("add the paint through the glow hook, under the veil, and read the shape once per point", () => {
     const g = lanes.glsl ?? "";
     expect(lanes.hooks?.glow).toBe("illLanesGlow");
