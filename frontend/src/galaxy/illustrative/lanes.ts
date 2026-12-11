@@ -67,7 +67,7 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "wiggleLength", label: "wiggle length", min: 0.2, max: 6, step: 0.05, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.7 }, about: "The meander's length along the arm, kpc. Illustrative." },
   {
-    key: "gaps", label: "gaps", min: 0, max: 0.9, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.5, ngc_4414: 0.25 },
+    key: "gaps", label: "gaps", min: 0, max: 0.9, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.4, ngc_4414: 0.25 },
     about: "The share of a lane's length that is broken away, so it reads as pieces: 0 unbroken. Illustrative.",
   },
   { key: "gapLength", label: "gap length", min: 0.3, max: 8, step: 0.1, unit: "kpc", default: 0.9, perTemplate: { milky_way: 1.2 }, about: "The length of a lane's pieces and of the breaks between them, kpc. Illustrative." },
@@ -86,7 +86,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The arms' lanes fade to nothing inside this radius, kpc. Illustrative.",
   },
   {
-    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 12.5, ngc_4414: 9 },
+    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 14, ngc_4414: 9 },
     about: "The lanes fade from 0.55 of this radius to nothing at it, kpc: no dark line where the disc's own light has faded. Illustrative.",
   },
   {
