@@ -1032,6 +1032,11 @@ function drawBar(raster: Raster, bar: NonNullable<LaneGeometry["bar"]>, shape: L
   }
 }
 
+/** The band mask's lattice step, texels (buildLaneMap). */
+const MASK_STEP = 4;
+/** A shape under which a texel's byte is 0 (255 sqrt(v / shapeMax) under a half). */
+const FAINT = LANE_MAP.shapeMax * (0.5 / 255) ** 2;
+
 /** The lanes' map: bytes of sqrt(shape / shapeMax), `rings` to a row (R) and `sectors` rows (phi). */
 export interface LaneMap {
   data: Uint8Array;
@@ -1053,12 +1058,39 @@ export function buildLaneMap(g: LaneGeometry, shape: LaneShape, rings: number = 
   ridges.forEach((ridge, k) => drawChain(raster, ridge, weights[k], shape));
   if (g.bandMask) {
     // S113 (B): the arms' lanes kept to their arms' band (the bar's, drawn next, are not cut).
+    // S118 (A): the mask read on a coarse lattice (every MASK_STEP rings and sectors: 60 pc by 0.4 degree, far finer
+    // than an arm's band, whose cut runs over hundreds of pc), each node once and only where ink is near, and
+    // interpolated between - it was read at every inked texel (a nearest-ridge search each: most of the plane's time).
+    // A texel too faint to show in a byte is cleared.
     const acc = raster.acc;
+    const S = MASK_STEP;
+    const cr = Math.floor((rings - 1) / S) + 2;
+    const cs = Math.floor((sectors - 1) / S) + 2;
+    const coarse = new Float32Array(cr * cs).fill(-1);
+    const node = (ci: number, cj: number): number => {
+      const at = cj * cr + ci;
+      let v = coarse[at];
+      if (v < 0) {
+        v = g.bandMask!((ci * S + 0.5) * raster.dR, (cj * S + 0.5) * raster.dPhi);
+        coarse[at] = v;
+      }
+      return v;
+    };
     for (let j = 0; j < sectors; j += 1) {
-      const phi = (j + 0.5) * raster.dPhi;
       const row = j * rings;
+      const cj = Math.floor(j / S);
+      const b = (j - cj * S) / S;
       for (let i = 0; i < rings; i += 1) {
-        if (acc[row + i] > 0) acc[row + i] *= g.bandMask((i + 0.5) * raster.dR, phi);
+        const v = acc[row + i];
+        if (!(v > 0)) continue;
+        if (v < FAINT) {
+          acc[row + i] = 0;
+          continue;
+        }
+        const ci = Math.floor(i / S);
+        const a = (i - ci * S) / S;
+        const m = (1 - b) * ((1 - a) * node(ci, cj) + a * node(ci + 1, cj)) + b * ((1 - a) * node(ci, cj + 1) + a * node(ci + 1, cj + 1));
+        acc[row + i] = v * m;
       }
     }
   }
