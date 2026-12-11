@@ -84,6 +84,9 @@ const MOVES: Move[] = [
         { template: "milky_way", label: "dust lanes: spot spacing", filter: "spot spacing", values: [1.3, 1.7, 1.5] },
         { template: "milky_way", label: "arms: outer disc grey-lavender", filter: "grey-lavender", values: [1, 1.3, 1.5] },
         { template: "milky_way", label: "arms: arms' reach", filter: "arms' reach", values: [15, 16, 15.5] },
+        // Lane C: the bright stars re-placed on the main thread (ridgeAt at each of count x 20 ridge samples).
+        { template: "milky_way", label: "bright stars: bright stars", filter: "bright stars", values: [3000, 5000, 4000] },
+        { template: "milky_way", label: "bright stars: bright stars in the hearts", filter: "in the hearts", values: [1, 3, 2] },
         { template: "ngc_4414", label: "flocculent network: sharp sparks: steepness in a knot", filter: "steepness in a knot", values: [1.5, 2.1, 1.8] },
         { template: "ngc_4414", label: "flocculent network: sharp sparks: band margin", filter: "band margin", values: [1.5, 2.1, 1.8] },
         { template: "ngc_4414", label: "flocculent network: sharp sparks per group", filter: "sharp sparks per group", values: [4, 8, 6] },
