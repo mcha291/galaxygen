@@ -89,13 +89,24 @@ const CONTROLS: readonly IllControl[] = [
   // whole inner disc, its dust lanes too, into the shoulder - one flat cream wash. Rolled, a brighter exposure lifts
   // the faint light by the full scale and the bright light less, approaching full scale without passing it (y s / (1 +
   // (s - 1) y)), so the dust keeps its contrast; a darker exposure stays the plain scale. At exposure 0 nothing moves.
+  // S117 (D): the Milky Way 1 -> 0.5 - at 1 the slider had a third of its old brightening (+2: mean +0.04 against
+  // +0.10 rolled off nowhere); at 0.5 about two thirds (+0.07), its lanes still brown at +3 (the clouds' cores whiter).
+  // NGC 4414 kept at 1: at 0.5 its inner disc washes cream at +3 again (s117/d/sh_exp_ngc.png).
   {
-    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
+    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5, ngc_4414: 1 },
     about: "Above 0 exposure the brightness scale (the previous controls) rolled off toward full scale: 1 the faint light lifted by the whole scale and the bright light less, never past full scale, so a bright disc keeps its dust and does not wash cream; 0 the plain scale. At exposure 0 and below nothing moves. Illustrative (S116).",
   },
   {
     key: "expbloom", label: "bloom follows exposure", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
     about: "1: the bloom's threshold raised (and lowered) with the share of the exposure handed over, so the bloom blooms the same light at any exposure (scaled with it) instead of spreading from far more of the disc at +3 into a pale halo; 0 the threshold kept. At exposure 0 nothing moves. Illustrative (S116).",
+  },
+  // S117 (D): the pale lens round the Milky Way's bar is the bloom of the bar's added light, and mostly its two widest
+  // blurs: the bar is a large area far over the threshold (a ceiling on the light passed in did not separate it; a
+  // higher threshold neither), so it blooms through the wide mips into a plate a few hundred pixels across, where a
+  // cloud's edge, a star or a region blooms mostly through the narrow ones (afterBloom.ts setBloomWide).
+  {
+    key: "bloomwide", label: "bloom wide share", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0 },
+    about: "The share of the bloom's two widest blurs (the third's square root): below 1 a large bright area (a bar) lays a smaller, fainter plate round itself, while the narrow bloom of a cloud's edge, a star or a region is kept. 1 the bloom as three draws it. Illustrative (S117).",
   },
 ];
 
@@ -115,6 +126,8 @@ export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number
     uExpRoll: p.exproll ?? 0,
     // Not a uniform of the pass: HdrOutput's bloom threshold is divided by this (1 where the bloom does not follow).
     uExpBloom: (p.expbloom ?? 0) >= 0.5 ? 2 ** -handed : 1,
+    // Not a uniform of the pass either: the bloom's wide share (GalaxyView, afterBloom.ts).
+    uBloomWide: p.bloomwide ?? 1,
     uGain: 2 ** (p.gain ?? 0),
     uStretch: p.stretch ?? 30,
     uWhite: p.white ?? 1,
@@ -172,7 +185,7 @@ export const GRADE_FRAGMENT = /* glsl */ `
   uniform float uExpIn;
   uniform float uExpOut;
   uniform float uExpRoll;
-  uniform float uExpBloom; // read by the bloom's threshold (GalaxyView), not here
+  // (gradeUniforms' uExpBloom is no uniform of this pass: GalaxyView divides the bloom's threshold by it.)
   varying vec2 vUv;
   float gradeLum(vec3 c) { return dot(c, vec3(${LUMA.join(", ")})); }
   float gradeAsinh(float x) { return log(x + sqrt(x * x + 1.0)); }
