@@ -63,6 +63,18 @@ const MOVES: Move[] = [
         { template: "ngc_4414", label: "flocculent network: heaps: light", filter: "heaps: light", values: [1, 1.6, 1.3] },
       ].map((m) => ({ ...m, extra: true })) as Move[])
     : []),
+  // R117 (reviewer): S117's new controls - the wrap's least pitch (the skeleton: every arm plane), the bloom's wide share
+  // (the bloom pass), the bands' gaps and the inner whorl (uniforms; the gaps also re-place the sharp sparks, whose band
+  // level is read in JavaScript on the main thread), the sparks kept off the bands. Skipped where the build has none.
+  ...(process.env.R117_EXTRA === "1"
+    ? ([
+        { template: "milky_way", label: "arms: wrap's least pitch", filter: "wrap's least pitch", values: [10, 3, 6] },
+        { template: "milky_way", label: "grade: bloom wide share", filter: "bloom wide share", values: [0.5, 1, 0] },
+        { template: "ngc_4414", label: "flocculent network: dust bands: broken", filter: "dust bands: broken", values: [0.5, 0.1, 0.25] },
+        { template: "ngc_4414", label: "flocculent network: inner whorl: depth", filter: "inner whorl: depth", values: [1, 2, 0] },
+        { template: "ngc_4414", label: "flocculent network: sharp sparks off the dust bands", filter: "sharp sparks off the dust bands", values: [0, 0.5, 1] },
+      ].map((m) => ({ ...m, extra: true })) as Move[])
+    : []),
 ];
 
 const BOUND = Number(process.env.GALAXYGEN_ILL_STALL_MS ?? "Infinity");
@@ -109,7 +121,7 @@ const rebuilding = (page: Page) => page.getByRole("status").filter({ hasText: "r
 for (const template of ["milky_way", "ngc_4414"] as const) {
   test(`the illustrative sliders' stall on ${template}`, async ({ page }) => {
     // R116: the extra moves lengthen the Milky Way's run past the config's 600 s.
-    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1") test.setTimeout(1_500_000);
+    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1" || process.env.R117_EXTRA === "1") test.setTimeout(1_500_000);
     await page.addInitScript(
       ([lookKey, tuningKey]) => {
         localStorage.setItem(lookKey, "illustrative");
