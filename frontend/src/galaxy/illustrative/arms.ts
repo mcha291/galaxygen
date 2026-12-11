@@ -536,11 +536,11 @@ export const arms: IllFeature = {
       about: "A skeleton ridge's full width at half maximum, kpc (the lesser arms 0.85 of it, the spurs 0.7). Illustrative (S106).",
     },
     {
-      key: "skelouter", label: "arms' reach", min: 4, max: 30, step: 0.5, unit: "kpc", default: 18, perTemplate: { milky_way: 13.5},
+      key: "skelouter", label: "arms' reach", min: 4, max: 30, step: 0.5, unit: "kpc", default: 18, perTemplate: { milky_way: 15.5 },
       about: "Where the skeleton's major arms end, kpc (the lesser arms a little inside): the winding's extent. Illustrative (S106).",
     },
     {
-      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.15},
+      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.35 },
       about: "The outer share of each arm's length (in ln R) over which it fades and breaks into flecks. Illustrative (S106).",
     },
     {
@@ -676,11 +676,11 @@ export const arms: IllFeature = {
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
-      key: "skelwingwidth", label: "glow wing's width", min: 1, max: 12, step: 0.1, unit: "x ridge", default: 3, perTemplate: { milky_way: 6 },
+      key: "skelwingwidth", label: "glow wing's width", min: 1, max: 12, step: 0.1, unit: "x ridge", default: 3, perTemplate: { milky_way: 4 },
       about: "The glow's faint wing this many times the glow band's width (3 since S106): wider, with the band narrow, a broad soft lift of the disc beside a thin ribbon. Illustrative (S115).",
     },
     {
-      key: "skelwingin", label: "glow wing inside the arm", min: 0.05, max: 1, step: 0.01, unit: "x", default: 1, perTemplate: { milky_way: 0.3 },
+      key: "skelwingin", label: "glow wing inside the arm", min: 0.05, max: 1, step: 0.01, unit: "x", default: 1, perTemplate: { milky_way: 1 },
       about: "The wing on an arm's inner (the centre's) side this share as wide as on its outer side: below 1 the disc is lit outward from each ribbon and falls quickly to a darker zone inside it, as the goal's; 1 both sides alike. Illustrative (S115).",
     },
     {
@@ -796,7 +796,7 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 5 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 2.5 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
@@ -840,11 +840,11 @@ export const arms: IllFeature = {
       about: "The added bar's light from white toward cream by this share. Colour for appearance (S112).",
     },
     {
-      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 1.2 },
+      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 10 },
       about: "A brighter white-yellow core at the added bar's centre, this many times its body's light, falling as a gaussian of the outline's radius (the size below); 0 none. Illustrative (S112).",
     },
     {
-      key: "baraddcoresize", label: "added bar's core size", min: 0.05, max: 1, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.4 },
+      key: "baraddcoresize", label: "added bar's core size", min: 0.05, max: 1, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.25 },
       about: "The added bar's core's gaussian radius, in the outline's units (1 its edge). Illustrative (S112).",
     },
     {
@@ -939,15 +939,15 @@ export const arms: IllFeature = {
       about: "The radius the reach (above) starts at, kpc. Illustrative (S116).",
     },
     {
-      key: "outertint", label: "outer disc grey-lavender", min: 0, max: 1.5, step: 0.01, unit: "", default: 0,
+      key: "outertint", label: "outer disc grey-lavender", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1.5 },
       about: "The disc's starlight tinted toward a greyer lavender (less blue, a little warmer) by this share, rising smoothly from the radius below to the one after, so the outer haze and arms are not a saturated blue; 0 none. Illustrative (S118).",
     },
     {
-      key: "outertintfrom", label: "outer tint from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8,
+      key: "outertintfrom", label: "outer tint from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8, perTemplate: { milky_way: 7 },
       about: "Where the outer tint (above) begins, kpc. Illustrative (S118).",
     },
     {
-      key: "outertintto", label: "outer tint full at", min: 1, max: 30, step: 0.1, unit: "kpc", default: 16,
+      key: "outertintto", label: "outer tint full at", min: 1, max: 30, step: 0.1, unit: "kpc", default: 16, perTemplate: { milky_way: 14 },
       about: "Where the outer tint (above) is full, kpc. Illustrative (S118).",
     },
   ],
