@@ -41,7 +41,7 @@ bounded (no ring on a reroll), the disc at 0.8. 152. its bloom's wide blur nearl
 flecks. 156. its pink ragged blots, no large complexes. 157. its disc lit between the arms (arm contrast about 1.75
 against 1.83). 158. the sparkle's edge-on fade per point. 159. NGC 4414's dust warm brown, its bands unbroken.
 160. its points kept off the dust, still too few; the whorl off. 161. star sizes not achieved. 162. a reader after
-the merge and after the picks.
+the merge and after the picks. 163. more dust kept on the outer arcs. 164. the lanes job 2.7x dearer, NOT mended. 165. the held frame released on a steady view.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it

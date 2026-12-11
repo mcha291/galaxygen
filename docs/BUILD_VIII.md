@@ -311,6 +311,8 @@ restarted on another model rather than resumed into the same overload (D277).
 | 161 | Star sizes on the Milky Way | not achieved again: the field-star law (`sparklefield*`, off) blooms soft discs at the close stand; the brightest stars after the bloom, or a per-point size in FluxPoints, is next (D288) |
 | 162 | Independent readings | after the merge AND after the lead's picks, every session; the lead's last picks may go unread to the writer only when they answer the last reading by values (as at S117) (D288) |
 | 163 | The last pick, on the writer's reading | `lanes.outerRadius` 12.5 -> 14, `gaps` 0.5 -> 0.4 (8bf022a0): the flecks of ruling 155 had fixed the vine and the branches mainly by being much less dust - the close stand's fourth arc and the full frame's outer arcs had none; at these values the inner arcs carry more flecks and the bottom arc a few; the fourth arc still has almost none (its ribbon's light gates the ink): S118's (D288) |
+| 164 | The lanes job's cost, on the review's finding | NOT mended: the Milky Way's lanes worker job is about 2.7 times dearer than `main`'s (443, 449, 431 ms against 154, 167, 169) - the weave's filament every 100 pc of every lane (`lanes.weaveSpacing` 0.1 kpc); in the worker, so no stall; accepted for the close, to halve in S118 by a coarser spacing or a cheaper filament (D288) |
+| 165 | The held frame's release, on the review's finding | the reviewer's mend merged: the held copy is released after eight steady lit frames counted from 1 s into the hold as well as at a quarter of the old light or 8 s (ruling 154's hold had sat 8 s over a finished darker view and read the frame back every frame); a context lost during a hold is still not timed out (D288) |
 
 ## 5. What done means
 

@@ -21875,7 +21875,44 @@ contrast (now the photograph's) and the outer colour, and further on the inner c
 (22 against 97).**
 
 **The review.**
-PLACEHOLDER: the lead adds the review's paragraph when the reviewer hands back.
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer from `git archive` and
+compared the two builds. **No blocker.** *The physical look is `main`'s byte for byte* on every head it checked: on
+17eef5b0 38 of 38 stands (S116's 34 and this session's keys set under the physical look, azimuth 60, a zoom-in) and
+14 of 14 swap-path frames (illustrative to physical twice a template, A-B-A, a template switch then physical, three
+rerolls, physics only); on e11bf65b (lane B: `points.ts` is shared by both looks) 17 of 17 star-first and edge-on
+stands and 9 of 9 swap frames; on the closing head 8bf022a0 both physical look frames the baseline's bytes. Inside
+each build the frame after a template switch equals the fresh frame: the bloom's wide share is restored on switches.
+*The probes, head against `main`'s build*: the slider-stall probe passes on both, no map plane built on the main
+thread (the wrap's least-pitch slider 150 ms like the skeleton's other moves; the bloom's wide share and NGC 4414's
+new sliders 17 ms); the program probe passes on both; the four S108 probes pass on both; the remount warnings 0, 0,
+0 on the head against 0, 12, 12; the look-switch probe 0 dark on the head in every run against one dark sample on
+`main`'s build; the new blank-frame probe 0 dark frames in three runs of six switches on the head against 30 to 31 a
+run on `main`'s build. *One should-mend, mended by the reviewer and merged (730f6b36, 31458dfa)*: THE HELD FRAME
+(`frameHold.tsx`, ruling 154) was released only at a quarter of the OLD frame's light or after 8 s - a switch from
+the illustrative to the physical look at exposure −2 left the old picture over a finished view for 8.07 s on both
+templates (the view had drawn in 0.49 and 0.60 s) - and it read the frame back on the main thread every frame (545
+readbacks, 1.4 to 1.6 s). It now also releases after eight steady lit frames counted from 1 s into the hold (a first
+version without the 1 s floor flashed a partial frame for two or three frames at about 350 ms): that switch is held
+1.12 s. Not changed: a context lost during a hold is never timed out (the limit is checked inside rendered frames).
+*One should-mend left to the lead, NOT mended (ruling 164)*: THE MILKY WAY'S LANES JOB IS ABOUT 2.7 TIMES DEARER -
+443, 449, 431 ms on the head against 154, 167, 169 on `main`'s build: the weave puts a filament every 100 pc of
+every lane (`weaveSpacing` 0.1 kpc); it runs in the worker, so no stall. *Cost otherwise, quiet machine, three runs
+a side*: the arms job 0.92 to 0.95 s against 0.89 to 0.96, the sparkle job 0.72 to 0.77 s against 0.74 to 0.78; the
+march's GPU ms at the Milky Way's close stand 52.5 to 52.9 against 52.8 to 52.9, at NGC 4414's 142.6 to 147.9
+against 148.8 to 150.2, at the Milky Way's full stand about 9 % dearer on a noisy measure (105 to 115 against 97 to
+105); the held frame's copy about 6 ms in 5 s. *Low*: a crisp curved pale edge at the top left of the Milky Way's
+close stand (about x 70 to 150, y 105; faint in lane A's frame, absent from the baseline; the reviewer's guess, not
+isolated: the oval round the bar or the dark ring) - the seam two readers also named. *Notes*: the JavaScript twin
+of NGC 4414's bands (`arcLevelAt`) is tested against itself and string pins of the GLSL, never against the GLSL's
+output, and leaves out the near-side bias and the gaps (a mismatch can only misplace a spark); the re-signed
+`illFlocArcSet` has one caller, updated; no GLSL divide that can reach zero; every new default inside its range; the
+lead's `illMapJob.test.ts` edit still tests a real move; S116's ring on rerolls is GONE (three rerolls: no ring, an
+arm from each bar end - ruling 149 answered). *Its frames on the closing head with its mends, 36 stands*: nothing
+broken edge-on at 72 / 80 / 88, at 2x in or out, at 40 degrees more inclination, at azimuth 60 or at exposure −2 to
++3; the Milky Way's close frame broader ribbons with broken flecks of lane and a few dark chain stretches at the
+zoom-in. vitest serial 1040 passed 1 skipped. Its three commits are merged (the slider probe's new moves, the two
+held-frame mends); the lead ran the gates once more on the merged head. Not checked: a context lost during a hold;
+the cost on the reroll path.
 
 **The gates.**
 After the writer's reading one more pick was taken (8bf022a0, ruling 163: `lanes.outerRadius` 12.5 -> 14, `gaps` 0.5 ->
