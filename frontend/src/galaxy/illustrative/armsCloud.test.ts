@@ -36,6 +36,15 @@ describe("the arms' cloudlets and reach (S116 B)", () => {
     expect(g).toContain("illArmsShaped(rp) * illArmsBarLight(rp) * illArmsReachMul(rp)");
   });
 
+  it("keep off the drawn bar only when asked (S116 B2), through a prototype of the bar's outline radius", () => {
+    expect(cloudUniforms({}).illArmsCloudBar).toEqual([0, 1.5]);
+    expect(cloudUniforms({ cloudbar: 2, cloudbarreach: 0 }).illArmsCloudBar).toEqual([1, 0.1]);
+    const g = arms.glsl ?? "";
+    expect(g.indexOf("float illArmsCloudBarE(vec2 rp);")).toBeLessThan(g.indexOf("vec3 illArmsCloudMul(vec2 rp)"));
+    expect(g).toContain("float illArmsCloudBarE(vec2 rp) { return illArmsBarAdd.x > 0.0 ? illArmsBarAddE(rp) : 1e9; }");
+    for (const key of ["cloudbar", "cloudbarreach"]) expect(arms.controls.find((x) => x.key === key)?.perTemplate?.ngc_4414).toBeUndefined();
+  });
+
   it("fray, soften and let down the outer puffs only when asked (S116 B2)", () => {
     expect(cloudUniforms({}).illArmsCloudOut).toEqual([0, 0, 0, 0]);
     expect(cloudUniforms({ cloudfray: 0.4, cloudsoft: 3, cloudfall: -1, cloudout: 9 }).illArmsCloudOut).toEqual([0.4, 1, 0, 9]);

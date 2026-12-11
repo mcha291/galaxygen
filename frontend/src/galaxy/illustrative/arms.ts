@@ -784,15 +784,15 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 10 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 3.5 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.85 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1.1 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
-      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.7 },
+      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.58 },
       about: "The added bar's axis ratio as a multiple of the published bar_axis_ratio. Illustrative (S112).",
     },
     {
@@ -820,7 +820,7 @@ export const arms: IllFeature = {
       about: "The rounded body's outline as a superellipse of this exponent: 2 an ellipse, higher a fuller, boxier oval, lower a lens. Illustrative (S116).",
     },
     {
-      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.1 },
+      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.05 },
       about: "The rounded body's edge: its light falls from the flat top to nothing over about four times this share of the outline's radius about the outline (a logistic fall): low a crisp edge, high a soft glow. Illustrative (S116).",
     },
     {
@@ -909,6 +909,14 @@ export const arms: IllFeature = {
     {
       key: "cloudout", label: "outer cloudlets from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 0, perTemplate: { milky_way: 9 },
       about: "The radius, kpc, from which the fray, the soft edge and the fall above are full (ramping in from 0.6 of it); 0 everywhere. Illustrative (S116).",
+    },
+    {
+      key: "cloudbar", label: "cloudlets off the bar", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The cloudlets faded by this share inside the reach below of the drawn bar (arms.baradd's outline), so no puff on an arm's foot lies over the bar's bright end as a pale smear; 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudbarreach", label: "cloudlets off the bar: reach", min: 0.5, max: 4, step: 0.05, unit: "× outline", default: 1.5, perTemplate: { milky_way: 2 },
+      about: "The drawn bar's outline radius (1 its outline) inside which the cloudlets are gone, fading in from 0.75 of it. Illustrative (S116).",
     },
     {
       key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
@@ -1064,6 +1072,10 @@ export const arms: IllFeature = {
   uniform float illArmsCloudGrain;
   // S116 (B2): x the fray, y the soft edge, z the fall, w the radius they are full from (kpc; 0 everywhere).
   uniform vec4 illArmsCloudOut;
+  // S116 (B2): x the share faded off the drawn bar, y the bar's outline radius it is gone inside (from 0.75 of it).
+  uniform vec2 illArmsCloudBar;
+  // (A prototype: the added bar's outline radius at rp, 1e9 without it - defined below with the bar's glow.)
+  float illArmsCloudBarE(vec2 rp);
   // (A prototype: the lanes' ink shape, defined in lanes.ts's GLSL before this feature's.)
   float illLanesShape(vec2 rp);
   float illArmsCloudHash(ivec2 p) {
@@ -1106,6 +1118,9 @@ export const arms: IllFeature = {
     } else {
       c = smoothstep(illArmsCloud.w, illArmsCloud.w + 0.33 * (1.0 - illArmsCloud.w), b * b) * min(1.0, illArmsFade(rp.x));
     }
+    // S116 (B2): kept off the drawn bar's reach (a puff on an arm's foot over the bar's bright end read as a white
+    // smear tied to no arm).
+    if (illArmsCloudBar.x > 0.0 && c > 0.0) c *= 1.0 - illArmsCloudBar.x * (1.0 - smoothstep(0.75 * illArmsCloudBar.y, illArmsCloudBar.y, illArmsCloudBarE(rp)));
     if (c <= 0.0) return m;
     // Three sizes of puff, each its own threshold, summed: big soft cloudlets, middling ones, small knots on them.
     float n1 = illArmsCloudNoise(xy);
@@ -1149,6 +1164,7 @@ export const arms: IllFeature = {
     float n = illArmsBarAddShape.x;
     return pow(pow(X, n) + pow(Y, n), 1.0 / n);
   }
+  float illArmsCloudBarE(vec2 rp) { return illArmsBarAdd.x > 0.0 ? illArmsBarAddE(rp) : 1e9; }
   // S113 (A, the bar's hard straight edge): illArmsBarAddSide - x the profile's power ACROSS the bar (0: the S112
   // profile, one power of the outline's radius - at 8 a flat body cut off along the outline, a hard straight flank
   // against the dark ground), y the tip's least width (a share of the body's). Above 0 the body is
@@ -1377,6 +1393,7 @@ export function cloudUniforms(p: IllParams) {
     illArmsCloudSeed: [((seed * 37.17) % 97) + 11.3, ((seed * 53.91) % 89) + 5.7] as [number, number],
     illArmsCloudGrain: Math.min(1, Math.max(0, p.cloudgrain ?? 0)),
     // S116 (B2): the outer puffs' fray, soft edge and fall, and the radius they are full from (all 0: as B left them).
+    illArmsCloudBar: [Math.min(1, Math.max(0, p.cloudbar ?? 0)), Math.max(0.1, p.cloudbarreach ?? 1.5)] as [number, number],
     illArmsCloudOut: [Math.max(0, p.cloudfray ?? 0), Math.min(1, Math.max(0, p.cloudsoft ?? 0)), Math.min(1, Math.max(0, p.cloudfall ?? 0)), Math.max(0, p.cloudout ?? 0)] as [number, number, number, number],
     illArmsReach: [Math.max(0, p.reach ?? 0), Math.max(0.5, p.reachfrom ?? 4)] as [number, number],
   };

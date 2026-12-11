@@ -210,7 +210,8 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
   );
   const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
   const p = { ...illDefaults("milky_way") } as Record<string, number>;
-  const local = Object.fromEntries(knots.controls.map((c) => [c.key, p[illKey(knots, c)]]));
+  // (S116 B2: the structure is checked with the bar ends as S106 laid them; barEndLoose has its own test below.)
+  const local = { ...Object.fromEntries(knots.controls.map((c) => [c.key, p[illKey(knots, c)]])), barEndLoose: 1 };
 
   it("is the Milky Way's default and not NGC 4414's", () => {
     expect(illDefaults("milky_way")["knots.place"]).toBe(1);
@@ -293,6 +294,7 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
   it("S116 (B2): loosens a bar end's complex only when asked (barEndLoose 1 the same placement)", () => {
     const a = placeOnSkeleton(sk, local);
     expect(placeOnSkeleton(sk, { ...local, barEndLoose: 1 })).toEqual(a);
+    expect(p["knots.barEndLoose"]).toBe(2.5);
     const loose = placeOnSkeleton(sk, { ...local, barEndLoose: 2.5 });
     // (The draws are kept; a few bunches near the ends are kept or dropped by the wider members' gaps.)
     expect(Math.abs(loose.length - a.length)).toBeLessThan(0.02 * a.length);
