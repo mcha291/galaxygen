@@ -285,7 +285,7 @@ describe("the exposure's roll-off and the bloom's threshold (S116)", () => {
   it("is on for both templates, and moves nothing at exposure 0", () => {
     expect(ngc.exproll).toBe(1);
     expect(ngc.expbloom).toBe(1);
-    expect(mw.exproll).toBe(1);
+    expect(mw.exproll).toBe(0.5); // S117 (D): half rolled, the slider brighter again
     expect(mw.expbloom).toBe(1);
     const off = { ...ngc, exproll: 0, expbloom: 0 };
     for (const L of [1e-4, 0.01, 0.3, 3]) expect(gradeTone(L, ngc, 0)).toBe(gradeTone(L, off, 0));

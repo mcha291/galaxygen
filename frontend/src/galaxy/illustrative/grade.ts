@@ -89,8 +89,11 @@ const CONTROLS: readonly IllControl[] = [
   // whole inner disc, its dust lanes too, into the shoulder - one flat cream wash. Rolled, a brighter exposure lifts
   // the faint light by the full scale and the bright light less, approaching full scale without passing it (y s / (1 +
   // (s - 1) y)), so the dust keeps its contrast; a darker exposure stays the plain scale. At exposure 0 nothing moves.
+  // S117 (D): the Milky Way 1 -> 0.5 - at 1 the slider had a third of its old brightening (+2: mean +0.04 against
+  // +0.10 rolled off nowhere); at 0.5 about two thirds (+0.07), its lanes still brown at +3 (the clouds' cores whiter).
+  // NGC 4414 kept at 1: at 0.5 its inner disc washes cream at +3 again (s117/d/sh_exp_ngc.png).
   {
-    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
+    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5, ngc_4414: 1 },
     about: "Above 0 exposure the brightness scale (the previous controls) rolled off toward full scale: 1 the faint light lifted by the whole scale and the bright light less, never past full scale, so a bright disc keeps its dust and does not wash cream; 0 the plain scale. At exposure 0 and below nothing moves. Illustrative (S116).",
   },
   {
