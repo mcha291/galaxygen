@@ -268,7 +268,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.45, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.55, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -672,7 +672,7 @@ export const arms: IllFeature = {
       about: "Above 0, a spur's pitch as about this multiple of its arm's (near 1.3 it runs on beside the arm, a fork; high it stands off as a spike); 0 two to three times, as before. Illustrative (S113).",
     },
     {
-      key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.25},
+      key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.35},
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
@@ -684,7 +684,7 @@ export const arms: IllFeature = {
       about: "The wing on an arm's inner (the centre's) side this share as wide as on its outer side: below 1 the disc is lit outward from each ribbon and falls quickly to a darker zone inside it, as the goal's; 1 both sides alike. Illustrative (S115).",
     },
     {
-      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.65 },
+      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.8 },
       about: "The arms' glow drawn this many times the skeleton's ridge width (the lanes and the pink regions keep the ridge's own): above 1 a broad soft band under the grain. Illustrative (S112).",
     },
     {
