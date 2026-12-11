@@ -138,6 +138,72 @@ export interface SkeletonParams {
   spurLength?: number;
   /** S113 (A): a spur's pitch as about this multiple of the arm's (0.85-1.15 of it by the seed); absent or 0: 2 to 3 times, as before. */
   spurOpen?: number;
+  /**
+   * S116 (A, the first arm close round the bar): each major wound this many EXTRA turns at most near the bar - it
+   * leaves the bar's tip at its own place, runs round the bar at a low pitch (the extra winding rising to its peak at
+   * `wrapPeak` of the way out), then opens more steeply and is back on its own winding (every phase as without it) at
+   * `wrapOut` times its start radius: the outer arms are not moved. The lessers (laid evenly between the majors) follow.
+   * Absent or 0 none.
+   */
+  wrap?: number;
+  /** S116 (A): where the wrap's extra winding is gone, times the majors' start radius (above 1.2). */
+  wrapOut?: number;
+  /** S116 (A): where the extra winding peaks, a share (0.1-0.7) of the way out in ln R from the start to wrapOut. */
+  wrapPeak?: number;
+  /** S116 (A): the share of the wrap the lessers laid evenly between the majors follow (1, absent: all; 0 they keep their places). */
+  wrapLessers?: number;
+}
+
+/**
+ * S116 (A): the wrap's extra winding at the share t of its span (0 at both ends, 1 at its peak tau): a parabola rising
+ * from the start with a slope (the arm turns low at once), a smootherstep back to 0 (no kink where it ends).
+ */
+export function wrapShape(t: number, tau: number): number {
+  if (t <= 0 || t >= 1) return 0;
+  if (t < tau) {
+    const a = 1 - t / tau;
+    return 1 - a * a;
+  }
+  const s = (t - tau) / (1 - tau);
+  return 1 - s * s * (3 - 2 * s);
+}
+
+/** wrapShape's slope in t. */
+function wrapSlope(t: number, tau: number): number {
+  if (t <= 0 || t >= 1) return 0;
+  if (t < tau) return (2 * (1 - t / tau)) / tau;
+  const s = (t - tau) / (1 - tau);
+  return (-6 * s * (1 - s)) / (1 - tau);
+}
+
+/** The least d(phi)/d(ln R) a wrapped arm keeps (its pitch at most about 50 degrees where it opens). */
+const WRAP_MIN_WIND = 1 / Math.tan((50 * Math.PI) / 180);
+
+/**
+ * S116 (A): a major wound `turns` extra turns at most (SkeletonParams.wrap): its phase moved by sense * W b(t) (t the
+ * share of the ln R span from its start to `out` times it), its pitch table by the winding's slope, W held so the arm
+ * never opens past about 50 degrees. Exported for the tests.
+ */
+export function wrapArm(a: SkelArm, sense: number, turns: number, out: number, peak: number): void {
+  const U = Math.log(Math.max(1.2, out));
+  const tau = Math.min(0.7, Math.max(0.1, peak));
+  let W = TAU * Math.max(0, turns);
+  if (!(W > 0)) return;
+  // The steepest fall of the extra winding is -1.5 / (1 - tau) / U per ln R times W: kept above the arm's own.
+  for (let i = 0; i < a.n; i++) {
+    const u = i * a.dlnR;
+    if (u >= U) break;
+    const fall = -wrapSlope(u / U, tau) / U;
+    if (fall > 0) W = Math.min(W, (1 / a.tanp[i] - WRAP_MIN_WIND) / fall);
+  }
+  W = Math.max(0, W);
+  for (let i = 0; i < a.n; i++) {
+    const u = i * a.dlnR;
+    if (u >= U) break;
+    const t = u / U;
+    a.phi[i] += sense * W * wrapShape(t, tau);
+    a.tanp[i] = 1 / Math.max(WRAP_MIN_WIND, 1 / a.tanp[i] + (W * wrapSlope(t, tau)) / U);
+  }
 }
 
 /** S109 (A2): the skeleton's oval round the bar (SkeletonParams.oval): the bar's angle, the squash q, its two radii, kpc. */
@@ -536,6 +602,7 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
       : open < 0
         ? (lnR: number, turned = 0): number => pitchAt(lnR) * (1 + open * Math.exp(-((turned / hugTurn) ** 2)))
         : pitchAt;
+  const evenRefs: SkelArm[] = [];
   for (let k = 0; k < 2; k++) {
     const major = tabulate("major", r0, r1, phiA + k * Math.PI, pitchDeg, sense, 1, p.width, p, laneKey(p.seed, 1, k, 0), open < 0 ? 0.01 : 0.04, majorPitchAt);
     if (open < 0) {
@@ -545,9 +612,17 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
       major.rayRing = sampleAtTurn(turned, Math.min(last, 2 * hugTurn));
       major.rayEnd = sampleAtTurn(turned, Math.min(last, 2 * hugTurn + Math.PI / 2));
     }
+    if ((p.wrap ?? 0) > 0) {
+      // (The lessers are laid between the majors as they were before the wrap by 1 - wrapLessers: a copy kept.)
+      const follow = Math.min(1, Math.max(0, p.wrapLessers ?? 1));
+      const before = follow < 1 ? Float64Array.from(major.phi) : null;
+      wrapArm(major, sense, p.wrap ?? 0, p.wrapOut ?? 3, p.wrapPeak ?? 0.3);
+      if (before) evenRefs.push({ ...major, phi: before.map((v, i) => v + follow * (major.phi[i] - v)) });
+    }
     if ((p.tipSwell ?? 0) > 0) swellTip(major, sense, p.tipSwell ?? 0, p.tipTurns ?? 0.5);
     arms.push(major);
   }
+  const [ref0, ref1] = evenRefs.length === 2 ? evenRefs : [arms[0], arms[1]];
   // The lesser arms: between the majors in the log-spiral phase, nudged to the pieces' strongest phase near there.
   const lesser = Math.max(0, Math.min(4, Math.round(p.lesser)));
   const psiA = phiA - (sense * Math.log(r0)) / tanp;
@@ -579,7 +654,7 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
     // (With a growing pitch the phase is carried from the majors' start to the lesser start along the same winding.)
     const phiL = grow > 0 ? best + (sense * lnRef) / tanp + sense * windingTo(lnRef, Math.log(rL), tanp, pitchAt) : best + (sense * Math.log(rL)) / tanp;
     const arm = tabulate("lesser", rL, Math.max(rL * 1.2, r1 * (p.lesserReach ?? LESSER_REACH)), phiL, pitchDeg, sense, p.lesserLevel, p.width * (p.lesserWidth ?? 0.85), p, laneKey(p.seed, 2, k, 0), 0.12, pitchAt);
-    if (even > 0) evenOut(arm, arms[0], arms[1], slot(k), best - nominal, even, sense);
+    if (even > 0) evenOut(arm, ref0, ref1, slot(k), best - nominal, even, sense);
     arms.push(arm);
   }
   // The spurs: off the arms' outer sides at seeded places, more open than the arm, short.

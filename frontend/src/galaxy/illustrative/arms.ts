@@ -576,6 +576,22 @@ export const arms: IllFeature = {
       about: "...and gone from this many bar half-lengths on, smoothly between. Illustrative (S109).",
     },
     {
+      key: "skelwrap", label: "arms wrap the bar", min: 0, max: 0.6, step: 0.005, unit: "turn", default: 0,
+      about: "Each major arm wound up to this many EXTRA turns near the bar: it leaves the bar's tip where it did, runs close round the bar at a low pitch, then opens more steeply and is back on its own winding by the radius below - the arms beyond it, and the lesser arms' places between the majors, as without it (the lessers near the bar follow the majors). Held so no arm opens past about 50 degrees. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "skelwrapout", label: "wrap gone at", min: 1.3, max: 6, step: 0.05, unit: "× start", default: 3,
+      about: "The radius, times the major arms' start, by which the wrap above is undone (the arm back on its own winding): nearer, a sharper opening after the wrap. Illustrative (S116).",
+    },
+    {
+      key: "skelwrappeak", label: "wrap's peak", min: 0.1, max: 0.7, step: 0.01, unit: "", default: 0.3,
+      about: "Where, as a share of the way out (in ln R) from the arms' start to the radius above, the extra winding peaks: low, the arm turns round the bar at once and opens early; high, it hugs longer. Illustrative (S116).",
+    },
+    {
+      key: "skelwraplesser", label: "lessers follow the wrap", min: 0, max: 1, step: 0.01, unit: "", default: 1,
+      about: "The share of the wrap above that the lesser arms (laid evenly between the majors, skeleven) follow: 1 they wind with the majors (the inner pattern twisted whole, the lessers crowded against the majors round the bar and spread where they open); 0 they keep their places and only the majors wrap. Illustrative (S116).",
+    },
+    {
       key: "skelpatch", label: "patchy arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.85},
       about: "Each arm's glow and grain modulated along it by a fixed noise of the viewer's own (the wavelength below): bright clumps and thin stretches; 0 an even arm. Illustrative (S107).",
     },
