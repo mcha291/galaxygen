@@ -317,6 +317,20 @@ describe("the wrap round the bar (S116 A, arms.skelwrap)", () => {
   it("is absent at 0: the arms' parameters carry no key", () => {
     expect("wrap" in skeletonParamsOf({ skelwrap: 0 })).toBe(false);
     expect(skeletonParamsOf({ skelwrap: 0.2 }).wrap).toBe(0.2);
+    expect("wrapFloor" in skeletonParamsOf({ skelwrap: 0.2 })).toBe(false);
+    expect(skeletonParamsOf({ skelwrap: 0.2, skelwrapfloor: 6 }).wrapFloor).toBe(6);
+  });
+  it("with a floor (S117 A, arms.skelwrapfloor) never winds a major below that pitch: no ring round the bar", () => {
+    const loose = buildSkeleton({ pieces, bar }, { ...base, wrap: 0.5, wrapOut: 1.6, wrapPeak: 0.7 });
+    const held = buildSkeleton({ pieces, bar }, { ...base, wrap: 0.5, wrapOut: 1.6, wrapPeak: 0.7, wrapFloor: 10 });
+    const least = (a: { n: number; tanp: Float64Array }) => Math.min(...Array.from(a.tanp));
+    expect(least(loose.arms[0])).toBeLessThan(Math.tan((10 * Math.PI) / 180));
+    expect(least(held.arms[0])).toBeGreaterThan(Math.tan((9.95 * Math.PI) / 180));
+    // It still starts at the bar's tip and still winds more than the plain arm near the bar.
+    const plain = buildSkeleton({ pieces, bar }, base);
+    expect(held.arms[0].phi[0]).toBeCloseTo(plain.arms[0].phi[0], 12);
+    const i = Math.round(Math.log(1.3) / held.arms[0].dlnR);
+    expect((held.arms[0].phi[i] - plain.arms[0].phi[i]) * held.sense).toBeGreaterThan(0.05);
   });
 });
 
