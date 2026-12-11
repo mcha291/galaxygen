@@ -206,6 +206,23 @@ for (const capture of captures()) {
         };
       }
     });
+    // S116 (D): GALAXYGEN_NO_FLOAT=1 - a browser without float colour buffers: WebGL2's EXT_color_buffer_float and
+    // EXT_color_buffer_half_float (and EXT_float_blend) are not offered, so no float or half-float target is renderable
+    // (WebGL2 enables rendering to them only through those extensions). How the viewer looks where they are missing.
+    if (process.env.GALAXYGEN_NO_FLOAT === "1")
+      await page.addInitScript(() => {
+        const hidden = ["EXT_color_buffer_float", "EXT_color_buffer_half_float", "EXT_float_blend"];
+        for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+          const get = proto.getExtension;
+          proto.getExtension = function (this: WebGLRenderingContext, name: string) {
+            return hidden.includes(name) ? null : (get as (this: WebGLRenderingContext, n: string) => unknown).call(this, name);
+          } as typeof proto.getExtension;
+          const list = proto.getSupportedExtensions;
+          proto.getSupportedExtensions = function (this: WebGLRenderingContext) {
+            return (list.call(this) ?? []).filter((n) => !hidden.includes(n));
+          };
+        }
+      });
     await page.setViewportSize(CHOOSING_VIEWPORT);
     // The browser's look and this template's tuning under it, before the page loads: the look's defaults ("{}"), or the
     // combination over them (stored as the app stores a diff, read through its own sanitize).

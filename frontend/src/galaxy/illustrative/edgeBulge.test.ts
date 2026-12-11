@@ -78,7 +78,9 @@ describe("the exposure as brightness (S114)", () => {
     const c: [number, number, number] = [0.3, 0.2, 0.1];
     expect(gradeColor(c, p, 0)).toEqual(gradeColor(c, p));
     expect(GRADE_FRAGMENT).toContain("if (uExpIn != 1.0) c *= uExpIn;");
-    expect(GRADE_FRAGMENT).toContain("if (uExpOut != 1.0) y *= uExpOut;");
+    // S116: the scale guarded the same way, now with its roll-off inside (grade.exproll)
+    expect(GRADE_FRAGMENT).toContain("if (uExpOut != 1.0) {");
+    expect(GRADE_FRAGMENT).toContain("float lin = y * uExpOut;");
     expect(gradeUniforms(p, 0).uBlack).toBe(0.18);
   });
 

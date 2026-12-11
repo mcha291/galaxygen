@@ -418,6 +418,7 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
   // The Tuning panel's bloom and tone curve, set in place: the pass reads its numbers at each render, and
   // the output pass rebuilds its tone curve when the renderer's changes.
   const { bloomStrength, bloomRadius, bloomThreshold, toneMapping } = tuning;
+  const expBloom = grade?.uExpBloom;
   useEffect(() => {
     // The pass is read from the composer that renders, not kept in a ref filled inside the memo: in development
     // React builds a memo twice and keeps one, so a ref set there could hold the discarded composer's pass and the
@@ -426,8 +427,10 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     if (!pass) return;
     pass.strength = bloomStrength;
     pass.radius = bloomRadius;
-    pass.threshold = bloomThreshold;
-  }, [composer, bloomStrength, bloomRadius, bloomThreshold]);
+    // S116 (D): under the illustrative look the grade may ask the threshold to follow the exposure it hands over
+    // (grade.expbloom; uExpBloom 1 otherwise and at exposure 0), so the same light blooms at every exposure.
+    pass.threshold = bloomThreshold / (expBloom ?? 1);
+  }, [composer, bloomStrength, bloomRadius, bloomThreshold, expBloom]);
   useEffect(() => {
     gl.toneMapping = graded ? NoToneMapping : TONE_MAPPINGS[toneMapping];
   }, [gl, composer, toneMapping, graded]);

@@ -38,7 +38,7 @@ import type { IllControl } from "./feature";
 
 export const HEAP_CONTROLS: IllControl[] = [
   { key: "heap", label: "heaps: light", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { ngc_4414: 1.3 }, about: "S116: the light of a heap's body over the ground between heaps (a multiplier of 1 plus this, before its lumps and level); 0 with the heaps' dust at 0: no heaps. NGC 4414's rounded cream heaps. Illustrative." },
-  { key: "heapDust", label: "heaps: dust between", min: 0, max: 3, step: 0.01, unit: "threads", default: 0, perTemplate: { ngc_4414: 0.15 }, about: "The dust left where no heap reaches, at the middle of a wide pool, in threads of the network's depth; a narrow gap carries a share of it by its width. Illustrative." },
+  { key: "heapDust", label: "heaps: dust between", min: 0, max: 3, step: 0.01, unit: "threads", default: 0, perTemplate: { ngc_4414: 0.08 }, about: "The dust left where no heap reaches, at the middle of a wide pool, in threads of the network's depth; a narrow gap carries a share of it by its width. Illustrative." },
   { key: "heapCell", label: "heaps: gathering size", min: 100, max: 1500, step: 10, unit: "pc", default: 300, about: "The size of the gatherings of heaps (the largest level, never drawn itself), parsecs; the heaps are a share of it. Illustrative." },
   { key: "heapRatio", label: "heaps: size ratio", min: 0.3, max: 0.7, step: 0.01, unit: "×", default: 0.5, about: "Each finer level's size over the last's: the heaps over their gatherings, the lumps over the heaps. Illustrative." },
   { key: "heapStretch", label: "heaps: stretch", min: 1, max: 1.5, step: 0.01, unit: "×", default: 1.15, about: "A heap's length along the spiral over its width (the lumps on it are round). Illustrative." },
@@ -55,10 +55,10 @@ export const HEAP_CONTROLS: IllControl[] = [
   { key: "heapLump", label: "heaps: lumps", min: 0, max: 2.5, step: 0.05, unit: "×", default: 1, about: "How much a heap's top swells in soft round lumps of its three sizes; 0 a flat top. Illustrative." },
   { key: "heapGlow", label: "heaps: gathering glow", min: 0, max: 4, step: 0.05, unit: "×", default: 1.1, about: "A soft glow of the whole gathering (over its level), under the heaps. Illustrative." },
   { key: "heapRich", label: "heaps: brighter gathered", min: 0, max: 2, step: 0.05, unit: "×", default: 1, about: "How much brighter a heap is in a gathering than outside one. Illustrative." },
-  { key: "heapLevel", label: "heaps: level", min: 0, max: 1, step: 0.01, unit: "", default: 0.2, about: "What is taken off the heaps' light so the disc keeps its mean brightness (the heaps' mean lift). Illustrative." },
+  { key: "heapLevel", label: "heaps: level", min: 0, max: 1, step: 0.01, unit: "", default: 0.2, perTemplate: { ngc_4414: 0.12 }, about: "What is taken off the heaps' light so the disc keeps its mean brightness (the heaps' mean lift). Illustrative." },
   { key: "heapWhite", label: "heaps: white tops", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "How far a heap's lit top goes from the disc's own colour toward a blue-white. Colour for appearance." },
   { key: "heapFrom", label: "heaps: from", min: 0, max: 6, step: 0.05, unit: "kpc", default: 1.5, about: "The radius the heaps are full from (none inside half of it): a smooth nucleus. Illustrative." },
-  { key: "heapTo", label: "heaps: to", min: 3, max: 14, step: 0.1, unit: "kpc", default: 10, about: "The radius the heaps are gone by (fading over its outer third). Illustrative." },
+  { key: "heapTo", label: "heaps: to", min: 3, max: 14, step: 0.1, unit: "kpc", default: 10, perTemplate: { ngc_4414: 7 }, about: "The radius the heaps are gone by (fading over its outer third). Illustrative." },
   { key: "heapLimit", label: "heaps: finest drawn", min: 0.5, max: 8, step: 0.1, unit: "px", default: 2.5, about: "A level whose spacing is under this many pixels is not drawn (fading in over the next factor of two): no sub-pixel sand at the full frame. Illustrative." },
 ];
 
