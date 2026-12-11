@@ -168,7 +168,6 @@ export function GalaxyView({
         gl={galaxyRenderer} // alpha and antialias, three's shader checks off in a production build (renderer.ts, S80)
         frameloop={context.lost ? "never" : "always"} // no frame while the context is lost (T13): nothing marched is recorded as drawn
       >
-        <LinksSettled />
         <ContextGuard onChange={setContext} />
         {rolled ? <RollAfterOrbit roll={rolled} /> : null}
         {children}
@@ -196,50 +195,6 @@ export function GalaxyView({
 }
 
 const NOT_LOST = { lost: false, redrawing: false } as const;
-
-/** KHR_parallel_shader_compile's query: whether a program's link has finished (never blocks). */
-const COMPLETION_STATUS_KHR = 0x91b1;
-
-/**
- * S116 (D, ruling 122): the remount probe's "glGetProgramiv: Program object expected" warnings. With
- * KHR_parallel_shader_compile a program links in the GPU process's background; a program DELETED while its link is still
- * pending - by a material's dispose at the canvas's unmount, or by the context's loss 500 ms later (react-three-fiber's
- * unmount), which deletes every program left - is then queried by the browser itself, once per program (no call from
- * the page is invalid: S107's wrapper). A look or stand change made while the canvas's programs were still linking
- * (a toggle within a second or so of the last) left that burst. Mounted first in the canvas so its cleanup runs before
- * any other's: at the unmount each program still linking is asked its LINK_STATUS, which waits for the link, so nothing
- * is deleted mid-link. It costs nothing when every link has finished (one non-blocking query a program); otherwise the
- * main thread waits for the links left (`window.__galaxygenLinkSettle` keeps each wait, ms, for the probes).
- */
-export function settleLinks(renderer: {
-  getContext(): WebGLRenderingContext | WebGL2RenderingContext;
-  extensions: { has(name: string): boolean };
-  info: { programs?: readonly { program?: unknown }[] | null };
-}): number {
-  const ctx = renderer.getContext();
-  // Without the extension every link is finished when it is first used: nothing to wait for.
-  if (ctx.isContextLost() || !renderer.extensions.has("KHR_parallel_shader_compile")) return 0;
-  const t0 = performance.now();
-  for (const p of renderer.info.programs ?? []) {
-    const program = p.program as WebGLProgram | undefined;
-    if (!program) continue;
-    if (ctx.getProgramParameter(program, COMPLETION_STATUS_KHR) === false) ctx.getProgramParameter(program, ctx.LINK_STATUS);
-  }
-  return performance.now() - t0;
-}
-
-function LinksSettled() {
-  const gl = useThree((s) => s.gl);
-  useLayoutEffect(
-    () => () => {
-      const ms = settleLinks(gl);
-      const w = window as unknown as { __galaxygenLinkSettle?: number[] };
-      (w.__galaxygenLinkSettle ??= []).push(Math.round(ms * 10) / 10);
-    },
-    [gl],
-  );
-  return null;
-}
 
 /**
  * The illustrative roll (S108; framing.ts rollAfterLookAt): the camera's look-at followed by the turn about its line of
