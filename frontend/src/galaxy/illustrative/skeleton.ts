@@ -154,6 +154,11 @@ export interface SkeletonParams {
   wrapLessers?: number;
   /** S116 (A): the share of the extra winding kept beyond wrapOut (absent, 0: all undone - the outer arms unmoved; 1 the outer pattern turned by the whole wrap: at half a turn a two-armed skeleton on itself). */
   wrapKeep?: number;
+  /**
+   * S117 (A): the least pitch (degrees) a wrapped major keeps while it winds round the bar - the wrap's extra winding is
+   * cut to what this allows (absent or 0: no floor, as at S116). Bounds the wrap on a rerolled galaxy (a ring at S116).
+   */
+  wrapFloor?: number;
 }
 
 /**
@@ -187,18 +192,23 @@ const WRAP_MIN_WIND = 1 / Math.tan((50 * Math.PI) / 180);
  * share of the ln R span from its start to `out` times it), its pitch table by the winding's slope, W held so the arm
  * never opens past about 50 degrees. Exported for the tests.
  */
-export function wrapArm(a: SkelArm, sense: number, turns: number, out: number, peak: number, keep = 0): void {
+export function wrapArm(a: SkelArm, sense: number, turns: number, out: number, peak: number, keep = 0, floorDeg = 0): number {
   const U = Math.log(Math.max(1.2, out));
   const tau = Math.min(0.7, Math.max(0.1, peak));
   const k = Math.min(1, Math.max(0, keep));
   let W = TAU * Math.max(0, turns);
-  if (!(W > 0)) return;
+  if (!(W > 0)) return 0;
+  // S117 (A): the wrapped arm's pitch held at `floorDeg` at least (0 none): a rerolled galaxy's wrap wound its majors
+  // into a closed ring round the bar (the extra winding is a fixed number of turns over a fixed span of ln R, so its
+  // pitch fell to 2-3 degrees whatever the arm's own) - bounded by pitch, it is at most an arc along the bar's flank.
+  const most = floorDeg > 0 ? 1 / Math.tan((Math.min(45, floorDeg) * Math.PI) / 180) : Infinity;
   // The steepest fall of the extra winding is -1.5 (1 - keep) / (1 - tau) / U per ln R times W: kept above the arm's own.
   for (let i = 0; i < a.n; i++) {
     const u = i * a.dlnR;
     if (u >= U) break;
-    const fall = -wrapSlope(u / U, tau, k) / U;
-    if (fall > 0) W = Math.min(W, (1 / a.tanp[i] - WRAP_MIN_WIND) / fall);
+    const slope = wrapSlope(u / U, tau, k) / U;
+    if (slope < 0) W = Math.min(W, (1 / a.tanp[i] - WRAP_MIN_WIND) / -slope);
+    else if (slope > 0 && Number.isFinite(most)) W = Math.min(W, Math.max(0, most - 1 / a.tanp[i]) / slope);
   }
   W = Math.max(0, W);
   for (let i = 0; i < a.n; i++) {
@@ -207,6 +217,7 @@ export function wrapArm(a: SkelArm, sense: number, turns: number, out: number, p
     a.phi[i] += sense * W * wrapShape(t, tau, k);
     if (u < U) a.tanp[i] = 1 / Math.max(WRAP_MIN_WIND, 1 / a.tanp[i] + (W * wrapSlope(t, tau, k)) / U);
   }
+  return W;
 }
 
 /** S109 (A2): the skeleton's oval round the bar (SkeletonParams.oval): the bar's angle, the squash q, its two radii, kpc. */
@@ -622,7 +633,7 @@ export function buildSkeleton(g: SkeletonGeometry, params: Partial<SkeletonParam
       // (The lessers are laid between the majors as they were before the wrap by 1 - wrapLessers: a copy kept.)
       const follow = Math.min(1, Math.max(0, p.wrapLessers ?? 1));
       const before = follow < 1 ? Float64Array.from(major.phi) : null;
-      wrapArm(major, sense, p.wrap ?? 0, p.wrapOut ?? 3, p.wrapPeak ?? 0.3, p.wrapKeep ?? 0);
+      wrapArm(major, sense, p.wrap ?? 0, p.wrapOut ?? 3, p.wrapPeak ?? 0.3, p.wrapKeep ?? 0, p.wrapFloor ?? 0);
       if (before) evenRefs.push({ ...major, phi: before.map((v, i) => v + follow * (major.phi[i] - v)) });
     }
     if ((p.tipSwell ?? 0) > 0) swellTip(major, sense, p.tipSwell ?? 0, p.tipTurns ?? 0.5);
