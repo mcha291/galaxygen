@@ -37,7 +37,7 @@ import { ILL_MAP_CHANNELS, type IllControl, type IllFeature, type IllFrame, type
 import { type CloudShape, cloudsOf } from "./flocClouds";
 import { FLOC_ARRAYS, FLOC_MAP, type FlocShape, SHAPE_KEYS, buildFlocChannel, geometryOf } from "./flocMap";
 import { buildNetChannel } from "./flocNet";
-import { ARC_CONTROLS, ARC_GLSL, arcUniforms } from "./flocArcs";
+import { ARC_CONTROLS, ARC_GLSL, arcLevelAt, arcUniforms } from "./flocArcs";
 import { FINE_CONTROLS, FINE_GLSL, fineUniforms } from "./flocFine";
 import { HEAP_CONTROLS, HEAP_GLSL, heapUniforms } from "./flocHeap";
 import { SHINE_CONTROLS, SHINE_GLSL, shineUniforms } from "./flocShine";
@@ -335,6 +335,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "sparkVeil", label: "sharp sparks under the ink", min: 0, max: 2, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 2 }, about: "The share of the layer's ink veil (the dust drawn in front of the starlight) a sharp spark takes at its own place: 1 dimmed as the field there, 0 not at all. (S112) Illustrative." },
   { key: "sparkTint", label: "sharp sparks tinted by the ink", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 0.3 }, about: "The share of the ink veil's colour a sharp spark takes (with the share above): 1 reddened as the field there, 0 only dimmed by the veil's mean, its own blue-white kept. (S113) Illustrative." },
   { key: "sparkFade", label: "sharp sparks edge-on fade", min: 1, max: 8, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 1 }, about: "The grazing handover's weight on the sharp sparks taken to this power: 1 they fade with the field, more and they are gone well before the plane is edge-on (the 88 degree stand). (S113) Illustrative." },
+  { key: "sparkOffBands", label: "sharp sparks off the dust bands", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "How far the sharp sparks keep off the broad dust bands (flocArcs.ts, read in JavaScript at their place): 1 none on a band's body or its margin, 0 placed as the clouds say. (S117) Illustrative." },
   { key: "sparkHug", label: "sharp sparks on the clouds", min: 0, max: 6, step: 0.05, unit: "", default: 1, perTemplate: { ngc_4414: 4 }, about: "How closely the sharp sparks follow the star clouds' density: 0 evenly over their zone, 1 by the density, more only on the richest clouds. (S112) Illustrative." },
   { key: "sparkLean", label: "bright sparks on rich clouds", min: 0, max: 20, step: 0.1, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How strongly the brightest sharp sparks lean to the richest clouds; 0 brightness independent of place. (S112) Illustrative." },
   { key: "sparkWarm", label: "warm sharp sparks", min: 0, max: 1, step: 0.01, unit: "", default: 0.1, perTemplate: { ngc_4414: 0.1 }, about: "The share of the sharp sparks drawn as warm giants (orange-white); the rest blue-white young stars. (S112) Illustrative." },
@@ -481,6 +482,26 @@ export function cloudThin(p: IllParams): { key: number[]; thin: ((r: number) => 
     return 2 ** (-stops * (t * t * (3 - 2 * t)) ** curve);
   };
   return { key: [stops, from, to, curve], thin };
+}
+
+/**
+ * S117 (C): the broad dust bands' level at a face-on place (flocArcs.ts arcLevelAt, the GLSL's windings in JavaScript)
+ * for the sharp sparks' placement, and the values it is built from (the layer's memo key); null where the bands are off
+ * or the sparks are not kept off them.
+ */
+export function sparkBandsOf(p: IllParams): { key: number[]; level: ((x: number, y: number) => number) | null } {
+  const v = (k: string) => p[k] ?? DEFAULTS[k];
+  const off = Math.min(1, Math.max(0, v("sparkOffBands")));
+  const u = arcUniforms(v, v("style") >= 0.5);
+  if (!(off > 0) || !(u.illFlocAcA[0] > 0)) return { key: [0], level: null };
+  const rad = Math.PI / 180;
+  const sk = v("seed") === DEFAULTS.seed ? 0 : (37.17 * v("seed")) % 97;
+  const sw = v("seed") === DEFAULTS.seed ? 0 : 137.508 * v("seed") * rad;
+  const outer = Math.max(v("innerRadius") + 0.1, v("outerRadius"));
+  return {
+    key: [off, sk, sw, outer, ...Object.values(u).flat()],
+    level: (x: number, y: number) => off * arcLevelAt(u, sk, sw, outer, x, y),
+  };
 }
 
 /**

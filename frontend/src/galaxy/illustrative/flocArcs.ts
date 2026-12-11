@@ -55,6 +55,10 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepBreak", label: "dust bands: broken", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.25 }, about: "The share of a band's length and breadth opened into lit gaps: ragged holes of the size below cut through the band, the disc's light showing between the pieces (0 none). S117. Illustrative." },
   { key: "sweepBreakSize", label: "dust bands: gap size", min: 50, max: 3000, step: 10, unit: "pc", default: 450, about: "The size of the noise that opens the bands' gaps (a gap is about half of it across). S117. Illustrative." },
   { key: "sweepBreakSoft", label: "dust bands: gap edge", min: 0.02, max: 0.6, step: 0.01, default: 0.1, perTemplate: { ngc_4414: 0.3 }, about: "How soft a gap's edge is (in the gaps' noise): small a cut edge, large the band thinning gradually into the gap. S117. Illustrative." },
+  { key: "sweepWhorl", label: "inner whorl: depth", min: 0, max: 3, step: 0.01, default: 0, about: "A third set of bands round the nucleus - more windings, so finer and closer, at their own pitch - as a share of the bands' depth, inside the radius below (0 none). S117. Illustrative." },
+  { key: "sweepWhorlCount", label: "inner whorl: windings", min: 4, max: 40, step: 1, default: 22, about: "How many windings of the inner whorl a turn of the disc crosses (the bands' own count is 'a turn'). S117. Illustrative." },
+  { key: "sweepWhorlPitch", label: "inner whorl: pitch", min: 3, max: 45, step: 0.5, unit: "°", default: 12, about: "The inner whorl's pitch angle, degrees. S117. Illustrative." },
+  { key: "sweepWhorlTo", label: "inner whorl: to", min: 0.5, max: 10, step: 0.1, unit: "kpc", default: 3.5, about: "The inner whorl fades over the last 40 % of this radius to nothing at it (and starts from a fifth of it). S117. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
 ];
 
@@ -72,8 +76,105 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcF: [v("sweepGather"), v("sweepClouds"), Math.min(1, Math.max(0, v("sweepBreak"))), Math.max(v("sweepBreakSize"), 10) * 1e-3],
     illFlocAcG: [0, v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
+    illFlocAcJ: [on ? v("sweepWhorl") : 0, Math.max(2, Math.round(v("sweepWhorlCount"))), Math.tan(Math.min(45, Math.max(3, v("sweepWhorlPitch"))) * rad), Math.max(v("sweepWhorlTo"), 0.1)],
     illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), Math.max(v("sweepBreakSoft"), 0.02), 0, 0],
   };
+}
+
+// S117 (C): a JavaScript twin of the bands' PLACE (illFlocArcSet's windings, wander, pieces and widths - not their
+// ragged edge, gaps or knots), so what is placed in JavaScript (the sharp sparks) can keep off the dust bands. The
+// noises are the GLSL's own (floc.ts illFlocHash, flocShine.ts illFlocGrad / illFlocGN, illFlocArcN1); the GLSL runs
+// in float32, this in float64: a place within a hair of a lattice line may differ, which a band's margin covers.
+const fract = (x: number) => x - Math.floor(x);
+const smooth = (e0: number, e1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+/** floc.ts illFlocHash. */
+export function arcHash(px: number, py: number): number {
+  let x = fract(px * 0.1031);
+  let y = fract(py * 0.1031);
+  let z = fract(px * 0.1031);
+  const d = x * (y + 33.33) + y * (z + 33.33) + z * (x + 33.33);
+  x += d;
+  y += d;
+  z += d;
+  return fract((x + y) * z);
+}
+const grad = (cx: number, cy: number, fx: number, fy: number) => {
+  const a = 6.2831853 * arcHash(cx, cy);
+  return Math.cos(a) * fx + Math.sin(a) * fy;
+};
+/** flocShine.ts illFlocGN: gradient noise, about [-1, 1]. */
+export function arcGN(px: number, py: number): number {
+  const ix = Math.floor(px);
+  const iy = Math.floor(py);
+  const fx = px - ix;
+  const fy = py - iy;
+  const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+  const uy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const a = grad(ix, iy, fx, fy);
+  const b = grad(ix + 1, iy, fx - 1, fy);
+  const c = grad(ix, iy + 1, fx, fy - 1);
+  const d = grad(ix + 1, iy + 1, fx - 1, fy - 1);
+  const ab = a + (b - a) * ux;
+  const cd = c + (d - c) * ux;
+  return 1.41 * (ab + (cd - ab) * uy);
+}
+const n1 = (t: number, row: number) => {
+  const i = Math.floor(t);
+  let f = t - i;
+  f = f * f * (3 - 2 * f);
+  const a = arcHash(i, row);
+  return a + (arcHash(i + 1, row) - a) * f;
+};
+
+/**
+ * One set of windings at (r, phi) (kpc, radians in [0, 2 pi)): how far inside a band it stands, as illFlocArcSet's
+ * `s` (|offset| over the half-width; 0 on a band's middle) and the piece's presence there (0 a gap between pieces).
+ * u: arcUniforms' values; sk, sw: floc's seed offsets (illFlocScC z, w); outer: the plane style's ring (illFlocRingA w).
+ */
+export function arcSetAt(u: Record<string, number[]>, sk0: number, sw: number, outer: number, r0: number, phi: number, n: number, tp: number, k: number): { s: number; piece: number; amt: number } {
+  const none = { s: 1e9, piece: 0, amt: 0 };
+  const [A, B, D, E] = [u.illFlocAcA, u.illFlocAcB, u.illFlocAcD, u.illFlocAcE];
+  if (A[0] <= 0 || r0 >= outer) return none;
+  const r = Math.max(r0, 0.05);
+  const amt = smooth(0.5 * E[0], E[0], r) * (1 - smooth(0.67 * E[1], E[1], r));
+  if (amt <= 0) return none;
+  const sk = sk0 + k;
+  const x = r * Math.cos(phi) + sk;
+  const y = r * Math.sin(phi) + 0.61 * sk;
+  let v = (n * (Math.log(r + D[1]) / tp - phi + sw + 0.37 * k)) / 6.2831853;
+  const wx = x / B[1];
+  const wy = y / B[1];
+  v += B[0] * (0.65 * arcGN(wx + 71.3, wy + 4.9) + 0.35 * arcGN(2.3 * wx + 8.7, 2.3 * wy + 55.1));
+  const j = Math.floor(v);
+  const f = v - j - 0.5;
+  const turn = Math.floor(j / n);
+  const jm = j - n * turn;
+  const row = jm + 0.37 * sk;
+  const t = ((phi + 6.2831853 * turn) * B[2]) / 6.2831853 + 61 * arcHash(row, 3.3);
+  const pn = 0.75 * n1(t, row + 11) + 0.25 * n1(2.7 * t, row + 23);
+  const gl = B[3];
+  const piece = smooth(gl - 0.06, gl + 0.06, pn);
+  let hw = A[3] * (0.45 + 0.55 * smooth(gl, gl + 0.22, pn)) * (1 + E[2] * (1.6 * n1(0.6 * t + 9.1, row + 37) - 0.8));
+  hw = Math.max(hw, 0.02);
+  return { s: Math.abs(f) / hw, piece, amt };
+}
+
+/**
+ * The bands' level at face-on (x, y) kpc, in [0, 1]: 1 on a band's body out to `margin` half-widths, 0 from 0.7 more
+ * (the ragged edge reaches about 2, a margin the gaps' noise does not cover); the bands and their forks (by the forks' share), as illFlocArcs draws them.
+ */
+export function arcLevelAt(u: Record<string, number[]>, sk: number, sw: number, outer: number, x: number, y: number, margin = 1.1): number {
+  const r = Math.hypot(x, y);
+  let phi = Math.atan2(y, x);
+  if (phi < 0) phi += 2 * Math.PI;
+  const one = (q: { s: number; piece: number; amt: number }) => q.piece * Math.min(1, q.amt) * (1 - smooth(margin, margin + 0.7, q.s));
+  let level = one(arcSetAt(u, sk, sw, outer, r, phi, u.illFlocAcA[1], u.illFlocAcA[2], 0));
+  const fork = u.illFlocAcH[2];
+  if (fork > 0) level = Math.max(level, Math.min(fork, 1) * one(arcSetAt(u, sk, sw, outer, r, phi, u.illFlocAcH[3], u.illFlocAcI[0], 29)));
+  return level;
 }
 
 /**
@@ -98,6 +199,9 @@ export const ARC_GLSL = /* glsl */ `
   uniform vec4 illFlocAcG;
   uniform vec4 illFlocAcH;
   uniform vec4 illFlocAcI;
+  // S117 (C): J - the inner whorl: x its depth as a share of the bands' (0 none), y its windings a turn, z tan(its
+  // pitch), w its outer radius (kpc).
+  uniform vec4 illFlocAcJ;
   // Value noise along a line, in [0, 1] (row: which line).
   float illFlocArcN1(float t, float row) {
     float i = floor(t);
@@ -108,10 +212,11 @@ export const ARC_GLSL = /* glsl */ `
   // The bands at rp: x their depth in threads (before the feature's depth and ink), y a band's level in [0, 1] (its
   // body, for the star clouds), z how near a band's flank rp is (1 on a band and beside it, 0 mid-way between two
   // windings: where the finer dust is kept), w nothing.
-  vec4 illFlocArcSet(vec2 rp, float n, float tp, float k) {
+  vec4 illFlocArcSet(vec2 rp, float n, float tp, float k, float to) {
     if (illFlocAcA.x <= 0.0 || rp.x >= illFlocRingA.w) return vec4(0.0, 0.0, 1.0, 0.0);
     float r = max(rp.x, 0.05);
-    float amt = smoothstep(0.5 * illFlocAcE.x, illFlocAcE.x, r) * (1.0 - smoothstep(0.67 * illFlocAcE.y, illFlocAcE.y, r));
+    // to > 0: the inner whorl's own reach (from a fifth of it, gone at it) in place of the bands' from and to.
+    float amt = to > 0.0 ? smoothstep(0.1 * to, 0.2 * to, r) * (1.0 - smoothstep(0.6 * to, to, r)) : smoothstep(0.5 * illFlocAcE.x, illFlocAcE.x, r) * (1.0 - smoothstep(0.67 * illFlocAcE.y, illFlocAcE.y, r));
     if (amt <= 0.0) return vec4(0.0, 0.0, 1.0, 0.0);
     amt *= max(1.0 + illFlocAcD.z * cos(rp.y - illFlocRingB.w), 0.0);
     float sk = illFlocScC.z + k;
@@ -216,9 +321,17 @@ export const ARC_GLSL = /* glsl */ `
   // The bands and their forks (a second set of fewer windings at a steeper pitch, by its share: where it crosses the
   // first a band forks or two join): the deeper of the two, the nearer flank.
   vec4 illFlocArcs(vec2 rp) {
-    vec4 a = illFlocArcSet(rp, illFlocAcA.y, illFlocAcA.z, 0.0);
-    if (illFlocAcH.z <= 0.0 || illFlocAcA.x <= 0.0) return a;
-    vec4 b = illFlocArcSet(rp, illFlocAcH.w, illFlocAcI.x, 29.0);
-    return vec4(max(a.x, illFlocAcH.z * b.x), max(a.y, min(illFlocAcH.z, 1.0) * b.y), max(a.z, b.z), max(a.w, illFlocAcH.z * b.w));
+    vec4 a = illFlocArcSet(rp, illFlocAcA.y, illFlocAcA.z, 0.0, 0.0);
+    if (illFlocAcA.x <= 0.0) return a;
+    if (illFlocAcH.z > 0.0) {
+      vec4 b = illFlocArcSet(rp, illFlocAcH.w, illFlocAcI.x, 29.0, 0.0);
+      a = vec4(max(a.x, illFlocAcH.z * b.x), max(a.y, min(illFlocAcH.z, 1.0) * b.y), max(a.z, b.z), max(a.w, illFlocAcH.z * b.w));
+    }
+    // S117 (C): the inner whorl, the deeper of it and the bands (its level not given to the star clouds).
+    if (illFlocAcJ.x > 0.0 && rp.x < illFlocAcJ.w) {
+      vec4 w = illFlocArcSet(rp, illFlocAcJ.y, illFlocAcJ.z, 53.0, illFlocAcJ.w);
+      a.x = max(a.x, illFlocAcJ.x * w.x);
+    }
+    return a;
   }
 `;
