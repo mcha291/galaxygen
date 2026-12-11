@@ -6,15 +6,17 @@
 // brightest share (`sparklebig`) on a larger one (`sparklebigsize`) - so the arms' grain has sizes, not one dot.
 // A share of 0 draws every point on the small sprite, as S105 did.
 
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Group } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { shapeOf } from "./arms";
 import { sparkleFlux, sparkleTiers, tealTint, tierIndices, topTier } from "./armsSparkle";
+import { grazeWeight } from "./base";
 import { ILL_MAP, type IllLayerProps } from "./feature";
 import { illFieldDrawn, objectToken, requestSparkle, setSparkleDrawnFor, sparkleHeld } from "./illMapClient";
 import { illChannelCurrent } from "./index";
+import { grazePair } from "./sky";
 import { type SparklePoints, sparkleKey, sparkleReadsLanes, sparkleShown } from "./sparkleJob";
 
 /** The sparkle's blue-white at full share (over the white point). */
@@ -70,8 +72,24 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     return shownFor !== null && (field === undefined || field === shownFor);
   }, [shownFor]);
   const group = useRef<Group>(null);
+  // S116 (B2, arms.sparklegraze): the points' light handed over toward edge-on as the field's veils are (base.ts
+  // grazeWeight at the runtime's illGrazeAt), on the camera's sight line to the centre; stepped by 1/64 so a still
+  // camera sets it once. 1 from face-on to base.grazeFrom: nothing moves there.
+  const camera = useThree((s) => s.camera);
+  const grazeShare = Math.min(1, Math.max(0, params.sparklegraze ?? 0));
+  const [graze, setGraze] = useState(1);
   useFrame(() => {
-    if (group.current) group.current.visible = showNow();
+    let g = 1;
+    if (grazeShare > 0) {
+      const p = camera.position;
+      const len = Math.hypot(p.x, p.y, p.z);
+      const angle = len > 0 ? (Math.acos(Math.min(1, Math.abs(p.y) / len)) * 180) / Math.PI : 0;
+      const [from, to] = grazePair((runtime as { uniforms?: Record<string, { value: unknown }> } | null)?.uniforms?.illGrazeAt?.value);
+      if (to > 0) g = 1 - grazeShare * (1 - grazeWeight(angle, (from * 180) / Math.PI, (to * 180) / Math.PI));
+      g = Math.round(g * 64) / 64;
+    }
+    if (g !== graze) setGraze(g);
+    if (group.current) group.current.visible = showNow() && g > 0;
   });
   useLayoutEffect(() => {
     setSparkleDrawnFor(owner, shownFor === null ? null : () => (showNow() ? shownFor : null));
@@ -148,14 +166,14 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
   const sizes = [params.sparklesize ?? 1.5, params.sparklebigsize ?? 3, params.sparklehugesize ?? 4];
   const caps = [params.sparklecap ?? 0, params.sparklecap ?? 0, (params.sparklehugecap ?? 0) > 0 ? (params.sparklehugecap as number) : (params.sparklecap ?? 0)];
   return (
-    <group ref={group} visible={showNow()}>
+    <group ref={group} visible={showNow() && graze > 0}>
       {tiers.map((t, i) =>
         t ? (
           <FluxPoints
             key={i}
             positions={t.positions}
             flux={t.flux}
-            gain={knotsGain}
+            gain={graze === 1 ? knotsGain : knotsGain * graze}
             psf={null}
             spriteSize={sizes[i]}
             illCap={caps[i]}

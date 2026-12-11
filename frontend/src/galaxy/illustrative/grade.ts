@@ -90,11 +90,11 @@ const CONTROLS: readonly IllControl[] = [
   // the faint light by the full scale and the bright light less, approaching full scale without passing it (y s / (1 +
   // (s - 1) y)), so the dust keeps its contrast; a darker exposure stays the plain scale. At exposure 0 nothing moves.
   {
-    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 1 },
+    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
     about: "Above 0 exposure the brightness scale (the previous controls) rolled off toward full scale: 1 the faint light lifted by the whole scale and the bright light less, never past full scale, so a bright disc keeps its dust and does not wash cream; 0 the plain scale. At exposure 0 and below nothing moves. Illustrative (S116).",
   },
   {
-    key: "expbloom", label: "bloom follows exposure", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { ngc_4414: 1 },
+    key: "expbloom", label: "bloom follows exposure", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
     about: "1: the bloom's threshold raised (and lowered) with the share of the exposure handed over, so the bloom blooms the same light at any exposure (scaled with it) instead of spreading from far more of the disc at +3 into a pale halo; 0 the threshold kept. At exposure 0 nothing moves. Illustrative (S116).",
   },
 ];

@@ -336,6 +336,10 @@ export const arms: IllFeature = {
       about: "How many small bright young-star points are scattered along the arms' ridges; 0 none. Illustrative.",
     },
     {
+      key: "sparklegraze", label: "sparkle's edge-on fade", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The sparkle's light handed over toward edge-on with the field's veils (base.grazeFrom to base.grazeTo, the camera's sight line to the centre): 1 gone edge-on, as the arms' clouds and lanes are, so no gold specks stand in the midplane; 0 kept. Face-on nothing moves. Illustrative (S116).",
+    },
+    {
       key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 70000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
     },
@@ -780,15 +784,15 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 10 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 3.5 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.85 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1.1 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
-      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.7 },
+      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.58 },
       about: "The added bar's axis ratio as a multiple of the published bar_axis_ratio. Illustrative (S112).",
     },
     {
@@ -816,7 +820,7 @@ export const arms: IllFeature = {
       about: "The rounded body's outline as a superellipse of this exponent: 2 an ellipse, higher a fuller, boxier oval, lower a lens. Illustrative (S116).",
     },
     {
-      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.1 },
+      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.05 },
       about: "The rounded body's edge: its light falls from the flat top to nothing over about four times this share of the outline's radius about the outline (a logistic fall): low a crisp edge, high a soft glow. Illustrative (S116).",
     },
     {
@@ -888,6 +892,31 @@ export const arms: IllFeature = {
     {
       key: "cloudgrain", label: "cloudlet grain", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "A fine grain over the cloudlets' light (a fifth of the smallest puffs' size), this deep: 0 smooth puffs, 1 a granular body. Illustrative (S116).",
+    },
+    // S116 (B2): the outer cloudlets' edges frayed into wisps and their strength let down, from the radius below.
+    {
+      key: "cloudfray", label: "cloudlet fray", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 },
+      about: "The cloudlets' outline broken by two fine noises (their threshold moved up and down by this much), so a puff's edge thins into loose wisps and specks instead of a crisp cut-out; full from the radius below outward, none inside its 0.6. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudsoft", label: "cloudlet soft edge", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.8 },
+      about: "The cloudlets' rise widened: the puff starts this share of the cover lower and comes up as the square of its smooth rise, so its edge is a long faint fade, not a step; with the radius below. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudfall", label: "outer cloudlets' fall", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.4 },
+      about: "The cloudlets' gain let down by this share from the radius below outward (none inside its 0.6), so an outer puff is no brighter than its faint ribbon. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudout", label: "outer cloudlets from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 0, perTemplate: { milky_way: 9 },
+      about: "The radius, kpc, from which the fray, the soft edge and the fall above are full (ramping in from 0.6 of it); 0 everywhere. Illustrative (S116).",
+    },
+    {
+      key: "cloudbar", label: "cloudlets off the bar", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The cloudlets faded by this share inside the reach below of the drawn bar (arms.baradd's outline), so no puff on an arm's foot lies over the bar's bright end as a pale smear; 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudbarreach", label: "cloudlets off the bar: reach", min: 0.5, max: 4, step: 0.05, unit: "× outline", default: 1.5, perTemplate: { milky_way: 2 },
+      about: "The drawn bar's outline radius (1 its outline) inside which the cloudlets are gone, fading in from 0.75 of it. Illustrative (S116).",
     },
     {
       key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
@@ -1041,6 +1070,12 @@ export const arms: IllFeature = {
   uniform vec2 illArmsCloudSeed;
   uniform vec2 illArmsReach;
   uniform float illArmsCloudGrain;
+  // S116 (B2): x the fray, y the soft edge, z the fall, w the radius they are full from (kpc; 0 everywhere).
+  uniform vec4 illArmsCloudOut;
+  // S116 (B2): x the share faded off the drawn bar, y the bar's outline radius it is gone inside (from 0.75 of it).
+  uniform vec2 illArmsCloudBar;
+  // (A prototype: the added bar's outline radius at rp, 1e9 without it - defined below with the bar's glow.)
+  float illArmsCloudBarE(vec2 rp);
   // (A prototype: the lanes' ink shape, defined in lanes.ts's GLSL before this feature's.)
   float illLanesShape(vec2 rp);
   float illArmsCloudHash(ivec2 p) {
@@ -1064,15 +1099,47 @@ export const arms: IllFeature = {
     vec3 m = vec3(1.0);
     if (illArmsCloud.x <= 0.0 || illArmsOn < 0.5 || rp.x >= rHi) return m;
     float b = illMap(rp).b;
-    float c = smoothstep(illArmsCloud.w, illArmsCloud.w + 0.33 * (1.0 - illArmsCloud.w), b * b) * min(1.0, illArmsFade(rp.x));
-    if (c <= 0.0) return m;
+    bool outer = illArmsCloudOut.x > 0.0 || illArmsCloudOut.y > 0.0 || illArmsCloudOut.z > 0.0;
     vec2 xy = rp.x * vec2(cos(rp.y), sin(rp.y)) * illArmsCloud.y + illArmsCloudSeed;
+    float ro = 0.0;
+    float j = 0.0;
+    float so = 0.0;
+    float c;
+    if (outer) {
+      // S116 (B2): the outer puffs - full from illArmsCloudOut.w outward. The crest's mask (the arm map's band, read
+      // through a coarse polar grid: its smoothstep drew straight cut edges along the cells) widened by the soft edge and
+      // broken by the fray's noises (j), as the puffs' own thresholds are below.
+      ro = illArmsCloudOut.w > 0.0 ? smoothstep(0.6 * illArmsCloudOut.w, illArmsCloudOut.w, rp.x) : 1.0;
+      if (illArmsCloudOut.x > 0.0 && ro > 0.0) j = illArmsCloudOut.x * ro * (0.6 * (illArmsCloudNoise(xy * 3.7 + vec2(17.9, 41.3)) - 0.5) + 0.4 * (illArmsCloudNoise(xy * 9.1 + vec2(5.3, 88.1)) - 0.5));
+      so = illArmsCloudOut.y * ro;
+      float w0 = illArmsCloud.w * (1.0 - 0.7 * so);
+      float w1 = illArmsCloud.w + (0.33 + 0.4 * so) * (1.0 - illArmsCloud.w);
+      c = smoothstep(w0, w1, b * b + 0.5 * j) * min(1.0, illArmsFade(rp.x));
+    } else {
+      c = smoothstep(illArmsCloud.w, illArmsCloud.w + 0.33 * (1.0 - illArmsCloud.w), b * b) * min(1.0, illArmsFade(rp.x));
+    }
+    // S116 (B2): kept off the drawn bar's reach (a puff on an arm's foot over the bar's bright end read as a white
+    // smear tied to no arm).
+    if (illArmsCloudBar.x > 0.0 && c > 0.0) c *= 1.0 - illArmsCloudBar.x * (1.0 - smoothstep(0.75 * illArmsCloudBar.y, illArmsCloudBar.y, illArmsCloudBarE(rp)));
+    if (c <= 0.0) return m;
     // Three sizes of puff, each its own threshold, summed: big soft cloudlets, middling ones, small knots on them.
     float n1 = illArmsCloudNoise(xy);
     float n2 = illArmsCloudNoise(xy * 2.31 + vec2(31.7, 7.3));
     float n3 = illArmsCloudNoise(xy * 5.27 + vec2(3.1, 53.9));
     float k = illArmsCloud.z;
-    float p = 0.55 * smoothstep(k, 1.0, n1) + 0.3 * smoothstep(k, 1.0, n2) * (0.4 + n1) + 0.25 * smoothstep(k, 1.0, n3) * (0.3 + n1 + n2) * 0.6;
+    float p;
+    if (outer) {
+      // Their thresholds jittered by the fray's noises (a frayed outline: wisps and specks), their rise widened and squared
+      // (a long faint edge), their gain let down.
+      float lo = k * (1.0 - 0.5 * so);
+      float e1 = smoothstep(lo, 1.0, n1 + j);
+      float e2 = smoothstep(lo, 1.0, n2 + j);
+      float e3 = smoothstep(lo, 1.0, n3 + j);
+      if (so > 0.0) { e1 = mix(e1, e1 * e1, so); e2 = mix(e2, e2 * e2, so); e3 = mix(e3, e3 * e3, so); }
+      p = (0.55 * e1 + 0.3 * e2 * (0.4 + n1) + 0.25 * e3 * (0.3 + n1 + n2) * 0.6) * (1.0 - illArmsCloudOut.z * ro);
+    } else {
+      p = 0.55 * smoothstep(k, 1.0, n1) + 0.3 * smoothstep(k, 1.0, n2) * (0.4 + n1) + 0.25 * smoothstep(k, 1.0, n3) * (0.3 + n1 + n2) * 0.6;
+    }
     float heart = smoothstep(0.35, 0.8, p);
     // A fine grain over the cloud (a fifth of the small puffs' size), so a cloudlet's body is granular, not a cut-out.
     if (illArmsCloudGrain > 0.0) p *= 1.0 + illArmsCloudGrain * (2.0 * illArmsCloudNoise(xy * 13.7 + vec2(71.3, 19.1)) - 1.0);
@@ -1097,6 +1164,7 @@ export const arms: IllFeature = {
     float n = illArmsBarAddShape.x;
     return pow(pow(X, n) + pow(Y, n), 1.0 / n);
   }
+  float illArmsCloudBarE(vec2 rp) { return illArmsBarAdd.x > 0.0 ? illArmsBarAddE(rp) : 1e9; }
   // S113 (A, the bar's hard straight edge): illArmsBarAddSide - x the profile's power ACROSS the bar (0: the S112
   // profile, one power of the outline's radius - at 8 a flat body cut off along the outline, a hard straight flank
   // against the dark ground), y the tip's least width (a share of the body's). Above 0 the body is
@@ -1324,6 +1392,9 @@ export function cloudUniforms(p: IllParams) {
     illArmsCloudTint: tint(CLOUD_TEAL, p.cloudteal ?? 0.6),
     illArmsCloudSeed: [((seed * 37.17) % 97) + 11.3, ((seed * 53.91) % 89) + 5.7] as [number, number],
     illArmsCloudGrain: Math.min(1, Math.max(0, p.cloudgrain ?? 0)),
+    // S116 (B2): the outer puffs' fray, soft edge and fall, and the radius they are full from (all 0: as B left them).
+    illArmsCloudBar: [Math.min(1, Math.max(0, p.cloudbar ?? 0)), Math.max(0.1, p.cloudbarreach ?? 1.5)] as [number, number],
+    illArmsCloudOut: [Math.max(0, p.cloudfray ?? 0), Math.min(1, Math.max(0, p.cloudsoft ?? 0)), Math.min(1, Math.max(0, p.cloudfall ?? 0)), Math.max(0, p.cloudout ?? 0)] as [number, number, number, number],
     illArmsReach: [Math.max(0, p.reach ?? 0), Math.max(0.5, p.reachfrom ?? 4)] as [number, number],
   };
 }
