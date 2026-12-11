@@ -28,11 +28,12 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { type CaptureCamera, DEFAULT_FOV, type LensCamera, isLens, lensScale, orbitPosition, standOf } from "./capture";
 import { CONTEXT_LOST_WORDS, type ContextState, contextWatch, useContextState } from "./contextLoss";
 import { type NoiseProbeKind, type NoiseProbeRow, type NoiseProbeTables, runNoiseProbe } from "./noiseProbe";
+import { type FrameKeep, FrameKeeper, HeldFrame, lightOf } from "./frameHold";
 import { extent } from "./positions";
 import { screenRings } from "./ringProfile";
 import { POINTS_ORDER_WITHOUT_REGION, type PointsRegionUniforms, REGION_ORDER, REGION_TRANSMISSION_KEY, patchPointsForRegion } from "./region";
 import { type SpritePsf, psfTexture } from "./psf";
-import { AfterBloomPass, withAfterBloom } from "./illustrative/afterBloom";
+import { AfterBloomPass, setBloomWide, withAfterBloom } from "./illustrative/afterBloom";
 import { ILL_AFTER_BLOOM } from "./illustrative/feature";
 import { GRADE_FRAGMENT, GRADE_VERTEX } from "./illustrative/grade";
 import { rollAfterLookAt } from "./illustrative/framing";
@@ -158,17 +159,37 @@ export function GalaxyView({
   // T13 (S83): the context lost, and since restored but not yet drawn again - the frame loop paused while lost, and the
   // status line shown until the first frame after the restore (contextLoss.ts).
   const [context, setContext] = useState<{ lost: boolean; redrawing: boolean }>(NOT_LOST);
+  // S117 (D, frameHold.tsx): a new key remakes the canvas, which shows nothing until it has drawn; the old canvas's last
+  // frame is copied just before (here, in the render that changes the key) and held over the view until then.
+  const canvasKey = `${standKey}:${fov}:${epoch}:${hdr}`;
+  const keep = useRef<FrameKeep>({ grab: null, held: null });
+  const lastKey = useRef(canvasKey);
+  const [, setHeldTurn] = useState(0);
+  if (lastKey.current !== canvasKey) {
+    lastKey.current = canvasKey;
+    const image = keep.current.grab?.() ?? null;
+    const light = image ? lightOf(image, image.width, image.height) : null;
+    keep.current.held = image && light !== null && light > 0 ? { image, light, at: performance.now() } : null;
+  }
+  const held = keep.current.held;
 
   return (
     <div className={styles.view}>
       <Canvas
-        key={`${standKey}:${fov}:${epoch}:${hdr}`} // a preset, a template's stand or a lens is a fresh camera; orbiting from there is the user's
+        key={canvasKey} // a preset, a template's stand or a lens is a fresh camera; orbiting from there is the user's
         camera={cameraOptions}
         dpr={[1, 2]}
         gl={galaxyRenderer} // alpha and antialias, three's shader checks off in a production build (renderer.ts, S80)
         frameloop={context.lost ? "never" : "always"} // no frame while the context is lost (T13): nothing marched is recorded as drawn
       >
         <ContextGuard onChange={setContext} />
+        <FrameKeeper
+          keep={keep}
+          onRelease={() => {
+            keep.current.held = null;
+            setHeldTurn((n) => n + 1);
+          }}
+        />
         {rolled ? <RollAfterOrbit roll={rolled} /> : null}
         {children}
         {layers.map((layer, i) => (
@@ -184,6 +205,7 @@ export function GalaxyView({
         <OrbitControls makeDefault enableDamping dampingFactor={0.12} zoomToCursor minDistance={range.min} maxDistance={range.max} />
         <ZoomBridge reach={reach} standRadius={standRadius} zoom={zoom} onView={onView} />
       </Canvas>
+      {held && <HeldFrame image={held.image} />}
       {(context.lost || context.redrawing) && (
         <p role="status" style={LOST_LINE}>
           <StatusDot tone="caution" style={{ marginRight: "var(--space-3)" }} />
@@ -419,6 +441,7 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
   // the output pass rebuilds its tone curve when the renderer's changes.
   const { bloomStrength, bloomRadius, bloomThreshold, toneMapping } = tuning;
   const expBloom = grade?.uExpBloom;
+  const bloomWide = grade?.uBloomWide ?? 1;
   useEffect(() => {
     // The pass is read from the composer that renders, not kept in a ref filled inside the memo: in development
     // React builds a memo twice and keeps one, so a ref set there could hold the discarded composer's pass and the
@@ -430,7 +453,9 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     // S116 (D): under the illustrative look the grade may ask the threshold to follow the exposure it hands over
     // (grade.expbloom; uExpBloom 1 otherwise and at exposure 0), so the same light blooms at every exposure.
     pass.threshold = bloomThreshold / (expBloom ?? 1);
-  }, [composer, bloomStrength, bloomRadius, bloomThreshold, expBloom]);
+    // S117 (D): the illustrative bloom's wide share (grade.bloomwide; 1, three's own tints, where there is no grade).
+    setBloomWide(pass, bloomWide);
+  }, [composer, bloomStrength, bloomRadius, bloomThreshold, expBloom, bloomWide]);
   useEffect(() => {
     gl.toneMapping = graded ? NoToneMapping : TONE_MAPPINGS[toneMapping];
   }, [gl, composer, toneMapping, graded]);

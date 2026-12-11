@@ -5,14 +5,15 @@
 import { describe, expect, it } from "vitest";
 
 import { floc } from "./floc";
-import { ARC_CONTROLS, ARC_GLSL, arcUniforms } from "./flocArcs";
+import { ARC_CONTROLS, ARC_GLSL, arcGN, arcHash, arcLevelAt, arcUniforms } from "./flocArcs";
+import { sparkBandsOf } from "./floc";
 import { SHINE_GLSL } from "./flocShine";
 import { illDefaults, paramsOf } from "./index";
 
 const values = (template: string | null, over: Record<string, number> = {}) =>
   floc.uniforms!({ ...paramsOf(floc, illDefaults(template)), ...over }, { template, frame: null }) as Record<string, number[]>;
 const v = (over: Record<string, number>) => (k: string) => over[k] ?? ARC_CONTROLS.find((c) => c.key === k)?.default ?? 0;
-const UNIFORMS = ["illFlocAcA", "illFlocAcB", "illFlocAcC", "illFlocAcD", "illFlocAcE", "illFlocAcF", "illFlocAcG", "illFlocAcH", "illFlocAcI"];
+const UNIFORMS = ["illFlocAcA", "illFlocAcB", "illFlocAcC", "illFlocAcD", "illFlocAcE", "illFlocAcF", "illFlocAcG", "illFlocAcH", "illFlocAcI", "illFlocAcJ"];
 
 describe("the broad dust bands (S114, lane C)", () => {
   it("draws none on the Milky Way, none in another style, and bands on NGC 4414", () => {
@@ -81,5 +82,58 @@ describe("the broad dust bands (S114, lane C)", () => {
     expect(ARC_GLSL).not.toMatch(/sampler|dFdx|dFdy|fwidth|texture\(/);
     // The veil calls the bands only in the plane style and only while they are on.
     expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp\);/);
+  });
+
+  it("opens the bands' gaps only where the share is set: 0 on both templates as shipped (S117)", () => {
+    expect(values("milky_way").illFlocAcF[2]).toBe(0);
+    // S117: lane C shipped NGC 4414's gaps at 0.25; two readings called the broken bands camouflage and mud blotches
+    // and the lead's picks took the share to 0 (the gaps stay a control).
+    expect(values("ngc_4414").illFlocAcF[2]).toBe(0);
+    const u = arcUniforms(v({ sweepBreak: 0.4, sweepBreakSize: 300, sweepBreakSoft: 0.2 }), true);
+    expect(u.illFlocAcF[2]).toBe(0.4);
+    expect(u.illFlocAcF[3]).toBeCloseTo(0.3, 9);
+    expect(u.illFlocAcI[1]).toBe(0.2);
+    // The gaps' level and edge: none of it runs at a share of 0.
+    expect(ARC_GLSL).toContain("if (illFlocAcF.z > 0.0 && body > 0.0)");
+  });
+
+  it("reads the bands' place in JavaScript as the GLSL draws it (S117): the same noises, bands and gaps along a radius", () => {
+    // The GLSL's own constants in the noises the twin copies.
+    expect(SHINE_GLSL).toContain("float a = 6.2831853 * illFlocHash(c);");
+    expect(SHINE_GLSL).toContain("return 1.41 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y);");
+    expect(ARC_GLSL).toContain("float t = (rp.y + 6.2831853 * turn) * illFlocAcB.z / 6.2831853 + 61.0 * illFlocHash(vec2(row, 3.3));");
+    expect(ARC_GLSL).toContain("v += illFlocAcB.x * (0.65 * illFlocGN(wq + vec2(71.3, 4.9)) + 0.35 * illFlocGN(2.3 * wq + vec2(8.7, 55.1)));");
+    for (let i = 0; i < 50; i += 1) {
+      const h = arcHash(i * 1.37, i * 0.71 - 3);
+      expect(h).toBeGreaterThanOrEqual(0);
+      expect(h).toBeLessThan(1);
+      expect(Math.abs(arcGN(i * 0.37, i * 0.53))).toBeLessThan(1.5);
+    }
+    // At a lattice point the gradient noise is 0 (as the GLSL's).
+    expect(arcGN(3, -2)).toBeCloseTo(0, 12);
+    const u = arcUniforms(v({ sweep: 1, sweepGaps: 0, sweepWander: 0, sweepFork: 0 }), true);
+    let on = 0;
+    let off = 0;
+    for (let r = 1; r < 6; r += 0.01) {
+      const l = arcLevelAt(u, 0, 0, 10, r * Math.cos(1), r * Math.sin(1));
+      expect(l).toBeGreaterThanOrEqual(0);
+      expect(l).toBeLessThanOrEqual(1);
+      if (l > 0.9) on += 1;
+      if (l < 0.1) off += 1;
+    }
+    expect(on).toBeGreaterThan(50);
+    expect(off).toBeGreaterThan(20);
+    expect(arcLevelAt(u, 0, 0, 10, 11, 0)).toBe(0);
+    expect(arcLevelAt(arcUniforms(v({ sweep: 0 }), true), 0, 0, 10, 3, 0)).toBe(0);
+  });
+
+  it("keeps the sharp sparks off the bands on NGC 4414 only (S117)", () => {
+    expect(sparkBandsOf(paramsOf(floc, illDefaults("milky_way"))).level).toBeNull();
+    expect(sparkBandsOf({ ...paramsOf(floc, illDefaults("ngc_4414")), sparkOffBands: 0 }).level).toBeNull();
+    const l = sparkBandsOf({ ...paramsOf(floc, illDefaults("ngc_4414")), sparkOffBands: 1 }).level;
+    expect(l).not.toBeNull();
+    const at = [0, 1, 2, 3, 4, 5, 6].map((i) => l!(2 + 0.3 * i, 1));
+    expect(Math.max(...at)).toBeLessThanOrEqual(1);
+    expect(Math.min(...at)).toBeGreaterThanOrEqual(0);
   });
 });

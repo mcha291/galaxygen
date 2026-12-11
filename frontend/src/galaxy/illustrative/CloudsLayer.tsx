@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { type PerspectiveCamera, type ShaderMaterial, Vector2 } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { toScene } from "../positions";
-import { cloudShapeOf, cloudThin, shapeOf, sparkFallOf } from "./floc";
+import { cloudShapeOf, cloudThin, shapeOf, sparkBandsOf, sparkFallOf } from "./floc";
 import { buildClouds, cloudDensity, cloudFlux } from "./flocClouds";
 import { geometryOf } from "./flocMap";
 import { FLOC_VIEW } from "./flocShine";
@@ -87,10 +87,15 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   // blue-white, a share warm (sparkWarm), times the disc's fall-off (the points' share), times the faintest's light.
   const fallKey = JSON.stringify(sparkFallOf(params).key);
   const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0, group: params.sparkGroup ?? 1, groupSize: params.sparkGroupSize ?? 0.1 };
-  const placeKey = JSON.stringify([place, shape, cloud]);
+  // S117 (C): the sparks kept off the broad dust bands (their level read in JavaScript): the clouds' density times one
+  // minus it.
+  const bands = sparkBandsOf(params);
+  const placeKey = JSON.stringify([place, shape, cloud, bands.key]);
   const sharpPoints = useMemo(() => {
     if (!frame || place.count <= 0 || shape.style < 0.5) return null;
-    const s = placeSparks(place, cloudDensity(geometryOf(frame), shape, cloud));
+    const density = cloudDensity(geometryOf(frame), shape, cloud);
+    const level = bands.level;
+    const s = placeSparks(place, level ? (x: number, y: number) => density(x, y) * (1 - level(x, y)) : density);
     const n = s.weight.length;
     if (n === 0) return null;
     const radius = new Float32Array(n);

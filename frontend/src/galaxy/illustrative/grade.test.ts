@@ -6,6 +6,8 @@ import { edge, edgeRamp } from "./edge";
 import { framing, rolledUp } from "./framing";
 import { CREAM, GRADE_FRAGMENT, LAVENDER, LUMA, ORANGE, SKY, grade, gradeColor, gradeTone, gradeUniforms, shoulder, toe } from "./grade";
 import { illDefaults, paramsOf } from "./index";
+import { setBloomWide } from "./afterBloom";
+import { ILLUSTRATIVE_BASE } from "./preset";
 
 const lum = (c: readonly number[]) => LUMA[0] * c[0] + LUMA[1] * c[1] + LUMA[2] * c[2];
 /** Colour about luminance: the largest channel's distance from the luminance, over it. */
@@ -181,7 +183,11 @@ describe("the grade's colour (S105)", () => {
     expect(GRADE_FRAGMENT).toContain("c2.g = mix(c2.g, min(c2.g, 0.5 * (c2.r + c2.b)), uGreen);");
     expect(GRADE_FRAGMENT).toContain("float w = uHighlight * smoothstep(uKnee, 1.0, y);");
     expect(GRADE_FRAGMENT).toContain("if (m > 1.0) c3 /= m;");
-    for (const name of Object.keys(gradeUniforms({}))) expect(GRADE_FRAGMENT).toContain(`uniform float ${name};`);
+    // uExpBloom is the bloom threshold's divisor (GalaxyView), no uniform of the pass (S117 D: declared and unused before).
+    for (const name of Object.keys(gradeUniforms({}))) {
+      if (name === "uExpBloom" || name === "uBloomWide") expect(GRADE_FRAGMENT).not.toContain(`uniform float ${name};`);
+      else expect(GRADE_FRAGMENT).toContain(`uniform float ${name};`);
+    }
   });
 });
 
@@ -279,7 +285,7 @@ describe("the exposure's roll-off and the bloom's threshold (S116)", () => {
   it("is on for both templates, and moves nothing at exposure 0", () => {
     expect(ngc.exproll).toBe(1);
     expect(ngc.expbloom).toBe(1);
-    expect(mw.exproll).toBe(1);
+    expect(mw.exproll).toBe(0.5); // S117 (D): half rolled, the slider brighter again
     expect(mw.expbloom).toBe(1);
     const off = { ...ngc, exproll: 0, expbloom: 0 };
     for (const L of [1e-4, 0.01, 0.3, 3]) expect(gradeTone(L, ngc, 0)).toBe(gradeTone(L, off, 0));
@@ -302,5 +308,30 @@ describe("the exposure's roll-off and the bloom's threshold (S116)", () => {
     expect(gradeUniforms(ngc, 3).uExpBloom).toBeCloseTo(1 / 8, 12);
     expect(gradeUniforms(mw, 3).uExpBloom).toBeCloseTo(1 / 8, 12);
     expect(gradeUniforms({ ...mw, expbloom: 0 }, 3).uExpBloom).toBe(1);
+  });
+});
+
+// S117 (D): the pale lens round the Milky Way's bar was the bloom's two widest blurs (s117/d/sh_wide_bar.png).
+describe("the bloom's wide share (S117)", () => {
+  const ngc = paramsOf(grade, illDefaults("ngc_4414"));
+  const mw = paramsOf(grade, illDefaults("milky_way"));
+  const tints = () => Array.from({ length: 5 }, () => new Vector3(1, 1, 1));
+  it("is nearly off on the Milky Way only (NGC 4414 and no grade keep three's bloom)", () => {
+    // S117 (the lead's pick on the reader's "the bar sits in a dark hole"): 0 -> 0.15, a little of the wide bloom back.
+    expect(gradeUniforms(mw).uBloomWide).toBe(0.15);
+    expect(gradeUniforms(ngc).uBloomWide).toBe(1);
+    expect(ILLUSTRATIVE_BASE.milky_way.bloomStrength).toBe(0.18);
+    expect(ILLUSTRATIVE_BASE.ngc_4414.bloomStrength).toBe(0.3);
+  });
+  it("scales the widest mips' tints and leaves them exactly 1 at 1", () => {
+    const pass = { bloomTintColors: tints() };
+    setBloomWide(pass, 1);
+    expect(pass.bloomTintColors.map((t) => t.x)).toEqual([1, 1, 1, 1, 1]);
+    setBloomWide(pass, 0.25);
+    expect(pass.bloomTintColors.map((t) => t.y)).toEqual([1, 1, 0.5, 0.25, 0.25]);
+    setBloomWide(pass, 0);
+    expect(pass.bloomTintColors.map((t) => t.z)).toEqual([1, 1, 0, 0, 0]);
+    setBloomWide(pass, 1);
+    expect(pass.bloomTintColors.map((t) => t.x)).toEqual([1, 1, 1, 1, 1]);
   });
 });

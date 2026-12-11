@@ -2678,3 +2678,31 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
 - [viewer] **A gain in one form can read as a new form of the old defect.** The first arm now wraps the bar as the goal's
   does, but with the wrap the inner windings close as three or four nested near-circles - a target, where S111 had
   taken an oval away. Look at the whole centre, not the one arm the brief named. (S116, D287; the documents' writer's reading)
+
+## From S117 (BUILD_VIII rows 157-161: four Opus lanes, two early readers, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [close] **Start the dependent lane AFTER the lane it depends on.** Lane B began on lane A's merged arms and never
+  judged on the old pattern; S116 re-fitted a lane mid-run, and this is cheaper still. (S117, D288)
+- [viewer] **A test that moves a slider to a fixed number breaks the day that number becomes the default.** The lanes'
+  width pick (70) was the number `illMapJob.test.ts` moved to, so nothing rebuilt and the test failed on a state name.
+  Move by a step from the default. Found by stashing the picks and rerunning: "a flake under load" was the wrong first
+  guess. (S117, D288)
+- [viewer] **Removing a flaw can leave its opposite.** The bloom's lens gone, the bar sat in a dark hole. After a
+  removal, look for what the removed thing was hiding or supplying. (S117, D288, ruling 152)
+- [close] **When readers name a defect in new words each time, look for the property the words share.** Three sessions
+  of the Milky Way's dust read thread, vine, branches; each fix answered the last word and no more. The dust was always
+  a smooth opaque STROKE; flecks came from mottle and gaps, not from shape. (S117, D288)
+- [viewer] **More points is not more stars.** 600 even sparks scored 53 by the tool and read as salt; the count the tool
+  wants needs clumping and a brightness law, not a number. (S117, D288)
+- [close] **A builder's reading of its own new drawing is the least reliable reading in the session.** NGC 4414's
+  broken bands were "nearer at both ranges" to their builder and "camouflage", then "mud", to two readers. (S117, D288)
+- [infra] **Write the fact sheet at each hand-back, not at the end.** The lead's context was near its limit through the
+  session; the sheet written as the lanes returned is what the close was made from. (S117, D288)
+- [viewer] **A value moved back for one reason undoes what another lane set it for.** Lane B raised the Milky Way's
+  `lanes.outerRadius` to 14 so the close stand's third arc got its lane; the lead's 12.5, picked for the full frame,
+  left an arc at the close stand bare (the writer's guess from the values). Before a pick moves a value another lane
+  set, read that lane's reason for it. (S117, D288; the documents' writer's reading)
+- [close] **Thinning a defect can thin the thing itself.** The dust stopped reading as a vine or branches by becoming
+  much less dust: at the full frame only the inner windings carry flecks, where the goal has a lane along every arm.
+  Read the amount beside the goal, not only the kind beside the last reader's word. (S117, D288; the documents'
+  writer's reading)
