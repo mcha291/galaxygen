@@ -676,11 +676,11 @@ export const arms: IllFeature = {
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
-      key: "skelwingwidth", label: "glow wing's width", min: 1, max: 12, step: 0.1, unit: "x ridge", default: 3, perTemplate: { milky_way: 4 },
+      key: "skelwingwidth", label: "glow wing's width", min: 1, max: 12, step: 0.1, unit: "x ridge", default: 3, perTemplate: { milky_way: 6 },
       about: "The glow's faint wing this many times the glow band's width (3 since S106): wider, with the band narrow, a broad soft lift of the disc beside a thin ribbon. Illustrative (S115).",
     },
     {
-      key: "skelwingin", label: "glow wing inside the arm", min: 0.05, max: 1, step: 0.01, unit: "x", default: 1, perTemplate: { milky_way: 1 },
+      key: "skelwingin", label: "glow wing inside the arm", min: 0.05, max: 1, step: 0.01, unit: "x", default: 1, perTemplate: { milky_way: 0.3 },
       about: "The wing on an arm's inner (the centre's) side this share as wide as on its outer side: below 1 the disc is lit outward from each ribbon and falls quickly to a darker zone inside it, as the goal's; 1 both sides alike. Illustrative (S115).",
     },
     {
