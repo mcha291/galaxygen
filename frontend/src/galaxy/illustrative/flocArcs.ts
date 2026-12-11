@@ -59,6 +59,9 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepWhorlCount", label: "inner whorl: windings", min: 4, max: 40, step: 1, default: 22, perTemplate: { ngc_4414: 14 }, about: "How many windings of the inner whorl a turn of the disc crosses (the bands' own count is 'a turn'). S117. Illustrative." },
   { key: "sweepWhorlPitch", label: "inner whorl: pitch", min: 3, max: 45, step: 0.5, unit: "°", default: 12, perTemplate: { ngc_4414: 10 }, about: "The inner whorl's pitch angle, degrees. S117. Illustrative." },
   { key: "sweepWhorlTo", label: "inner whorl: to", min: 0.5, max: 10, step: 0.1, unit: "kpc", default: 3.5, about: "The inner whorl fades over the last 40 % of this radius to nothing at it (and starts from a fifth of it). S117. Illustrative." },
+  { key: "sweepWhorlFine", label: "inner whorl: texture size", min: 0.05, max: 1, step: 0.01, unit: "×", default: 1, about: "The inner whorl's ragged edge, knots, feathers, wander and gaps at this share of the bands' sizes (its windings are several times finer: at 1 its edges are smooth stripes at the close stand). S118. Illustrative." },
+  { key: "sweepWhorlRun", label: "inner whorl: pieces", min: 0.5, max: 8, step: 0.1, unit: "×", default: 1, about: "The inner whorl's pieces a turn as a multiple of the bands' (more: its windings broken every fraction of a turn). S118. Illustrative." },
+  { key: "sweepWhorlBreak", label: "inner whorl: gaps", min: 0, max: 1, step: 0.01, default: 0, about: "The share of the inner whorl opened into lit gaps (its own; the bands' gaps stay as set). S118. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
 ];
 
@@ -74,10 +77,10 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcD: [v("sweepBody"), Math.max(0, v("sweepSoft")), v("sweepNear"), Math.max(v("sweepEdge"), 0.02)],
     illFlocAcE: [Math.max(v("sweepFrom"), 0.01), Math.max(v("sweepTo"), 0.1), v("sweepSpread"), v("sweepVary")],
     illFlocAcF: [v("sweepGather"), v("sweepClouds"), Math.min(1, Math.max(0, v("sweepBreak"))), Math.max(v("sweepBreakSize"), 10) * 1e-3],
-    illFlocAcG: [0, v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
+    illFlocAcG: [Math.max(v("sweepWhorlRun"), 0.1), v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
     illFlocAcJ: [on ? v("sweepWhorl") : 0, Math.max(2, Math.round(v("sweepWhorlCount"))), Math.tan(Math.min(45, Math.max(3, v("sweepWhorlPitch"))) * rad), Math.max(v("sweepWhorlTo"), 0.1)],
-    illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), Math.max(v("sweepBreakSoft"), 0.02), 0, 0],
+    illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), Math.max(v("sweepBreakSoft"), 0.02), Math.max(v("sweepWhorlFine"), 0.02), Math.min(1, Math.max(0, v("sweepWhorlBreak")))],
   };
 }
 
@@ -191,7 +194,8 @@ export const ARC_GLSL = /* glsl */ `
   // E: x from (kpc), y to (kpc), z the widths' spread, w the pieces' strength spread; F: x how far the finer dust
   // gathers on the bands, y how far the star clouds keep off them, z the share broken into gaps, w the gaps' noise size (kpc); G: y the feathers' share of the ragged edge, z tan(their angle to the band), w a feather's width (kpc); H: x a
   // feather's length over its width, y the fibres inside a band, z the forks' share (0 none), w their windings a turn;
-  // I: x tan(the forks' pitch), y the gaps' edge (in their noise).
+  // I: x tan(the forks pitch), y the gaps edge (in their noise), z the inner whorl texture size over the bands, w its
+  // gaps share; G: x its pieces a turn over the bands (S118).
   uniform vec4 illFlocAcA;
   uniform vec4 illFlocAcB;
   uniform vec4 illFlocAcC;
@@ -228,7 +232,13 @@ export const ARC_GLSL = /* glsl */ `
     float sp = 6.2831853 * tp * (r + illFlocAcD.y) / n;
     float v = n * (log(r + illFlocAcD.y) / tp - rp.y + illFlocScC.w + 0.37 * k) / 6.2831853;
     float v0 = v;
-    vec2 wq = xy / illFlocAcB.y;
+    // S118 (D): the inner whorl's texture at its own scale - its noises' sizes times I.z, its pieces a turn times
+    // G.x, its own share of gaps (I.w) - so at the close stand its fine windings are ragged and knotted as the broad
+    // bands are at theirs (at the bands' sizes they were smooth stripes). The bands and forks: 1, 1 and F.z.
+    float fine = to > 0.0 ? illFlocAcI.z : 1.0;
+    float runs = to > 0.0 ? illFlocAcB.z * illFlocAcG.x : illFlocAcB.z;
+    float brk = to > 0.0 ? illFlocAcI.w : illFlocAcF.z;
+    vec2 wq = xy / (illFlocAcB.y * fine);
     v += illFlocAcB.x * (0.65 * illFlocGN(wq + vec2(71.3, 4.9)) + 0.35 * illFlocGN(2.3 * wq + vec2(8.7, 55.1)));
     float j = floor(v);
     float f = v - j - 0.5;
@@ -236,7 +246,7 @@ export const ARC_GLSL = /* glsl */ `
     float turn = floor(j / n);
     float jm = j - n * turn;
     float row = jm + 0.37 * sk;
-    float t = (rp.y + 6.2831853 * turn) * illFlocAcB.z / 6.2831853 + 61.0 * illFlocHash(vec2(row, 3.3));
+    float t = (rp.y + 6.2831853 * turn) * runs / 6.2831853 + 61.0 * illFlocHash(vec2(row, 3.3));
     float pn = 0.75 * illFlocArcN1(t, row + 11.0) + 0.25 * illFlocArcN1(2.7 * t, row + 23.0);
     float gl = illFlocAcB.w;
     float piece = smoothstep(gl - 0.06, gl + 0.06, pn);
@@ -267,9 +277,9 @@ export const ARC_GLSL = /* glsl */ `
         // Across: the unwandered spiral's own coordinate (the wander strains the band's: its noise crushed).
         float across = (v0 - j - 0.5) * sp;
         vec2 fc = vec2(along + illFlocAcG.z * across, across - illFlocAcG.z * along) / sqrt(1.0 + illFlocAcG.z * illFlocAcG.z);
-        vec2 fs = vec2(illFlocAcG.w * illFlocAcH.x, illFlocAcG.w);
-        float v1 = smoothstep(1.0, 3.0, illFlocAcG.w / px);
-        float v2 = smoothstep(1.0, 3.0, 2.0 * illFlocAcG.w / px);
+        vec2 fs = fine * vec2(illFlocAcG.w * illFlocAcH.x, illFlocAcG.w);
+        float v1 = smoothstep(1.0, 3.0, fine * illFlocAcG.w / px);
+        float v2 = smoothstep(1.0, 3.0, 2.0 * fine * illFlocAcG.w / px);
         float fw2 = 0.0;
         if (v1 > 0.0) { fe += v1 * illFlocGN(fc / fs + vec2(7.3 * row, 3.1)); fw2 += v1 * v1; }
         if (v2 > 0.0) { fe += v2 * illFlocGN(fc / (2.0 * fs) + vec2(19.9, 5.7 * row)); fw2 += v2 * v2; }
@@ -279,7 +289,7 @@ export const ARC_GLSL = /* glsl */ `
       mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
       float rg = 0.0;
       float w2 = 0.0;
-      float lam = illFlocAcC.y;
+      float lam = illFlocAcC.y * fine;
       float g = 1.0;
       vec2 q = xy;
       for (int i = 0; i < 4; i++) {
@@ -298,10 +308,10 @@ export const ARC_GLSL = /* glsl */ `
       float body = (1.0 - smoothstep(1.0 - e, 1.0 + e, se)) * piece * cellEnd;
       // S117 (C): the gaps - ragged holes through the band where a noise of the gaps' size (its edge roughened by the
       // ragged edge's own noise) is over a level set by the share: the band broken into pieces with lit disc between.
-      if (illFlocAcF.z > 0.0 && body > 0.0) {
-        vec2 bq = xy / illFlocAcF.w;
+      if (brk > 0.0 && body > 0.0) {
+        vec2 bq = xy / (illFlocAcF.w * fine);
         float bn = 0.65 * illFlocGN(bq + vec2(23.1, 61.7)) + 0.35 * illFlocGN(2.3 * rot * bq + vec2(5.9, 17.3)) + 0.06 * rg;
-        float t0 = 0.37 - 0.7 * illFlocAcF.z - 0.5 * illFlocAcI.y;
+        float t0 = 0.37 - 0.7 * brk - 0.5 * illFlocAcI.y;
         body *= 1.0 - smoothstep(t0, t0 + illFlocAcI.y, bn);
       }
       if (body > 0.0) {
@@ -309,7 +319,7 @@ export const ARC_GLSL = /* glsl */ `
         // four times the mean), deeper toward the band's middle.
         float kn = 1.0;
         if (illFlocAcC.z > 0.0) {
-          float cl = illFlocClumps(xy, illFlocAcC.w, 0.7, px, 57.0 + sk);
+          float cl = illFlocClumps(xy, illFlocAcC.w * fine, 0.7, px, 57.0 + sk);
           float ex = exp(illFlocAcC.z * cl - 0.061 * illFlocAcC.z * illFlocAcC.z);
           kn = 4.0 * (1.0 - exp(-ex / 4.0)) * (1.15 - 0.3 * min(se * se, 1.0));
         }

@@ -95,14 +95,15 @@ describe("the broad dust bands (S114, lane C)", () => {
     expect(u.illFlocAcF[3]).toBeCloseTo(0.3, 9);
     expect(u.illFlocAcI[1]).toBe(0.2);
     // The gaps' level and edge: none of it runs at a share of 0.
-    expect(ARC_GLSL).toContain("if (illFlocAcF.z > 0.0 && body > 0.0)");
+    expect(ARC_GLSL).toContain("if (brk > 0.0 && body > 0.0)");
+    expect(ARC_GLSL).toContain("float brk = to > 0.0 ? illFlocAcI.w : illFlocAcF.z;");
   });
 
   it("reads the bands' place in JavaScript as the GLSL draws it (S117): the same noises, bands and gaps along a radius", () => {
     // The GLSL's own constants in the noises the twin copies.
     expect(SHINE_GLSL).toContain("float a = 6.2831853 * illFlocHash(c);");
     expect(SHINE_GLSL).toContain("return 1.41 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y);");
-    expect(ARC_GLSL).toContain("float t = (rp.y + 6.2831853 * turn) * illFlocAcB.z / 6.2831853 + 61.0 * illFlocHash(vec2(row, 3.3));");
+    expect(ARC_GLSL).toContain("float t = (rp.y + 6.2831853 * turn) * runs / 6.2831853 + 61.0 * illFlocHash(vec2(row, 3.3));");
     expect(ARC_GLSL).toContain("v += illFlocAcB.x * (0.65 * illFlocGN(wq + vec2(71.3, 4.9)) + 0.35 * illFlocGN(2.3 * wq + vec2(8.7, 55.1)));");
     for (let i = 0; i < 50; i += 1) {
       const h = arcHash(i * 1.37, i * 0.71 - 3);
