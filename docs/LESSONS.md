@@ -2624,3 +2624,33 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
 - [viewer] **Darker bands need lighter gaps.** NGC 4414's new dust bands brought its arm contrast near the
   photograph's, but the light between them went greyer than the clouds they replaced and the dark fraction moved
   further from the photograph's: judge the gaps as well as the bands. (S114, D285; the documents' writer's reading)
+
+## From S115 (BUILD_VIII rows 148-151: three Fable lanes, an early second reader, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [close] **Write a builder's list from FORM before tone.** Nine sessions tuned what the Milky Way's arms were made of;
+  one list that said "three times too wide" changed the picture more than any of them. (S115, D286)
+- [close] **A lane that depends on another can be re-fitted mid-run.** Merge the first hand-back and message the second
+  builder to merge the session's head and judge its remaining rounds on it: it worked and saved a second pass. (S115,
+  D286)
+- [close] **A brief must say what must NOT be lost.** Lane A's tidy moves (a faster fall with radius, a softer outer
+  fade) undid S114's outer arms winding round the disc, and a shorter, pointed bar undid "bright to its ends" - gains
+  nobody restated in its brief. List the last session's gains in every brief. (S115, D286)
+- [close] **An independent reader of the merged head costs two minutes and finds what the lead passes**: put it before
+  the picks, not after. (S115, D286)
+- [close] **When two readers disagree about which frame is nearer the goal** (NGC 4414's rim: a bright crisp fringe or
+  a soft haze), the answer is a variant row beside the goal's own crop, not a third opinion. (S115, D286)
+- [all] **Never chain a commit after an edit in one command**: the edit can fail and the commit still run - a pinned
+  default went in unmoved, twice now (S113, S115). (S115, D286)
+- [infra] **Fable builders are dear**: three at once burned a fifth of the week's Fable quota in an hour. Measure the
+  quota after the first twenty minutes of any new mix of agents. (S115, D286)
+- [viewer] **Putting a value back restores what it drew, not always what it looked like.** The lead put the Milky Way's
+  bar's edge and flanks back to S114's values, and the bar came back as wide; its outline did not - on the new ribbons
+  and the darker hollow round it, it reads as a pointed spindle where S114's was a soft ellipse. Read the restored thing
+  beside the old frame, not the restored numbers. (S115, D286; the documents' writer's reading)
+- [viewer] **A regular texture in a new medium is the old defect again.** The lanes broken into pieces of one size at
+  one spacing read, on a faint arm, as a chain of dark lozenges - the "necklace" the pink was cured of, now in brown.
+  Vary the size and the spacing of anything strung along a line. (S115, D286; the documents' writer's reading)
+- [infra] **Pause before the 5-hour window runs out, not when it does.** At about 85 % start nothing; pause a running
+  agent by message (it writes its notes, commits nothing and stops), swap the recurring watchdog for a one-shot resume
+  after the reset, and run only token-free scripts meanwhile. S115 paused at 84 % and resumed cleanly about two and a
+  half hours later. (S115, D286, ruling 134)
