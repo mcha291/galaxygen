@@ -1,14 +1,13 @@
-# BRIEF — after S115: the Milky Way's arms as narrow ribbons, NGC 4414's golden ground (D286, BUILD_VIII 148-151)
+# BRIEF — after S116: the Milky Way's arms as cloud round a wrapped bar, NGC 4414's heaps (D287, BUILD_VIII 152-156)
 
-**First, plainly: the Milky Way moved nearer its goal; NGC 4414 stayed about where S114 left it.** **The Milky Way**:
-its arms are now narrow clumped ribbons, as narrow as the goal's, on its lavender ground, winding round the disc, each
-with a broken brown lane and small pink nodes along it; by the tool both colours and the dark fraction are nearer.
-**Still unlike:** the ribbons are strings of white beads where the goal's are soft blue-white clouds; the bar, softened
-at the last pick, is still a tapering lens in a wide grey oval hollow where the goal's is a soft ellipse with the
-first arm close round it (both need code); the light falls too fast outward; at the close stand the ground is colder
-and greyer than the goal's and a few pink dots float off their ribbon. **NGC 4414**: a golden-cream ground, fewer
-bright points; the dust bands still carry it. **Still unlike:** no fine dust net (a fourth attempt failed and is off),
-flat grey light between the bands at the close stand, redder inside, bluer outside. Frames: `docs/pictures/s115/`.
+**First, plainly: the Milky Way moved nearer its goal again; NGC 4414 is about where S115 left it.** **The Milky
+Way**: its arms now have the goal's cloudy teal-blue body with the stars on it, thin continuous lanes, outer arcs that
+fray into wisps, and a first arm wound close round a rounded cream bar. **Still unlike:** the bar sits in a pale lens
+(the bloom of its own light - yours to rule, below); the inner arms close as nested rings; two widely spaced major
+arms where the goal has four or more tightly packed ones (code); by the tool too much dark between the arms. The
+"light falls too fast outward" of S115 was a misread number and is withdrawn. **NGC 4414**: rounded heaps of light
+between its bands - the photograph's fine grain for the first time. **Still unlike:** its dust darker and harder than
+the photograph's soft brown net (still missing), redder inside, too few bright points. Frames: `docs/pictures/s116/`.
 
 ## TWO THINGS ONLY YOU CAN RULE (#238, #239: entered in the register on your word; nothing waits on them)
 - **#238 - a defect in the PHYSICAL look.** At NGC 4414's centre the dust is so thick (optical depth about 97 / 122 /
@@ -19,29 +18,30 @@ flat grey light between the bands at the close stand, redder inside, bluer outsi
 - **#239 - a model question.** NGC 4414's published central extinction is about 130 mag in V face-on (the Milky Way's
   about 50): a correct march hides the nucleus. The illustrative look thins it 2 dex inside 1 kpc. Re-read it or not?
 - Both are carried in `GALAXY_INPUTS.md` section 11 since your "Yes, enter both" (2026-11-24); entering decided neither.
+- New, smaller: the Milky Way's bloom draws the pale lens round its bar; only the bloom's strength removes it (137).
+  And a browser without float colour buffers draws nothing at all (146): enter it in the register or not.
 
-## What S115 changed, and how to see it
+## What S116 changed, and how to see it
 Pull `main`, hard-reload, open the Tuning panel's group Illustrative; or `npm --prefix frontend run look` (8 frames).
-The Milky Way: `arms.skelwing*`, `skelpatch`, `skelragged`, `skelgrainspread`, `sparkle*` (the ribbons; `sparklehuge*`
-a third tier, off on NGC 4414); `lanes.offset` 0, `lanes.floor` / `paint` (the brown thread); `knots.onLane`,
-`laneKnots`, `slope`, `sharp` / `sharpGain` (the pink nodes, the bar tips' blue points). NGC 4414: `floc.warmth`,
-`tanHue`, `discGlow*`, `shineOuter` / `shineHold` / `shineThin` (the rim), `spark*`; `floc.fine*` (the net, off).
+The Milky Way: `arms.baraddround*` (the bar's rounded body), `arms.skelwrap*` (the first arm round the bar),
+`arms.cloud*` (the cloudy body; `cloudfray`, `cloudsoft`, `cloudfall`, `cloudout` its frayed outer edge),
+`arms.sparklegraze` (the edge-on fade), `knots.barEndLoose`. NGC 4414: `floc.heap*` (the heaps; `heap` 0 turns them
+off). Both: `grade.expbloom`, `grade.exproll` - try the exposure at +3.
 
 ## The state (2026-12-11)
-On your "continue until i say to stop" (2026-12-10) S115 opened from S114's close and closed into `main`; S116 follows
-unless you say stop. Three Fable builders, an early second reader before the final picks. Final code head 84c9e8c3.
-**No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged.
-GitHub: `main` at S114's close (48218690988) and the nightly of 2026-12-10 green; S115's dispatched. Next: #240, D287.
+On your "continue until i say to stop" S116 opened from S115's close and closes into `main`; S117 follows unless you
+say stop. Three Opus builders and one Fable, two early readers, a second pass on the Milky Way. Final code head
+41baa703. **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104
+discharged. GitHub: `main` at S115's close (48724882756) green; S116's dispatched. Next: #240, D288.
 
 ## Rulings taken on recommendation — yours to re-rule (`BUILD_VIII.md` section 4 is the table)
-1-122 stand (some values re-ruled by later rulings). S115's: 123. "continue until i say to stop" = sessions back to
-back, each closed into `main`, paced to the weekly quota. 124. builders Opus from S116, at most one Fable builder.
-125. the Milky Way's arms narrow clumped ribbons, S114's outer arms kept. 126. its lanes a thread on each ribbon's
-ridge, a brown wash, broken (ruling 110's offset replaced). 127. its pink small nodes of varied size on the lane.
-128. the bar keeps S114's body; sharp blue points at its tips. 129. NGC 4414's rim between a bright fringe and a soft
-haze (two readers disagreed); a warm ground. 130. NGC 4414's fine dust net built and off. 131. an early second reader
-before the final picks. 132. lane D (warnings, rerolls, exposure +3, costs) moves to S116. 133-134. the last picks
-(bar softer, hollow lighter, outer lane cut; bar and hollow partly answered); pause near 85 % of the 5-hour window.
+1-136 stand (some values re-ruled by later rulings). S116's: 137. the Milky Way's bar a rounded ellipse, its light let
+down; the lens round it is the bloom, left for you. 138. its first arm wraps close round the bar. 139. its ribbons a
+cloudy body frayed outward, fewer dots. 140. its lanes finer; the bar-end pink loose. 141. NGC 4414's heaps from 3
+to 7 kpc, S115's rim kept. 142. the bloom and the brightness follow the exposure (both). 143. the sparkle's edge-on
+fade at 0.4. 144. the tool's "slope" is a texture measure: S115's fall-off defect withdrawn. 145. two independent
+readings a session. 146-148. found and left open: no picture without float buffers; the remount warnings; the
+look-switch probe's blank frame.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it
@@ -52,9 +52,9 @@ in `git show batch-r:docs/BRIEF.md`); the worktrees on disk, yours to remove or 
 ## The rules said again, and the traps
 - Under `physical` nothing of the layer runs; a moved committed frame is a defect. NO spare sampler in the march; a new
   map plane is a NAMED pure memo; anything on screen edge-on takes the handover. Capture the MERGED head, re-pick it.
-- Judge every pass and every mend at BOTH ranges beside the last session's at full size. What will not light as a
-  multiplier on a faint ground must be ADDED. Switch additive terms off before adding a texture; a second pass to a
-  fresh builder; nothing needed later in a temp directory; no full suite here.
-- Lists from FORM before tone, naming what must NOT be lost (a tidy-up undid S114's outer arms); an early reader first.
+- Judge every pass at BOTH ranges beside the last session's at full size. Lists from FORM, with what must NOT be lost.
+- Find the cause by switching terms off before the cure (S116: the lens was the bloom, the cut-out puffs the crest
+  mask). A pick answering one finding is read against the reader's WHOLE list. Read what a tool computes before
+  writing a defect from its number. An independent reader after EVERY merge of substance.
 - Never chain a commit after an edit in one command; a pinned default moves with its test. A watchdog before any long
-  agent run; three builders at most; measure the quota after twenty minutes of a new mix of agents.
+  agent run; three builders at most; no full suite here.
