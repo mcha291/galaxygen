@@ -59,5 +59,9 @@ test("the look toggled at several delays: WebGL warnings round each remount", as
   }
   console.log(`warnings: ${lines.length}; by the delay after the toggle before them: ${JSON.stringify([...byDelay])}`);
   for (const l of lines.slice(0, 12)) console.log(`  +${l.at - toggles[0].at} ms ${l.text.slice(0, 400)}`);
+  // S116 (D): the waits at each unmount for the links still pending (GalaxyView's LinksSettled), ms; absent on a build
+  // before it.
+  const waits = await page.evaluate(() => (window as unknown as { __galaxygenLinkSettle?: number[] }).__galaxygenLinkSettle ?? null);
+  console.log(`link waits at the unmounts (ms): ${waits ? waits.join(" ") : "(none recorded)"}`);
   expect(errors).toEqual([]);
 });
