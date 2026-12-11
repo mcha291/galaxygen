@@ -332,11 +332,11 @@ export const arms: IllFeature = {
       about: "The inter-arm tint's blue raised over its green, the red held (the goal's periwinkle-lavender ground) by this share; 0 the lavender alone. Colour for appearance (S114).",
     },
     {
-      key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 160000, ngc_4414: 70000 },
+      key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 120000, ngc_4414: 70000 },
       about: "How many small bright young-star points are scattered along the arms' ridges; 0 none. Illustrative.",
     },
     {
-      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 96000, ngc_4414: 10000 },
+      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 70000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
     },
     {
@@ -400,7 +400,7 @@ export const arms: IllFeature = {
       about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
     },
     {
-      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40 },
+      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 20 },
       about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
     },
     {
@@ -863,6 +863,40 @@ export const arms: IllFeature = {
       key: "skelcorebar", label: "inner dark in bar units", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 },
       about: "1: the two radii above are read as multiples of the published bar half-length (so the dark ground round the bar follows a rerolled bar's length); 0 kpc. Kpc without a bar. Illustrative (S109).",
     },
+    // S116 (B): the ribbon's luminous body - soft cloudlets along the crest, drawn in the march as a multiplier on the
+    // disc's starlight (illArmsCloudMul), so the sparkle's dots stand on a cloud rather than make the ribbon alone.
+    {
+      key: "cloud", label: "arm cloudlets", min: 0, max: 8, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 3 },
+      about: "The ribbon's soft cloudlets: the disc's starlight on the arm's crest raised by up to this much where a cloudlet is (puffs of three sizes over the plane, overlapping, a teal-blue body with a white heart); 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudsize", label: "cloudlet size", min: 0.02, max: 2, step: 0.005, unit: "kpc", default: 0.25,
+      about: "The largest cloudlets' size, kpc (the two lesser octaves at 0.43 and 0.19 of it). Illustrative (S116).",
+    },
+    {
+      key: "cloudcover", label: "cloudlet cover", min: 0, max: 0.95, step: 0.01, unit: "", default: 0.45,
+      about: "The noise level a cloudlet starts at: higher, fewer and smaller separate puffs; lower, a continuous cloud. Illustrative (S116).",
+    },
+    {
+      key: "cloudcrest", label: "cloudlets on the crest", min: 0, max: 1, step: 0.01, unit: "", default: 0.35,
+      about: "The arm band's share (0 the ground, 1 the ridge's crest) the cloudlets start at; they are full a third of the way on from it toward the crest. Illustrative (S116).",
+    },
+    {
+      key: "cloudteal", label: "cloudlet teal", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.6,
+      about: "The cloudlets' body tinted toward a teal-blue by this share; their hearts (the noise's top) go back to white. Colour for appearance (S116).",
+    },
+    {
+      key: "cloudgrain", label: "cloudlet grain", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
+      about: "A fine grain over the cloudlets' light (a fifth of the smallest puffs' size), this deep: 0 smooth puffs, 1 a granular body. Illustrative (S116).",
+    },
+    {
+      key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
+      about: "The disc's starlight outside the radius below raised as (R / that radius) to this power, so the haze between the arms and the arms alike fall slower outward (the arm contrast kept); 0 none. Illustrative (S116).",
+    },
+    {
+      key: "reachfrom", label: "reach from", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 6 },
+      about: "The radius the reach (above) starts at, kpc. Illustrative (S116).",
+    },
   ],
   arrays: ARMS_ARRAYS,
   // The shared map's B is sqrt(share), its A the share's ring mean over illArmsMeanMax (armsField.ts armPlanes); the
@@ -999,7 +1033,54 @@ export const arms: IllFeature = {
     if (illArmsCoreOn > 0.5) tone *= mix(vec3(1.0), illArmsCoreTint, coreW);
     return light * tone;
   }
-  vec3 illArmsLight(vec2 rp) { return illArmsShaped(rp) * illArmsBarLight(rp); }
+  // S116 (B): the ribbon's cloudlets and the disc light's reach. illArmsCloud: x the gain (0 none), y 1 / the largest
+  // cloudlets' size (1/kpc), z the cover (the noise level a puff starts at), w the crest share it starts at;
+  // illArmsCloudSeed the noise's offset (the skeleton's seed); illArmsReach: x the power, y the radius it starts at.
+  uniform vec4 illArmsCloud;
+  uniform vec3 illArmsCloudTint;
+  uniform vec2 illArmsCloudSeed;
+  uniform vec2 illArmsReach;
+  uniform float illArmsCloudGrain;
+  // (A prototype: the lanes' ink shape, defined in lanes.ts's GLSL before this feature's.)
+  float illLanesShape(vec2 rp);
+  float illArmsCloudHash(ivec2 p) {
+    uint h = (uint(p.x) * 0x9E3779B1u) ^ (uint(p.y) * 0x85EBCA77u + 0x165667B1u);
+    h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16;
+    return float(h >> 8) * (1.0 / 16777216.0);
+  }
+  float illArmsCloudNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = p - i;
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    ivec2 q = ivec2(i);
+    return mix(mix(illArmsCloudHash(q), illArmsCloudHash(q + ivec2(1, 0)), u.x), mix(illArmsCloudHash(q + ivec2(0, 1)), illArmsCloudHash(q + ivec2(1, 1)), u.x), u.y);
+  }
+  vec3 illArmsReachMul(vec2 rp) {
+    return illArmsReach.x > 0.0 && rp.x > illArmsReach.y ? vec3(pow(rp.x / illArmsReach.y, illArmsReach.x)) : vec3(1.0);
+  }
+  // (The cloudlets are the veil's: read once per ray where it crosses the midplane, so a puff is a crisp shape seen
+  // face-on - as a light multiplier at every sub-step of the disc's thickness an oblique ray smeared it into streaks.)
+  vec3 illArmsCloudMul(vec2 rp) {
+    vec3 m = vec3(1.0);
+    if (illArmsCloud.x <= 0.0 || illArmsOn < 0.5 || rp.x >= rHi) return m;
+    float b = illMap(rp).b;
+    float c = smoothstep(illArmsCloud.w, illArmsCloud.w + 0.33 * (1.0 - illArmsCloud.w), b * b) * min(1.0, illArmsFade(rp.x));
+    if (c <= 0.0) return m;
+    vec2 xy = rp.x * vec2(cos(rp.y), sin(rp.y)) * illArmsCloud.y + illArmsCloudSeed;
+    // Three sizes of puff, each its own threshold, summed: big soft cloudlets, middling ones, small knots on them.
+    float n1 = illArmsCloudNoise(xy);
+    float n2 = illArmsCloudNoise(xy * 2.31 + vec2(31.7, 7.3));
+    float n3 = illArmsCloudNoise(xy * 5.27 + vec2(3.1, 53.9));
+    float k = illArmsCloud.z;
+    float p = 0.55 * smoothstep(k, 1.0, n1) + 0.3 * smoothstep(k, 1.0, n2) * (0.4 + n1) + 0.25 * smoothstep(k, 1.0, n3) * (0.3 + n1 + n2) * 0.6;
+    float heart = smoothstep(0.35, 0.8, p);
+    // A fine grain over the cloud (a fifth of the small puffs' size), so a cloudlet's body is granular, not a cut-out.
+    if (illArmsCloudGrain > 0.0) p *= 1.0 + illArmsCloudGrain * (2.0 * illArmsCloudNoise(xy * 13.7 + vec2(71.3, 19.1)) - 1.0);
+    // Off the lanes' ink (lanes.ts, before this feature): the cloud lights the ribbon, never the dark lane on it.
+    c *= 1.0 - clamp(illLanesShape(rp), 0.0, 1.0);
+    return m * (vec3(1.0) + illArmsCloud.x * c * max(p, 0.0) * mix(illArmsCloudTint, vec3(1.0), heart));
+  }
+  vec3 illArmsLight(vec2 rp) { return illArmsShaped(rp) * illArmsBarLight(rp) * illArmsReachMul(rp); }
   // S112 (the bar): the bar as ADDED light (the registry's glow hook) - illArmsBarLight multiplies the model's round
   // inner starlight, a round ball whatever its ellipse. illArmsBarAdd: x the half-length, kpc (0 none), y the axis
   // ratio, z the angle, w the gain; illArmsBarAddShape: x the outline's superellipse exponent (below 2 pointed ends),
@@ -1108,7 +1189,7 @@ export const arms: IllFeature = {
     return inside * max(0.0, 1.0 + (illArmsRing(w.b * w.b, illArmsMeanOf(w, rp.x), illArmsYoungFloor, ${YOUNG_CAP.toFixed(1)}) - 1.0) * f) * illArmsFlatYoung(w, min(1.0, f));
   }
 `,
-  hooks: { youngGain: "illArmsYoung", light: "illArmsLight", glow: "illArmsGlow" },
+  hooks: { youngGain: "illArmsYoung", light: "illArmsLight", glow: "illArmsGlow", veil: "illArmsCloudMul" },
   map: {
     channels: ILL_MAP_CHANNELS.arms,
     build: (p: IllParams, context: IllContext) => {
@@ -1149,6 +1230,7 @@ export const arms: IllFeature = {
       ...barUniforms(p, context.frame),
       ...barAddUniforms(p, context.frame),
       ...fanUniforms(p, context.frame),
+      ...cloudUniforms(p),
     };
   },
   layer: ArmsLayer,
@@ -1225,6 +1307,24 @@ export function fanUniforms(p: IllParams, frame: IllFrame | null) {
     illArmsFanR: fan?.radii ?? new Array<number>(2 * FAN_SAMPLES).fill(0),
     illArmsFanTint: tint(FAN_WHITE, 1),
     illArmsFanClump: Math.min(1, Math.max(0, p.skelfanclump ?? 0.5)),
+  };
+}
+
+/** S116 (B): the cloudlets' teal-blue body (unit mean at full share): the goal's arm cloud, greener than ARM_BLUE. */
+export const CLOUD_TEAL: readonly [number, number, number] = [0.62, 1.1, 1.28];
+
+/**
+ * S116 (B): the cloudlets' and the reach's uniforms (illArmsCloudMul): off (gain 0, power 0) at their defaults; the
+ * noise's offset from the skeleton's seed, so a rerolled galaxy has its own cloudlets.
+ */
+export function cloudUniforms(p: IllParams) {
+  const seed = p.skelseed ?? 11;
+  return {
+    illArmsCloud: [Math.max(0, p.cloud ?? 0), 1 / Math.max(0.02, p.cloudsize ?? 0.25), Math.min(0.95, Math.max(0, p.cloudcover ?? 0.45)), Math.min(0.99, Math.max(0, p.cloudcrest ?? 0.35))] as [number, number, number, number],
+    illArmsCloudTint: tint(CLOUD_TEAL, p.cloudteal ?? 0.6),
+    illArmsCloudSeed: [((seed * 37.17) % 97) + 11.3, ((seed * 53.91) % 89) + 5.7] as [number, number],
+    illArmsCloudGrain: Math.min(1, Math.max(0, p.cloudgrain ?? 0)),
+    illArmsReach: [Math.max(0, p.reach ?? 0), Math.max(0.5, p.reachfrom ?? 4)] as [number, number],
   };
 }
 
