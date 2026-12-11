@@ -434,3 +434,38 @@ describe("S113 (A): arms that swell and thin, spurs as forks", () => {
     expect("spurOpen" in skeletonParamsOf({ skelspuropen: 0 })).toBe(false);
   });
 });
+
+describe("the glow wing's width and inner share (S115 A, arms.skelwingwidth, skelwingin)", () => {
+  // (skeleton.test.ts's own skeleton: one sense, a ragged band so the clumped path is read too.)
+  const sk = buildSkeleton({ pieces, bar }, { ragged: 0.3, patch: 0.5 });
+  it("is the same bytes at 3 and 1 as without them", () => {
+    const plain = skeletonBand(sk, 96, 128, 30, 0.2);
+    expect(Array.from(skeletonBand({ ...sk, wingWide: 3, wingIn: 1 }, 96, 128, 30, 0.2))).toEqual(Array.from(plain));
+    expect(bandProfile(0.7, 0.6, 0.2, 3)).toBe(bandProfile(0.7, 0.6, 0.2));
+  });
+  it("lifts the band far from the crest when wider, and leaves the crest", () => {
+    expect(bandProfile(0, 0.6, 0.2, 6)).toBeCloseTo(1, 9);
+    expect(bandProfile(1.2, 0.6, 0.2, 6)).toBeGreaterThan(2 * bandProfile(1.2, 0.6, 0.2, 3));
+    const sum = (b: Float32Array) => b.reduce((s, v) => s + v, 0);
+    expect(sum(skeletonBand({ ...sk, wingWide: 6 }, 96, 128, 30, 0.2))).toBeGreaterThan(1.2 * sum(skeletonBand(sk, 96, 128, 30, 0.2)));
+  });
+  it("keeps the inner side's wing narrower than the outer's below 1", () => {
+    // On a major's ring, the same distance across the crest on either side: the band's value inside against outside.
+    const a = sk.arms[0];
+    const R = 9;
+    const h = armAt(a, R)!;
+    const sin = h.tanp / Math.sqrt(1 + h.tanp * h.tanp);
+    const dphi = 1.5 / (R * sin);
+    const W = 600;
+    const H = 1440;
+    const read = (b: Float32Array, phi: number) => b[Math.floor(((((phi % TAU) + TAU) % TAU) / TAU) * H) * W + Math.floor((R / 30) * W)];
+    const even = skeletonBand({ ...sk, wingWide: 6, wingIn: 1 }, W, H, 30, 0.3);
+    const lop = skeletonBand({ ...sk, wingWide: 6, wingIn: 0.3 }, W, H, 30, 0.3);
+    // The inner side lies at +sense * dphi (skeletonBandOn's wIn side).
+    const inner = h.phi + sk.sense * dphi;
+    const outer = h.phi - sk.sense * dphi;
+    expect(read(lop, outer)).toBeCloseTo(read(even, outer), 5);
+    expect(read(lop, inner)).toBeLessThan(0.5 * read(even, inner));
+    expect(read(even, inner)).toBeGreaterThan(0.02);
+  });
+});

@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { features, illDefaults, illKey } from "./index";
 import { knots } from "./knots";
-import { groupGate, modelLightRef, paretoRadius, placeOnSkeleton, saturated, skeletonAttributes, skeletonLobes } from "./knotsPlace";
+import { groupGate, laneLineOf, modelLightRef, paretoRadius, placeOnSkeleton, saturated, skeletonAttributes, skeletonLobes } from "./knotsPlace";
+import { shapeOf as laneShapeOf } from "./lanes";
 import type { Piece } from "./lanesMap";
 import { armAt, buildSkeleton, ridgeAt } from "./skeleton";
 import {
@@ -226,8 +227,15 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     // About `total`: fewer where the gaps leave no room on the ridges. (S114: this skeleton lies wholly inside the
     // Milky Way's inner zone, thinned there by innerGroups and innerKeep - the count is read without that thinning.)
     const outer = placeOnSkeleton(sk, { ...local, innerGroups: 0, innerKeep: 1 }).filter((r) => r.kind === 0);
-    expect(nebulae.length).toBeLessThan(0.75 * outer.length);
-    expect(outer.length).toBeGreaterThan(0.7 * local.total); // S112 (B pass 2): the bare stretches and fadeR 5.5 leave 0.74
+    // S115 (B): the inner thinning is mild now (innerGroups 0.4, innerKeep 0.8) and the bunches small and 0.3 kpc
+    // apart, so this short skeleton's ridges are full either way (601 against 598 without the thinning) and hold
+    // about half of `total` (0.54; 0.74 at S112's gap of 0.15 kpc).
+    // S115 (the lead's pick, total 600 / groups 0.6): the bare share outside is now LARGER than the inner zone's
+    // (innerGroups 0.4 in place of groups 0.6), so on this skeleton, which lies wholly inside the inner zone, the
+    // inner rule leaves more regions than the plain share does (405 against 358): bounded both ways.
+    expect(nebulae.length).toBeLessThan(1.25 * outer.length);
+    expect(nebulae.length).toBeGreaterThan(0.75 * outer.length);
+    expect(outer.length).toBeGreaterThan(0.45 * local.total);
     expect(nebulae.length).toBeLessThan(1.2 * local.total + 40);
     let inner = 0;
     let inside = 0;
@@ -479,5 +487,94 @@ describe("the inner zone's regions thinned (S114, B)", () => {
     const outside = (rs: { x: number; y: number; kind: number }[]) => rs.filter((r) => r.kind === 0 && Math.hypot(r.x, r.y) > 8).length;
     expect(outside(a)).toBeGreaterThan(500);
     expect(Math.abs(outside(b) - outside(a))).toBeLessThan(0.1 * outside(a));
+  });
+});
+
+describe("the regions strung on the dust lane, the points after the bloom (S115, B)", () => {
+  const tanp = Math.tan((12 * Math.PI) / 180);
+  const pieces: Piece[] = [0, 1].flatMap((c) =>
+    [0, 1, 2].map((o) => ({ chain: c, order: o, r0: 5 * Math.exp(o * 0.8 * tanp), phi0: c * Math.PI + 1 + o * 0.8, pitchDeg: 12, extent: 0.8, join: 0 })),
+  );
+  const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
+  // Every region on its crest (no bias, no scatter), no complexes or points: the lane's line is then the only offset.
+  const base = { total: 600, gap: 0.3, bunch: 2, bunchLen: 0.1, inner: 0, across: 0, complexes: 0, barEnds: 0, sparkle: 0, spurCrest: 1 };
+  // A straight lane: 100 pc inside the ridge, no meander, one strand, none on the spurs.
+  const lane = { ...laneShapeOf({}), offset: 100, wiggle: 0, spread: 0, strands: 1, spurDepth: 0 };
+
+  it("place as before at onLane 0 and without a lane", () => {
+    const a = placeOnSkeleton(sk, base);
+    expect(placeOnSkeleton(sk, { ...base, onLane: 0, laneScatter: 40 }, lane)).toEqual(a);
+    expect(placeOnSkeleton(sk, { ...base, onLane: 1 }, null)).toEqual(a);
+  });
+
+  it("set each region on the lane's line: the lane's offset to the ridge's inner side, the same place along the arm", () => {
+    const a = placeOnSkeleton(sk, base);
+    const b = placeOnSkeleton(sk, { ...base, onLane: 1, laneScatter: 0 }, lane);
+    expect(b.length).toBe(a.length);
+    let moved = 0;
+    for (let i = 0; i < a.length; i++) {
+      const dx = b[i].x - a[i].x;
+      const dy = b[i].y - a[i].y;
+      const d = Math.hypot(dx, dy);
+      if (d === 0) continue;
+      moved += 1;
+      const R = Math.hypot(a[i].x, a[i].y);
+      // Across the arm (no part along its tangent), toward the centre, the lane's offset (smaller inside 3 kpc).
+      expect(Math.abs(dx * a[i].tx + dy * a[i].ty)).toBeLessThan(1e-9);
+      expect(dx * a[i].x + dy * a[i].y).toBeLessThan(0);
+      expect(d).toBeLessThanOrEqual(0.1 + 1e-9);
+      if (R > 4) expect(d).toBeCloseTo(0.1, 6);
+    }
+    expect(moved).toBeGreaterThan(0.5 * a.length);
+  });
+
+  it("follow the lane's meander: the offset is the lanes' own laneLateral along the arm", () => {
+    const line = laneLineOf(sk, { ...lane, wiggle: 150 });
+    const offsets = [5.2, 5.6, 6.1, 6.7, 7.4].map((R) => line(0, R, 0)!);
+    expect(Math.max(...offsets) - Math.min(...offsets)).toBeGreaterThan(0.02);
+    for (const o of offsets) expect(Math.abs(o - 0.1)).toBeLessThan(0.15 * 1.35 + 1e-9);
+    // A spur whose lane is not drawn has no line.
+    const spur = sk.arms.findIndex((arm) => arm.kind === "spur");
+    if (spur >= 0) expect(line(spur, sk.arms[spur].r0 * 1.05, 0)).toBeNull();
+  });
+
+  it("gather on the lane's knots: fewer regions where the lane is a thread", () => {
+    const many = { ...base, total: 3000, gap: 0.05, bunch: 1 };
+    const knot = laneLineOf(sk, lane, true);
+    const arms = sk.arms.map((_, k) => k).filter((k) => sk.arms[k].kind !== "spur");
+    // The swell at each region's place, read on the nearest arm's line (the regions lie on their crests here).
+    const mean = (rs: { x: number; y: number; kind: number }[]) => {
+      let sum = 0;
+      let n = 0;
+      for (const r of rs) {
+        if (r.kind !== 0) continue;
+        const R = Math.hypot(r.x, r.y);
+        const phi = Math.atan2(r.y, r.x);
+        let best = -1;
+        let bestD = Infinity;
+        for (const k of arms) {
+          const h = armAt(sk.arms[k], R);
+          if (!h) continue;
+          const d = Math.abs(Math.atan2(Math.sin(h.phi - phi), Math.cos(h.phi - phi)));
+          if (d < bestD) { bestD = d; best = k; }
+        }
+        if (best < 0 || bestD > 0.02) continue;
+        sum += knot(best, R, 0) ?? 0;
+        n += 1;
+      }
+      return { mean: sum / Math.max(1, n), n };
+    };
+    const a = mean(placeOnSkeleton(sk, many, lane));
+    expect(placeOnSkeleton(sk, { ...many, laneKnots: 0 }, lane)).toEqual(placeOnSkeleton(sk, many));
+    const b = mean(placeOnSkeleton(sk, { ...many, laneKnots: 1 }, lane));
+    expect(a.n).toBeGreaterThan(200);
+    expect(b.n).toBeGreaterThan(100);
+    expect(b.mean).toBeGreaterThan(a.mean + 0.1);
+  });
+
+  it("are controls off by default on both templates until a template's frames say otherwise", () => {
+    expect(illDefaults("ngc_4414")["knots.onLane"]).toBe(0);
+    expect(illDefaults("ngc_4414")["knots.sharp"]).toBe(0);
+    expect(knots.controls.map((c) => c.key)).toEqual(expect.arrayContaining(["onLane", "laneScatter", "laneKnots", "sharp", "sharpGain"]));
   });
 });

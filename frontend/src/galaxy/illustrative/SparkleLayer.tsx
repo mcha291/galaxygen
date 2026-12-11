@@ -11,7 +11,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Group } from "three";
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import { shapeOf } from "./arms";
-import { sparkleFlux, sparkleTiers, tealTint, tierIndices } from "./armsSparkle";
+import { sparkleFlux, sparkleTiers, tealTint, tierIndices, topTier } from "./armsSparkle";
 import { ILL_MAP, type IllLayerProps } from "./feature";
 import { illFieldDrawn, objectToken, requestSparkle, setSparkleDrawnFor, sparkleHeld } from "./illMapClient";
 import { illChannelCurrent } from "./index";
@@ -105,6 +105,8 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
   // tier - the clumps' cores - keeps the blue-white.
   const lav = Math.min(1, Math.max(0, params.sparklelav ?? 0));
   const teal = Math.min(1, Math.max(0, params.sparkleteal ?? 0));
+  const hugeShare = Math.min(0.5, Math.max(0, params.sparklehuge ?? 0));
+  const hugeGain = Math.max(0, params.sparklehugegain ?? 1);
   const tealSize = (params.sparkletealsize ?? 400) / 1000;
   const tiers = useMemo(() => {
     if (!points || !flux) return null;
@@ -113,10 +115,22 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     const nField = points.field ?? 0;
     const t = nField > 0 ? new Uint8Array(points.weight.length) : sparkleTiers(points.weight, bigShare);
     if (nField > 0) t.set(sparkleTiers(points.weight.subarray(0, points.weight.length - nField), bigShare));
-    return [0, 1].map((tier) => {
+    // S115 (A): the very brightest share of the arms' points a third tier (white, its own sprite, gain and cap).
+    topTier(t, points.weight, points.weight.length - nField, hugeShare);
+    return [0, 1, 2].map((tier) => {
       const idx = tierIndices(t, tier);
       if (idx.length === 0) return null;
       const f = pick(flux, idx, 3);
+      if (tier === 2) {
+        // White (the flux's own luminance), times the tier's gain; no lavender, no turquoise.
+        for (let i = 0; i < idx.length; i++) {
+          const l = (0.3 * f[3 * i] + 0.59 * f[3 * i + 1] + 0.11 * f[3 * i + 2]) * hugeGain;
+          f[3 * i] = l;
+          f[3 * i + 1] = l;
+          f[3 * i + 2] = l;
+        }
+        return { positions: pick(points.positions, idx, 3), flux: f };
+      }
       if (tier === 0 && lav > 0) {
         const c = SPARKLE_BLUE.map((v, k) => 1 + (v + (SPARKLE_CYAN[k] - v) * cyan - 1) * blue);
         const lc = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
@@ -129,9 +143,10 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
       if (teal > 0) tealTint(f, pos, teal, tealSize, context.frame?.header.illReroll ?? 0);
       return { positions: pos, flux: f };
     });
-  }, [points, flux, bigShare, lav, blue, cyan, teal, tealSize]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
+  }, [points, flux, bigShare, hugeShare, hugeGain, lav, blue, cyan, teal, tealSize]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
   if (!tiers) return null;
-  const sizes = [params.sparklesize ?? 1.5, params.sparklebigsize ?? 3];
+  const sizes = [params.sparklesize ?? 1.5, params.sparklebigsize ?? 3, params.sparklehugesize ?? 4];
+  const caps = [params.sparklecap ?? 0, params.sparklecap ?? 0, (params.sparklehugecap ?? 0) > 0 ? (params.sparklehugecap as number) : (params.sparklecap ?? 0)];
   return (
     <group ref={group} visible={showNow()}>
       {tiers.map((t, i) =>
@@ -143,7 +158,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
             gain={knotsGain}
             psf={null}
             spriteSize={sizes[i]}
-            illCap={params.sparklecap ?? 0}
+            illCap={caps[i]}
             dust={(dust as PointDust | null) ?? null}
             ill={runtime as never}
           />

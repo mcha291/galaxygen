@@ -134,11 +134,13 @@ const skelContrastOf = memoOn((frame: unknown) => {
   return { ...contrast, plane: contrastPlane(contrast, ILL_MAP.width, ILL_MAP.height) };
 });
 
-const skeletonPlanesOf = memoOn((sk: unknown, frame: unknown, wing: unknown, glow: unknown = 1) => {
+const skeletonPlanesOf = memoOn((sk: unknown, frame: unknown, wing: unknown, glow: unknown = 1, wingWide: unknown = 3, wingIn: unknown = 1) => {
   const f = frame as IllFrame | null;
   // S112 (A): the glow's band drawn glow times the skeleton's widths (armsSkeleton.ts glowSkeleton); the skeleton
   // itself, which the lanes and the regions read, unchanged.
-  const s = glowSkeleton(sk as Skeleton | null, glow as number);
+  // S115 (A): the wing's width and its inner side's share ride on the glow's copy (the same object at 3 and 1).
+  const g = glowSkeleton(sk as Skeleton | null, glow as number);
+  const s = g && (wingWide !== 3 || wingIn !== 1) ? { ...g, wingWide: wingWide as number, wingIn: wingIn as number } : g;
   const pattern = (f?.arrays.pattern_density_contrast as ArrayLike<number> | undefined) ?? (f?.arrays.gas_density_contrast as ArrayLike<number> | undefined);
   if (!f || !s || !pattern) return null;
   const grid = gridOf(f.header, pattern.length);
@@ -179,7 +181,7 @@ const flatOn = (p: IllParams): boolean => !skeletonOn(p) && (p.flat ?? 0) > 0;
 
 const planesFor = (p: IllParams, frame: IllFrame | null) =>
   skeletonOn(p)
-    ? skeletonPlanesOf(armsSkeleton(frame, p), frame, p.skelwing ?? 0.15, p.skelglow ?? 1)
+    ? skeletonPlanesOf(armsSkeleton(frame, p), frame, p.skelwing ?? 0.15, p.skelglow ?? 1, p.skelwingwidth ?? 3, p.skelwingin ?? 1)
     : flatOn(p)
       ? flatPlanesOf(frame, shareKey(shapeOf(p, frame)))
       : planesOf(frame, shareKey(shapeOf(p, frame)));
@@ -266,7 +268,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.63, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.45, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -274,7 +276,7 @@ export const arms: IllFeature = {
       about: "Where a ridge's brightening saturates, in units of its ring's mean sharpened contrast: higher keeps a strong arm brighter than a weak one, lower lights every arm alike. Illustrative.",
     },
     {
-      key: "cap", label: "ridge cap", min: 1, max: 8, step: 0.1, unit: "×", default: 2.2, perTemplate: { milky_way: 2, ngc_4414: 2.5 },
+      key: "cap", label: "ridge cap", min: 1, max: 8, step: 0.1, unit: "×", default: 2.2, perTemplate: { milky_way: 3, ngc_4414: 2.5 },
       about: "The most a ridge's light is multiplied. Illustrative.",
     },
     {
@@ -314,11 +316,11 @@ export const arms: IllFeature = {
       about: "How far past the ring where the model's arms fade out their pattern is carried outward along the arms' own measured winding, kpc, so the arms reach the disc's edge; 0 the model's end. Illustrative.",
     },
     {
-      key: "blue", label: "arm blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.8, ngc_4414: 0.05 },
+      key: "blue", label: "arm blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.3, ngc_4414: 0.05 },
       about: "The arms' light tinted toward blue-white by this share. Illustrative.",
     },
     {
-      key: "cyan", label: "arm cyan", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
+      key: "cyan", label: "arm cyan", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.1 },
       about: "The arms' tint and the sparkle's colour turned from blue-white toward cyan-teal by this share; 0 the blue-white. Colour for appearance (S107).",
     },
     {
@@ -330,15 +332,15 @@ export const arms: IllFeature = {
       about: "The inter-arm tint's blue raised over its green, the red held (the goal's periwinkle-lavender ground) by this share; 0 the lavender alone. Colour for appearance (S114).",
     },
     {
-      key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 320000, ngc_4414: 70000 },
+      key: "sparkle", label: "sparkle points", min: 0, max: 400000, step: 1000, unit: "", default: 20000, perTemplate: { milky_way: 160000, ngc_4414: 70000 },
       about: "How many small bright young-star points are scattered along the arms' ridges; 0 none. Illustrative.",
     },
     {
-      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 64000, ngc_4414: 10000 },
+      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 96000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
     },
     {
-      key: "sparklerange", label: "sparkle range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 15, perTemplate: { milky_way: 200, ngc_4414: 15 },
+      key: "sparklerange", label: "sparkle range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 15, perTemplate: { milky_way: 400, ngc_4414: 15 },
       about: "The brightest sparkle point over the faintest. Illustrative.",
     },
     {
@@ -362,7 +364,7 @@ export const arms: IllFeature = {
       about: "A sparkle group's mean number of points. Illustrative.",
     },
     {
-      key: "sparklesize", label: "sparkle size", min: 0.5, max: 4, step: 0.1, unit: "px", default: 1.5, perTemplate: { milky_way: 1, ngc_4414: 1.5 },
+      key: "sparklesize", label: "sparkle size", min: 0.5, max: 4, step: 0.1, unit: "px", default: 1.5, perTemplate: { milky_way: 1.2, ngc_4414: 1.5 },
       about: "A sparkle point's sprite, pixels. Illustrative.",
     },
     {
@@ -378,19 +380,35 @@ export const arms: IllFeature = {
       about: "The share of the sparkle kept off the dust lanes (the points are not under the lanes' veil, so a lane on an arm's crest is lost in its grain otherwise); 0 none. Illustrative (S106).",
     },
     {
-      key: "sparklebig", label: "bright sparkle share", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.12, ngc_4414: 0 },
+      key: "sparklebig", label: "bright sparkle share", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.2, ngc_4414: 0 },
       about: "The brightest share of the sparkle points drawn on the larger sprite below, so the grain has sizes; 0 every point on the small sprite (S106). Illustrative.",
     },
     {
-      key: "sparklebigsize", label: "bright sparkle size", min: 0.5, max: 8, step: 0.1, unit: "px", default: 3, perTemplate: { milky_way: 2, ngc_4414: 3 },
+      key: "sparklebigsize", label: "bright sparkle size", min: 0.5, max: 8, step: 0.1, unit: "px", default: 3, perTemplate: { milky_way: 2.2, ngc_4414: 3 },
       about: "The bright sparkle points' sprite, pixels (S106). Illustrative.",
     },
     {
-      key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 10, ngc_4414: 0 },
+      key: "sparklehuge", label: "brightest sparkle share", min: 0, max: 0.2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.012 },
+      about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
+    },
+    {
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 12, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 2.2 },
+      about: "The brightest tier's sprite, pixels. Illustrative (S115).",
+    },
+    {
+      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 100, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 5 },
+      about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
+    },
+    {
+      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40 },
+      about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
+    },
+    {
+      key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40, ngc_4414: 0 },
       about: "The brightest a sparkle point may be drawn (its largest channel, in the frame's linear light before the bloom): up close the grain's points grow bright as 1 / distance^2 and the bloom spreads the brightest into soft round discs; capped they stay crisp points. 0 no cap (S108). Illustrative.",
     },
     {
-      key: "sparklebar", label: "sparkle on the bar", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.25 },
+      key: "sparklebar", label: "sparkle on the bar", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.1 },
       about: "On the skeleton, the sparkle's density over the drawn bar (the bar light's ellipse and profile) as a share of a ridge crest's, so the bar is grainy with stars; 0 none. Illustrative (S109).",
     },
     {
@@ -414,11 +432,11 @@ export const arms: IllFeature = {
       about: "The gaps' soft step either side of their level, in the noise's units: small a clean clump edge, large a thinning. Illustrative (S110).",
     },
     {
-      key: "sparklelav", label: "sparkle lavender", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      key: "sparklelav", label: "sparkle lavender", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "The fine grain's colour from the sparkle's blue-white toward the goal's lavender-white by this share (its brightness kept); the bright share (the clumps' cores) keeps the blue-white. Illustrative (S110).",
     },
     {
-      key: "sparkleteal", label: "sparkle turquoise", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 },
+      key: "sparkleteal", label: "sparkle turquoise", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.15 },
       about: "Clouds of the grain's points (about a third of the disc, by a fixed smooth noise of the viewer's own at the size below) turned toward turquoise by this share, each point's brightness kept: the goal's turquoise mottle in its stipple; 0 none. Colour for appearance (S113).",
     },
     {
@@ -438,11 +456,11 @@ export const arms: IllFeature = {
       about: "1: the sparkle's density across the ridges read from a polar table (256 x 1024 corners, bilinear) built once per build, so many more points cost no more; 0: read exactly at every proposal. Illustrative (S110).",
     },
     {
-      key: "sparklefield", label: "field stars", min: 0, max: 200000, step: 1000, unit: "", default: 0, perTemplate: { milky_way: 80000 },
+      key: "sparklefield", label: "field stars", min: 0, max: 200000, step: 1000, unit: "", default: 0, perTemplate: { milky_way: 60000 },
       about: "This many faint points over the whole disc - between the arms and over the bar too - a sparse second tier of the grain, thinning outward with the disc and gone by the field's edge; 0 none. Illustrative (S110).",
     },
     {
-      key: "sparklefieldscale", label: "field stars' scale", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 4,
+      key: "sparklefieldscale", label: "field stars' scale", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 10 },
       about: "The field stars' density falls outward as exp(-R / this). Illustrative (S110).",
     },
     {
@@ -454,7 +472,7 @@ export const arms: IllFeature = {
       about: "A field star's brightness against the arms' faintest grain point's: below 1 a dimmer tier. Illustrative (S110).",
     },
     {
-      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2.0, ngc_4414: 3 },
+      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2, ngc_4414: 3 },
       about: "The sparkle's brightness falls outward as exp(-R / (this times the published thin-disc scale length)) from the arms' start, as the disc's own light does; 0 no falloff. Illustrative.",
     },
     {
@@ -558,19 +576,19 @@ export const arms: IllFeature = {
       about: "...and gone from this many bar half-lengths on, smoothly between. Illustrative (S109).",
     },
     {
-      key: "skelpatch", label: "patchy arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.35},
+      key: "skelpatch", label: "patchy arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.85},
       about: "Each arm's glow and grain modulated along it by a fixed noise of the viewer's own (the wavelength below): bright clumps and thin stretches; 0 an even arm. Illustrative (S107).",
     },
     {
-      key: "skelpatchsize", label: "patch size", min: 0.1, max: 4, step: 0.05, unit: "kpc", default: 0.7, perTemplate: { milky_way: 0.3},
+      key: "skelpatchsize", label: "patch size", min: 0.1, max: 4, step: 0.05, unit: "kpc", default: 0.7, perTemplate: { milky_way: 0.35},
       about: "The arms' clumps' wavelength along the arm, kpc. Illustrative (S107).",
     },
     {
-      key: "skelragged", label: "ragged edges", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.3},
+      key: "skelragged", label: "ragged edges", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6},
       about: "Each side of an arm's band widened or narrowed along it by a fixed noise by up to this share: uneven edges; 0 even. Illustrative (S107).",
     },
     {
-      key: "skelraggedsize", label: "ragged wavelength", min: 0.05, max: 6, step: 0.05, unit: "kpc", default: 0.35, perTemplate: { milky_way: 2.5},
+      key: "skelraggedsize", label: "ragged wavelength", min: 0.05, max: 6, step: 0.05, unit: "kpc", default: 0.35, perTemplate: { milky_way: 0.5},
       about: "The ragged edges' wavelength along the arm, kpc: well above the band's width the edges swell and narrow; below it each swelling is a short lash off the arm. Illustrative (S109).",
     },
     {
@@ -590,7 +608,7 @@ export const arms: IllFeature = {
       about: "The skeleton's ridge width grows outward as (R / 8 kpc) to this power (held within 0.4-2.5 of the ridge width), so the arms keep one share of their spacing, which grows outward; 0 one width throughout. Illustrative (S109).",
     },
     {
-      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 2.5 },
+      key: "skeltipswell", label: "arms broad at the bar's tips", min: 0, max: 4, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.2 },
       about: "The two major arms' band (glow, grain, and what reads the skeleton) widened by 1 + this where they leave the bar's tips, eased back to the arm's own width along the next turns (below); 0 none. Illustrative (S112).",
     },
     {
@@ -618,11 +636,19 @@ export const arms: IllFeature = {
       about: "Above 0, a spur's pitch as about this multiple of its arm's (near 1.3 it runs on beside the arm, a fork; high it stands off as a spike); 0 two to three times, as before. Illustrative (S113).",
     },
     {
-      key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.05},
+      key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.25},
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
-      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.4 },
+      key: "skelwingwidth", label: "glow wing's width", min: 1, max: 12, step: 0.1, unit: "x ridge", default: 3, perTemplate: { milky_way: 6 },
+      about: "The glow's faint wing this many times the glow band's width (3 since S106): wider, with the band narrow, a broad soft lift of the disc beside a thin ribbon. Illustrative (S115).",
+    },
+    {
+      key: "skelwingin", label: "glow wing inside the arm", min: 0.05, max: 1, step: 0.01, unit: "x", default: 1, perTemplate: { milky_way: 0.3 },
+      about: "The wing on an arm's inner (the centre's) side this share as wide as on its outer side: below 1 the disc is lit outward from each ribbon and falls quickly to a darker zone inside it, as the goal's; 1 both sides alike. Illustrative (S115).",
+    },
+    {
+      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.65 },
       about: "The arms' glow drawn this many times the skeleton's ridge width (the lanes and the pink regions keep the ridge's own): above 1 a broad soft band under the grain. Illustrative (S112).",
     },
     {
@@ -642,7 +668,7 @@ export const arms: IllFeature = {
       about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
-      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
+      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.3 },
       about: "A broad white fan of ADDED light along the first stretch of each major arm from the bar's tip (weighted along the arm by the winding turned from its start, across it a gaussian of the width below), this many times the model's starlight at the innermost ring: the arms leave the bar as the picture's brightest light; 0 none. Illustrative (S112).",
     },
     {
@@ -650,7 +676,7 @@ export const arms: IllFeature = {
       about: "How far along each major arm its fan reaches, turns of winding from its start (full over the first third, then fading). Illustrative (S112).",
     },
     {
-      key: "skelfanwidth", label: "fans' width", min: 0.1, max: 3, step: 0.01, unit: "kpc", default: 0.6, perTemplate: { milky_way: 1.3 },
+      key: "skelfanwidth", label: "fans' width", min: 0.1, max: 3, step: 0.01, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.5 },
       about: "The fans' gaussian half-width across the arm, kpc. Illustrative (S112).",
     },
     {
@@ -658,15 +684,15 @@ export const arms: IllFeature = {
       about: "The share of a fan's added light that follows the arm band's own clumps and edges (the rest a smooth wash over the fan's whole width): at 1 the fan is the band itself, brighter - a thick arm start with structure. Illustrative (S113).",
     },
     {
-      key: "skelfangrain", label: "grain in the fans", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      key: "skelfangrain", label: "grain in the fans", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.2 },
       about: "The sparkle's density over the fans (their whole width) as a share of a ridge crest's; 0 the arm's own grain there. Illustrative (S112).",
     },
     {
-      key: "skelfanbright", label: "fans' grain brightness", min: 0, max: 6, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      key: "skelfanbright", label: "fans' grain brightness", min: 0, max: 6, step: 0.05, unit: "", default: 0, perTemplate: { milky_way: 0 },
       about: "The sparkle's points in the fans brighter by 1 + this at a fan's crest; 0 none. Illustrative (S112).",
     },
     {
-      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.15 },
+      key: "skelgrainspread", label: "grain spread", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.8 },
       about: "The skeleton's grain laid across this many times its band's width (its crest and shoulder widened together): above 1 the stipple over the band's whole width. Illustrative (S112).",
     },
     {
@@ -710,7 +736,7 @@ export const arms: IllFeature = {
       about: "The ellipse of the bar light and cream, as a multiple of the published bar (the light and cream falling from the centre as exp(-1.6 e^2), e the ellipse radius in its units: a fifth at its edge). Illustrative (S105).",
     },
     {
-      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5, ngc_4414: 0 },
+      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.35, ngc_4414: 0 },
       about: "The inner disc's starlight about the bar (inside 1.6 of its scaled half-length, outside its ellipse) dimmed by this share, so the bar stands on a darker ground; 0 none. Illustrative (S105).",
     },
     {
@@ -738,7 +764,7 @@ export const arms: IllFeature = {
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 1 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.95 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
@@ -750,7 +776,7 @@ export const arms: IllFeature = {
       about: "The added bar's outline as a superellipse of this exponent: 2 an ellipse, below it a lens with pointed ends, 1 a diamond. Illustrative (S112).",
     },
     {
-      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
+      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 5 },
       about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
     },
     {
@@ -758,7 +784,7 @@ export const arms: IllFeature = {
       about: "Above 0, the added bar's light ACROSS it falls as exp(-1.6 d^this), d the distance from its axis over the outline's own half-width there, while along its axis it keeps the edge power above (a flat top to its ends): 2 soft gaussian flanks, higher firmer; 0 one power of the outline's radius for both (at 8 a body cut off along its outline: a hard straight flank). Illustrative (S113).",
     },
     {
-      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.3 },
+      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.6 },
       about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {

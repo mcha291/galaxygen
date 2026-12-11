@@ -38,6 +38,7 @@ import { type CloudShape, cloudsOf } from "./flocClouds";
 import { FLOC_ARRAYS, FLOC_MAP, type FlocShape, SHAPE_KEYS, buildFlocChannel, geometryOf } from "./flocMap";
 import { buildNetChannel } from "./flocNet";
 import { ARC_CONTROLS, ARC_GLSL, arcUniforms } from "./flocArcs";
+import { FINE_CONTROLS, FINE_GLSL, fineUniforms } from "./flocFine";
 import { SHINE_CONTROLS, SHINE_GLSL, shineUniforms } from "./flocShine";
 
 const CONTROLS: readonly IllControl[] = [
@@ -65,7 +66,7 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "blue", label: "clump tint", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { ngc_4414: 0.6 }, about: "The clump glow's colour: 0 the light's own, 1 a blue-white. Colour for appearance." },
   {
-    key: "warmth", label: "inner warmth", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.4},
+    key: "warmth", label: "inner warmth", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.7},
     about: "A cream tint over the inner disc's light, fading outward: the old disc of the photograph. Colour for appearance.",
   },
   { key: "warmYellow", label: "warmth yellow", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1 }, about: "The inner warmth's hue: 0 the S106 cream-orange, 1 a yellow-tan (more green kept, less red added), S110. Colour for appearance." },
@@ -311,15 +312,17 @@ const CONTROLS: readonly IllControl[] = [
   ...SHINE_CONTROLS,
   // S114 (C): the broad dust bands (flocArcs.ts).
   ...ARC_CONTROLS,
+  // S115 (C): the fine net (flocFine.ts).
+  ...FINE_CONTROLS,
   { key: "lumpVary", label: "cloud strength spread", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, perTemplate: { ngc_4414: 0.7 }, about: "How far the clouds differ in brightness one from the next; 0 all alike. (S111) Illustrative." },
   // S110 (B2): the disc's hue - red taken off the disc's light outside the nucleus, so a salmon-orange reads yellow-tan.
-  { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.05}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
+  { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.12}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
   { key: "tanFrom", label: "disc yellow from", min: 0, max: 5, step: 0.05, unit: "kpc", default: 0.6, perTemplate: { ngc_4414: 0.6 }, about: "The yellow comes in over this radius, kpc (from half of it): the nucleus keeps its own colour. (S110) Colour for appearance." },
   // S110 (B2): the sparks (flocClouds.ts buildSparks, CloudsLayer.tsx) - a sparse tier of single sharp bright points.
-  { key: "sparkCount", label: "sparks", min: 0, max: 2000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 300}, about: "How many single sharp bright points (blue-white stars and young clusters) lie over the disc, most in its outer zone; 0 none. Display-only, of the viewer's own (S110). Illustrative." },
+  { key: "sparkCount", label: "sparks", min: 0, max: 2000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 260}, about: "How many single sharp bright points (blue-white stars and young clusters) lie over the disc, most in its outer zone; 0 none. Display-only, of the viewer's own (S110). Illustrative." },
   { key: "sparkGain", label: "spark brightness", min: 10, max: 1e9, step: 0.01, log: true, unit: "L☉", default: 30000, perTemplate: { ngc_4414: 6e6 }, about: "The faintest spark's light, L☉ over the white point (the field's scale, with the exposure). (S110) Illustrative." },
   { key: "sparkRange", label: "spark range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 30, perTemplate: { ngc_4414: 1000 }, about: "The brightest spark over the faintest. (S110) Illustrative." },
-  { key: "sparkSlope", label: "spark slope", min: 0.3, max: 4, step: 0.05, unit: "", default: 1.2, perTemplate: { ngc_4414: 0.9 }, about: "The sparks' brightness law's index: smaller, more bright ones. (S110) Illustrative." },
+  { key: "sparkSlope", label: "spark slope", min: 0.3, max: 4, step: 0.05, unit: "", default: 1.2, perTemplate: { ngc_4414: 1.6 }, about: "The sparks' brightness law's index: smaller, more bright ones. (S110) Illustrative." },
   { key: "sparkFrom", label: "sparks from", min: 0.2, max: 20, step: 0.1, unit: "kpc", default: 5, perTemplate: { ngc_4414: 2.5 }, about: "The outer zone the most of the sparks lie in starts here, kpc. (S110) Illustrative." },
   { key: "sparkTo", label: "sparks to", min: 1, max: 25, step: 0.1, unit: "kpc", default: 12, perTemplate: { ngc_4414: 8.5 }, about: "The sparks' outer zone ends here, kpc. (S110) Illustrative." },
   { key: "sparkInner", label: "inner sparks", min: 0, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { ngc_4414: 0.15 }, about: "The share of the sparks inside the outer zone (cream-white there). (S110) Illustrative." },
@@ -327,10 +330,10 @@ const CONTROLS: readonly IllControl[] = [
   // sparkGain at the sharp path's scale and blew the frame out; the sparks are only the sharp ones after the bloom.
   // S112 (D): the sharp sparks after the bloom (sharpSparks.ts): their light a star's (the spark brightness, L_sun, times
   // the field's gain with the exposure), dimmed by the dust and the ink in front; placed by the star clouds' density.
-  { key: "sparkVeil", label: "sharp sparks under the ink", min: 0, max: 2, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 1 }, about: "The share of the layer's ink veil (the dust drawn in front of the starlight) a sharp spark takes at its own place: 1 dimmed as the field there, 0 not at all. (S112) Illustrative." },
+  { key: "sparkVeil", label: "sharp sparks under the ink", min: 0, max: 2, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 2 }, about: "The share of the layer's ink veil (the dust drawn in front of the starlight) a sharp spark takes at its own place: 1 dimmed as the field there, 0 not at all. (S112) Illustrative." },
   { key: "sparkTint", label: "sharp sparks tinted by the ink", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 0.3 }, about: "The share of the ink veil's colour a sharp spark takes (with the share above): 1 reddened as the field there, 0 only dimmed by the veil's mean, its own blue-white kept. (S113) Illustrative." },
   { key: "sparkFade", label: "sharp sparks edge-on fade", min: 1, max: 8, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 1 }, about: "The grazing handover's weight on the sharp sparks taken to this power: 1 they fade with the field, more and they are gone well before the plane is edge-on (the 88 degree stand). (S113) Illustrative." },
-  { key: "sparkHug", label: "sharp sparks on the clouds", min: 0, max: 6, step: 0.05, unit: "", default: 1, perTemplate: { ngc_4414: 1.5 }, about: "How closely the sharp sparks follow the star clouds' density: 0 evenly over their zone, 1 by the density, more only on the richest clouds. (S112) Illustrative." },
+  { key: "sparkHug", label: "sharp sparks on the clouds", min: 0, max: 6, step: 0.05, unit: "", default: 1, perTemplate: { ngc_4414: 4 }, about: "How closely the sharp sparks follow the star clouds' density: 0 evenly over their zone, 1 by the density, more only on the richest clouds. (S112) Illustrative." },
   { key: "sparkLean", label: "bright sparks on rich clouds", min: 0, max: 20, step: 0.1, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How strongly the brightest sharp sparks lean to the richest clouds; 0 brightness independent of place. (S112) Illustrative." },
   { key: "sparkWarm", label: "warm sharp sparks", min: 0, max: 1, step: 0.01, unit: "", default: 0.1, perTemplate: { ngc_4414: 0.1 }, about: "The share of the sharp sparks drawn as warm giants (orange-white); the rest blue-white young stars. (S112) Illustrative." },
   { key: "sparkGroup", label: "sharp sparks per group", min: 1, max: 12, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 1.3 }, about: "The sharp sparks come in groups of this many on average (a young association's brightest stars); 1 single sparks. (S112) Illustrative." },
@@ -1023,6 +1026,7 @@ export const floc: IllFeature = {
   }
 ${SHINE_GLSL}
 ${ARC_GLSL}
+${FINE_GLSL}
   vec3 illFlocVeil(vec2 rp) {
     vec3 veil = vec3(1.0);
     vec3 map = illFlocRead(rp);
@@ -1085,13 +1089,22 @@ ${ARC_GLSL}
     if (band.x != 1.0) av *= band.x;
     // S114 (C): the broad dust bands (flocArcs.ts) - the finer dust above kept to their flanks by its share, then the
     // bands' own depth; the star clouds and the dust's clouds read them as the bands (band y, z).
+    float dense = 0.0;
     if (illFlocStyle > 0.5 && illFlocAcA.x > 0.0) {
       vec4 arcs = illFlocArcs(rp);
+      dense = clamp(arcs.y, 0.0, 1.0);
       av *= mix(1.0, arcs.z, illFlocAcF.x);
       av += illFlocDepth * illFlocInk * arcs.x;
       float on = min(illFlocAcF.y * arcs.y, 1.0);
       band.y = max(band.y, on);
       band.z = illFlocBandA.x < 0.5 ? 1.0 - on : min(band.z, 1.0 - on);
+    }
+    // S115 (C): the fine net (flocFine.ts) - thin filaments on the borders of the heaps of light, denser on the
+    // bands; the heaps' light multiplies the veil below, after the star clouds.
+    vec2 fine = vec2(0.0, 1.0);
+    if (illFlocStyle > 0.5 && (illFlocFnA.x > 0.0 || illFlocFnC.x > 0.0)) {
+      fine = illFlocFine(rp, dense);
+      av += illFlocDepth * illFlocInk * fine.x;
     }
     // S112 (C): the dust's clouds (flocShine.ts), in the ink, over the lanes and the mesh.
     if (illFlocStyle > 0.5 && illFlocMkA.x > 0.0) av += illFlocDepth * illFlocInk * illFlocMurk(rp, band);
@@ -1181,6 +1194,8 @@ ${ARC_GLSL}
       }
       // S112 (C): the light's swells and the star clouds, smooth at the view's own scale (flocShine.ts).
       if (illFlocBwA.x > 0.0 || illFlocShA.x > 0.0) veil *= illFlocShine(rp, band, dustT);
+      // S115 (C): the heaps of the fine net.
+      veil *= fine.y;
       // S106 (C3): the outer disc's light toward a blue-white, the inner left cream.
       if (illFlocCool > 0.0) veil *= mix(vec3(1.0), vec3(0.84, 0.97, 1.24), illFlocCool * smoothstep(0.7 * illFlocCoolR, 1.5 * illFlocCoolR, rp.x));
     }
@@ -1272,6 +1287,8 @@ ${ARC_GLSL}
       ...shineUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5, Math.min(45, Math.max(3, p.dustArmPitch ?? DEFAULTS.dustArmPitch)) * (Math.PI / 180)),
       // S114 (C): the broad dust bands.
       ...arcUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
+      // S115 (C): the fine net.
+      ...fineUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
     };
   },
 };

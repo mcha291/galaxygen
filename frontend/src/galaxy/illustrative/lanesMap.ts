@@ -659,6 +659,36 @@ function gasWeights(ridges: readonly Ridge[], g: LaneGeometry, followGas: number
   return raw.map((a) => a.map((v) => 1 - followGas + followGas * clamp01(v / full)));
 }
 
+/**
+ * Where strand k of a chain's lane lies at length s (kpc) along its ridge: kpc to the INNER side of the ridge, at full
+ * size (drawChain shrinks it inside NEAR kpc). The whole lane meanders about its line (every strand with it); each
+ * strand braids across the spread and has a finer wiggle of its own, a third as long and a third as far. Exported
+ * (S115, B) so the pink regions can be strung on the lane's own line (knotsPlace.ts).
+ */
+export function laneLateral(shape: LaneShape, chain: number, k: number, s: number): number {
+  const strands = Math.max(1, Math.round(shape.strands));
+  const chainKey = laneKey(shape.seed, chain, 0, 1);
+  const key = laneKey(shape.seed, chain, k, 2);
+  const base = strands > 1 ? 0.35 * ((2 * k + 1) / strands - 1) : 0;
+  const meander = shape.wiggle * (wander(s / shape.wiggleLength, chainKey ^ 0x2468ace) + 0.35 * wander((3 * s) / shape.wiggleLength, key ^ 0x1234567));
+  return (shape.offset + meander + shape.spread * (base + 0.45 * laneNoise(s / shape.braidLength, key))) * 1e-3;
+}
+
+/**
+ * S112 (B) / S115 (B): the knots-and-threads swell of strand k of a chain at length s (kpc) - 0 a thin thread, 1 a
+ * thick dark knot (a noise along the strand at `knotLength` kpc). drawChain's own read; exported so the pink regions
+ * can gather where the lane is knotted (knotsPlace.ts).
+ */
+export function laneKnot(shape: LaneShape, chain: number, k: number, s: number): number {
+  const knotLength = Math.max(0.02, shape.knotLength ?? 0.25);
+  const key = laneKey(shape.seed, chain, k, 12);
+  const v = 0.75 * laneNoise(s / knotLength, key) + 0.25 * laneNoise((2.7 * s) / knotLength + 3.3, key ^ 0x2f6b9a1);
+  return smoothstep(-0.25, 0.55, v);
+}
+
+/** The radius, kpc, inside which an arm lane's offsets shrink in proportion to the radius (drawChain's `near`). */
+export const LANE_NEAR = 3;
+
 /** The lanes along one chain's ridge: the envelope, the braided strands and the feathers. */
 function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape: LaneShape): void {
   if (ridge.n < 3 || ridge.length <= 0) return;
@@ -684,14 +714,7 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
   // half a kiloparsec from the nucleus is a fine thread with short twigs, not a blot.
   const near = (i: number) => Math.min(1, Math.hypot(ridge.x[i], ridge.y[i]) / NEAR);
   // Where a strand's centre line lies, to the inner side of the ridge, kpc (at full size).
-  const lateral = (k: number, s: number) => {
-    const key = laneKey(shape.seed, ridge.chain, k, 2);
-    const base = strands > 1 ? 0.35 * ((2 * k + 1) / strands - 1) : 0;
-    // The whole lane meanders about its line (every strand with it); each strand braids across the spread and has a
-    // finer wiggle of its own, a third as long and a third as far.
-    const meander = shape.wiggle * (wander(s / shape.wiggleLength, chainKey ^ 0x2468ace) + 0.35 * wander((3 * s) / shape.wiggleLength, key ^ 0x1234567));
-    return (shape.offset + meander + shape.spread * (base + 0.45 * laneNoise(s / shape.braidLength, key))) * kpc;
-  };
+  const lateral = (k: number, s: number) => laneLateral(shape, ridge.chain, k, s);
   const broken = (k: number, s: number) => {
     const key = laneKey(shape.seed, ridge.chain, k, 3);
     const v = 0.6 * laneNoise(s / shape.gapLength, chainKey) + 0.4 * laneNoise(s / (0.7 * shape.gapLength) + 5.3, key);
@@ -727,12 +750,9 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
   // S112 (B): knots and threads - a noise along the strand at `knotLength` kpc; where it is high the strand swells
   // into a thick dark knot, where low it thins to a faint thread. Absent or 0: nothing changes (the bytes as before).
   const knot = Math.max(0, shape.knot ?? 0);
-  const knotLength = Math.max(0.02, shape.knotLength ?? 0.25);
   const knotted = (k: number, s: number, out: Float64Array) => {
     if (!(knot > 0)) return;
-    const key = laneKey(shape.seed, ridge.chain, k, 12);
-    const v = 0.75 * laneNoise(s / knotLength, key) + 0.25 * laneNoise((2.7 * s) / knotLength + 3.3, key ^ 0x2f6b9a1);
-    const f = smoothstep(-0.25, 0.55, v);
+    const f = laneKnot(shape, ridge.chain, k, s);
     out[2] *= Math.exp(0.35 * knot * (f - 0.4));
     out[3] *= Math.max(0.12, 1 + knot * (f - 0.45));
   };

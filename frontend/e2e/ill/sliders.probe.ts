@@ -22,6 +22,8 @@ interface Move {
   filter: string;
   /** Each a move to that value, or a slow drag through the values (a step every DRAG_MS: each settles and is asked of the worker while the last one builds). */
   values: (number | number[])[];
+  /** R115: an extra move (R115_EXTRA=1), skipped where the build has no such slider. */
+  extra?: boolean;
 }
 
 const DRAG_MS = 300;
@@ -40,6 +42,17 @@ const MOVES: Move[] = [
   // S113: NGC 4414 draws no threads since S107 (the two thread sliders, relabelled at S113, move nothing there): two controls that do.
   { template: "ngc_4414", label: "flocculent network: dust mesh", filter: "dust mesh", values: [1.4, 1.0, 1.2, [1.3, 1.5, 1.7, 1.4, 1.2]] },
   { template: "ngc_4414", label: "flocculent network: star clouds: gain", filter: "star clouds: gain", values: [5, 6, 5.5] },
+  // R115 (reviewer, local): S115's new controls - the wing (a map plane), the lane's line (the lanes' plane and the
+  // regions strung on it), the paint (a uniform), the third sparkle tier, the heaps (a uniform).
+  ...(process.env.R115_EXTRA === "1"
+    ? ([
+        { template: "milky_way", label: "arms: glow wing's width", filter: "glow wing's width", values: [5, 7, 6] },
+        { template: "milky_way", label: "dust lanes: lane offset", filter: "lane offset", values: [40, 20, 0] },
+        { template: "milky_way", label: "dust lanes: ink paint", filter: "ink paint", values: [0.2, 0.05, 0.1] },
+        { template: "milky_way", label: "arms: brightest sparkle share", filter: "brightest sparkle share", values: [0.02, 0.005, 0.012] },
+        { template: "ngc_4414", label: "flocculent network: heaps: contrast", filter: "heaps: contrast", values: [0.6, 0.2, 0.4] },
+      ].map((m) => ({ ...m, extra: true })) as Move[])
+    : []),
 ];
 
 const BOUND = Number(process.env.GALAXYGEN_ILL_STALL_MS ?? "Infinity");
@@ -151,6 +164,11 @@ for (const template of ["milky_way", "ngc_4414"] as const) {
     for (const move of MOVES.filter((m) => m.template === template)) {
       await page.getByRole("searchbox", { name: "Filter the illustrative controls" }).fill(move.filter);
       const slider = page.getByRole("slider", { name: move.label, exact: true });
+      // R115: an extra move whose slider this build does not have (an older build) is said and skipped.
+      if (move.extra && (await slider.count()) === 0) {
+        console.log(`ill-probe ${template} "${move.label}": no such slider on this build, skipped`);
+        continue;
+      }
       await expect(slider).toBeVisible();
       for (const value of move.values) {
         await page.waitForTimeout(1500);

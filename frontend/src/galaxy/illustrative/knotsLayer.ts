@@ -11,7 +11,7 @@
 // react and three. The per-frame uniforms are written in the points' onBeforeRender (the renderer and the camera are
 // handed there). Buffers are rebuilt only when the knots or a parameter that shapes them change; nothing per frame.
 
-import { createElement, useEffect, useMemo, useRef } from "react";
+import { Fragment, createElement, useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   AddEquation,
@@ -35,10 +35,11 @@ import {
 
 import { DUST_SEGMENT_STEPS } from "../flux";
 import { RING_ROWS } from "../regimes";
-import { type IllLayerProps, illMeasure, illNow } from "./feature";
+import { ILL_AFTER_BLOOM, type IllLayerProps, illMeasure, illNow } from "./feature";
 import { POINTS_PLACE_GLSL } from "./pointsPlace";
 import { type Placement, regionAttributes } from "./knotsMath";
 import { modelLightRef, placeOnSkeleton, regionsSkeleton, skeletonAttributes } from "./knotsPlace";
+import { shapeOf as laneShapeOf } from "./lanes";
 
 const vertexShader = (illGlsl: string) => /* glsl */ `
   attribute vec3 aLight;
@@ -357,6 +358,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
   const drawn = (params.draw ?? 1) >= 0.5 && knots !== null;
   // S106 (K): the regions laid on the arm skeleton (knotsPlace.ts) in place of the model's places; its own shaders.
   const onSkeleton = (params.place ?? 0) >= 0.5;
+  const sharpOn = onSkeleton && (params.sharp ?? 0) >= 0.5;
   // The material: one per runtime (its GLSL and shared uniforms) and placement.
   const material = useMemo(() => {
     // S105 fix R2: one texel of zeros as bytes - a DataTexture's default type is UnsignedByteType, which a Float32Array
@@ -431,12 +433,22 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
     params.groups, params.groupLength, params.sat, params.tipPoints, params.tipGain, params.tipSpread, params.haze, params.hazeSize, params.hazeFrom,
     params.innerGroups, params.innerGroupsR, params.innerKeep,
   ];
+  // S115 (B): the lanes' current shape, for the regions set on the lane's own line (knots.onLane; null: not asked,
+  // or the lanes are not on the skeleton). Its key moves the placement when a value of the lane's line moves.
+  const laneParams = onSkeleton && ((params.onLane ?? 0) > 0 || (params.laneKnots ?? 0) > 0) ? (context.paramsOf?.("lanes") ?? null) : null;
+  const laneShape = laneParams && (laneParams.skeleton ?? 0) >= 0.5 ? laneShapeOf(laneParams) : null;
+  const laneKeyOf = laneShape
+    ? JSON.stringify([laneShape.offset, laneShape.wiggle, laneShape.wiggleLength, laneShape.spread, laneShape.braidLength, laneShape.strands, laneShape.seed, laneShape.spurDepth, laneShape.knotLength, params.onLane, params.laneScatter, params.laneKnots])
+    : "";
   const geometry = useMemo(() => {
     if (!knots) return null;
     if (onSkeleton) {
       if (!skeleton) return null;
       const started = illNow();
-      const a = skeletonAttributes(placeOnSkeleton(skeleton, params), params, modelLightRef(knots.flux));
+      // S115 (B): with `sharp` on, the blue-white points (kind 1: the bar tips' knots, the points beside the larger
+      // regions) are drawn apart, after the bloom (sharpGeometry below), and left out here.
+      const placed = placeOnSkeleton(skeleton, params, laneShape);
+      const a = skeletonAttributes(sharpOn ? placed.filter((r) => r.kind !== 1) : placed, params, modelLightRef(knots.flux));
       illMeasure("knots", started);
       const g = new BufferGeometry();
       g.setAttribute("position", new BufferAttribute(a.positions, 3));
@@ -458,8 +470,36 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
     g.setAttribute("aRadius", new BufferAttribute(a.radius, 1));
     a.blobs.forEach((b, j) => g.setAttribute(`aB${j}`, new BufferAttribute(b, 4)));
     return g;
-  }, [knots, placement, onSkeleton, skeleton, skelKey, ...shaping, ...(onSkeleton ? placing : [])]); // eslint-disable-line react-hooks/exhaustive-deps -- the shaping parameters, listed
+  }, [knots, placement, onSkeleton, skeleton, skelKey, sharpOn, laneKeyOf, ...shaping, ...(onSkeleton ? placing : [])]); // eslint-disable-line react-hooks/exhaustive-deps -- the shaping parameters, listed
   useEffect(() => () => geometry?.dispose(), [geometry]);
+
+  // S115 (B): the blue-white points after the bloom - the same shader on the after-bloom bit (afterBloom.ts), so a
+  // point stays a point of a pixel or two instead of a soft disc; their light times `sharpGain`, no veil of their own.
+  const sharpGeometry = useMemo(() => {
+    if (!knots || !onSkeleton || !skeleton || !sharpOn) return null;
+    const placed = placeOnSkeleton(skeleton, params, laneShape).filter((r) => r.kind === 1);
+    if (placed.length === 0) return null;
+    const a = skeletonAttributes(placed, params, modelLightRef(knots.flux) * Math.max(0, params.sharpGain ?? 1));
+    const g = new BufferGeometry();
+    g.setAttribute("position", new BufferAttribute(a.positions, 3));
+    g.setAttribute("aLight", new BufferAttribute(a.light, 3));
+    g.setAttribute("aLight2", new BufferAttribute(a.light2, 3));
+    g.setAttribute("aCore", new BufferAttribute(a.core, 3));
+    g.setAttribute("aRadius", new BufferAttribute(a.radius, 1));
+    g.setAttribute("aDir", new BufferAttribute(a.dir, 3));
+    g.setAttribute("aTint", new BufferAttribute(a.tint, 4));
+    g.setAttribute("aVeil", new BufferAttribute(new Float32Array(placed.length), 1));
+    a.blobs.forEach((b, j) => g.setAttribute(`aB${j}`, new BufferAttribute(b, 4)));
+    return g;
+  }, [knots, onSkeleton, skeleton, skelKey, sharpOn, laneKeyOf, params.sharpGain, ...shaping, ...placing]); // eslint-disable-line react-hooks/exhaustive-deps -- the shaping parameters, listed
+  useEffect(() => () => sharpGeometry?.dispose(), [sharpGeometry]);
+  const sharpPoints = useMemo(() => {
+    if (!sharpGeometry) return null;
+    const object = new Points(sharpGeometry, material);
+    object.frustumCulled = false;
+    object.layers.set(ILL_AFTER_BLOOM);
+    return object;
+  }, [sharpGeometry, material]);
 
   const points = useMemo(() => {
     if (!geometry) return null;
@@ -474,7 +514,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
   live.current = { params, knotsGain, dust: dust as PointDust | null, lift };
   useEffect(() => {
     if (!points) return;
-    points.onBeforeRender = (renderer: WebGLRenderer, _scene, camera: Camera) => {
+    const before = (renderer: WebGLRenderer, _scene: unknown, camera: Camera) => {
       const u = material.uniforms;
       const { params: p, knotsGain: g, dust: d, lift: h } = live.current;
       u.illPointsLift.value = h;
@@ -514,8 +554,11 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
         u.cloudSlab.value = slab;
       }
     };
-  }, [points, material]);
+    points.onBeforeRender = before;
+    if (sharpPoints) sharpPoints.onBeforeRender = before;
+  }, [points, sharpPoints, material]);
 
   if (!drawn || !points) return null;
+  if (sharpPoints) return createElement(Fragment, null, createElement("primitive", { object: points }), createElement("primitive", { object: sharpPoints }));
   return createElement("primitive", { object: points });
 }
