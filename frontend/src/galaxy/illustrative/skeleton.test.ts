@@ -274,6 +274,52 @@ describe("the hug (S109, arms.skelopen below 0)", () => {
   });
 });
 
+describe("the wrap round the bar (S116 A, arms.skelwrap)", () => {
+  const base = { lesser: 2, spurs: 0, drift: 0, kink: 0, pitchGrow: 0.1, start: 0.6, even: 1 };
+  it("winds the majors close round the bar, starts them at the bar's tips and leaves their outer winding", () => {
+    const plain = buildSkeleton({ pieces, bar }, base);
+    const sk = buildSkeleton({ pieces, bar }, { ...base, wrap: 0.3, wrapOut: 3, wrapPeak: 0.3 });
+    const [a] = sk.arms;
+    const [p] = plain.arms;
+    expect(a.phi[0]).toBeCloseTo(p.phi[0], 12);
+    // Half a turn on, the wrapped crest is nearer its start than the plain one.
+    const at = (arm: typeof a, turn: number) => {
+      let i = 0;
+      while (i < arm.n - 1 && (arm.phi[i] - arm.phi[0]) * sk.sense < turn) i++;
+      return Math.exp(arm.lnR0 + i * arm.dlnR) / arm.r0;
+    };
+    expect(at(a, Math.PI)).toBeLessThan(0.85 * at(p, Math.PI));
+    // Still winding one way, never past about 50 degrees, and on its own winding from 3 starts out.
+    for (let i = 1; i < a.n; i++) expect((a.phi[i] - a.phi[i - 1]) * sk.sense).toBeGreaterThan(0);
+    for (let i = 0; i < a.n; i++) expect(a.tanp[i]).toBeLessThan(Math.tan((50.5 * Math.PI) / 180));
+    for (let i = 0; i < a.n; i++) if (i * a.dlnR >= Math.log(3)) expect(a.phi[i]).toBeCloseTo(p.phi[i], 9);
+    // The outer lessers as without it.
+    const l = sk.arms[2];
+    const lp = plain.arms[2];
+    expect(l.phi[l.n - 1]).toBeCloseTo(lp.phi[lp.n - 1], 6);
+  });
+  it("kept at half a turn, swaps the majors so every arm beyond the wrap is the same arm as without it", () => {
+    const b = { ...base, spurs: 5 };
+    const plain = buildSkeleton({ pieces, bar }, b);
+    const sk = buildSkeleton({ pieces, bar }, { ...b, wrap: 0.5, wrapKeep: 1, wrapOut: 1.6, wrapPeak: 0.7 });
+    expect(sk.arms).toHaveLength(plain.arms.length);
+    // Each major still leaves its own bar end (the first now from the far end), wound half a turn more near the bar.
+    expect(sk.arms[0].phi[0]).toBeCloseTo(plain.arms[1].phi[0], 12);
+    for (let k = 0; k < sk.arms.length; k++) {
+      const a = sk.arms[k];
+      const q = plain.arms[k];
+      const i = a.n - 1;
+      const d = ((((a.phi[i] - q.phi[i]) % TAU) + 3 * Math.PI) % TAU) - Math.PI;
+      expect(Math.abs(d)).toBeLessThan(1e-9);
+      expect(a.tanp[i]).toBeCloseTo(q.tanp[i], 12);
+    }
+  });
+  it("is absent at 0: the arms' parameters carry no key", () => {
+    expect("wrap" in skeletonParamsOf({ skelwrap: 0 })).toBe(false);
+    expect(skeletonParamsOf({ skelwrap: 0.2 }).wrap).toBe(0.2);
+  });
+});
+
 describe("the oval round the bar (S109 A2, arms.skeloval)", () => {
   const params = { oval: 0.6, ovalReach: 1.0, ovalFade: 2.0 };
   it("is absent at 1 and leaves the band byte for byte", () => {

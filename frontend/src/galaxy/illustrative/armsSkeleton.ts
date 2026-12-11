@@ -58,6 +58,8 @@ export function skeletonParamsOf(p: IllParams): SkeletonParams {
     ...((p.skelswell ?? 0) > 0 ? { swell: p.skelswell, swellScale: p.skelswellsize ?? 5 } : {}),
     ...((p.skelspurlevel ?? 0.5) !== 0.5 || (p.skelspurlen ?? 1) !== 1 ? { spurLevel: p.skelspurlevel ?? 0.5, spurLength: p.skelspurlen ?? 1 } : {}),
     ...((p.skelspuropen ?? 0) > 0 ? { spurOpen: p.skelspuropen } : {}),
+    // S116 (A): the majors wrapped close round the bar (absent at 0, so the key is S115's).
+    ...((p.skelwrap ?? 0) > 0 ? { wrap: p.skelwrap, wrapOut: p.skelwrapout ?? 3, wrapPeak: p.skelwrappeak ?? 0.3, wrapLessers: p.skelwraplesser ?? 1, wrapKeep: p.skelwrapkeep ?? 0 } : {}),
   };
 }
 

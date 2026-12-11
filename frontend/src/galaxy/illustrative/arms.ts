@@ -576,6 +576,26 @@ export const arms: IllFeature = {
       about: "...and gone from this many bar half-lengths on, smoothly between. Illustrative (S109).",
     },
     {
+      key: "skelwrap", label: "arms wrap the bar", min: 0, max: 0.6, step: 0.005, unit: "turn", default: 0, perTemplate: { milky_way: 0.5 },
+      about: "Each major arm wound up to this many EXTRA turns near the bar: it leaves the bar's tip where it did, runs close round the bar at a low pitch, then opens more steeply and is back on its own winding by the radius below - the arms beyond it, and the lesser arms' places between the majors, as without it (the lessers near the bar follow the majors). Held so no arm opens past about 50 degrees. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "skelwrapout", label: "wrap gone at", min: 1.3, max: 6, step: 0.05, unit: "× start", default: 3, perTemplate: { milky_way: 1.6 },
+      about: "The radius, times the major arms' start, by which the wrap above is undone (the arm back on its own winding): nearer, a sharper opening after the wrap. Illustrative (S116).",
+    },
+    {
+      key: "skelwrappeak", label: "wrap's peak", min: 0.1, max: 0.7, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.7 },
+      about: "Where, as a share of the way out (in ln R) from the arms' start to the radius above, the extra winding peaks: low, the arm turns round the bar at once and opens early; high, it hugs longer. Illustrative (S116).",
+    },
+    {
+      key: "skelwraplesser", label: "lessers follow the wrap", min: 0, max: 1, step: 0.01, unit: "", default: 1,
+      about: "The share of the wrap above that the lesser arms (laid evenly between the majors, skeleven) follow: 1 they wind with the majors (the inner pattern twisted whole, the lessers crowded against the majors round the bar and spread where they open); 0 they keep their places and only the majors wrap. Illustrative (S116).",
+    },
+    {
+      key: "skelwrapkeep", label: "wrap kept outward", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The share of the wrap's extra winding NOT undone beyond its radius: 0 the arms beyond as without it; 1 the whole pattern beyond turned by the wrap (no steep opening after it) - at half a turn a two-armed skeleton falls back on itself, the two majors' places swapped. Illustrative (S116).",
+    },
+    {
       key: "skelpatch", label: "patchy arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.85},
       about: "Each arm's glow and grain modulated along it by a fixed noise of the viewer's own (the wavelength below): bright clumps and thin stretches; 0 an even arm. Illustrative (S107).",
     },
@@ -668,7 +688,7 @@ export const arms: IllFeature = {
       about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
-      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.3 },
+      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
       about: "A broad white fan of ADDED light along the first stretch of each major arm from the bar's tip (weighted along the arm by the winding turned from its start, across it a gaussian of the width below), this many times the model's starlight at the innermost ring: the arms leave the bar as the picture's brightest light; 0 none. Illustrative (S112).",
     },
     {
@@ -764,11 +784,11 @@ export const arms: IllFeature = {
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.95 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.85 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
-      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.62 },
+      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.7 },
       about: "The added bar's axis ratio as a multiple of the published bar_axis_ratio. Illustrative (S112).",
     },
     {
@@ -788,11 +808,23 @@ export const arms: IllFeature = {
       about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {
+      key: "baraddround", label: "added bar as an ellipse", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The added bar's body drawn by this share as a true (super)ellipse: a flat-topped body whose light falls smoothly over its own soft edge (the width below) at its outline (the exponent below, the bar's length and slimness), the same at its ends as along its flanks - rounded ends, no points; the total light kept as the softness changes. 0 the S112/S113 body (the flanks and tips above). Illustrative (S116).",
+    },
+    {
+      key: "baraddroundexp", label: "ellipse's exponent", min: 1.5, max: 4, step: 0.01, unit: "", default: 2,
+      about: "The rounded body's outline as a superellipse of this exponent: 2 an ellipse, higher a fuller, boxier oval, lower a lens. Illustrative (S116).",
+    },
+    {
+      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.1 },
+      about: "The rounded body's edge: its light falls from the flat top to nothing over about four times this share of the outline's radius about the outline (a logistic fall): low a crisp edge, high a soft glow. Illustrative (S116).",
+    },
+    {
       key: "baraddwarm", label: "added bar's cream", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.9 },
       about: "The added bar's light from white toward cream by this share. Colour for appearance (S112).",
     },
     {
-      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
+      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 1.2 },
       about: "A brighter white-yellow core at the added bar's centre, this many times its body's light, falling as a gaussian of the outline's radius (the size below); 0 none. Illustrative (S112).",
     },
     {
@@ -991,7 +1023,25 @@ export const arms: IllFeature = {
   // soft power side of the distance over the outline's own half-width t(X) at that place (a lens under a pointed
   // outline), so the flanks fade softly while the ends stay bright and pointed.
   uniform vec2 illArmsBarAddSide;
+  // S116 (A, the bar an ellipse): illArmsBarAddRound - x the share of the body drawn as a rounded superellipse, y its
+  // exponent, z its soft edge (the logistic's width in the outline's radius), w the gain keeping its total light (the
+  // hard ellipse's over the soft one's, armsBarRoundNorm). The body is w (1 + exp(-1 / z)) / (1 + exp((E - 1) / z)): 1
+  // at the centre, a half on the outline E = 1, the same fall at the ends as on the flanks.
+  uniform vec4 illArmsBarAddRound;
+  float illArmsBarAddOld(vec2 rp);
   float illArmsBarAddBody(vec2 rp) {
+    if (illArmsBarAddRound.x <= 0.0) return illArmsBarAddOld(rp);
+    float x = rp.x * cos(rp.y);
+    float y = rp.x * sin(rp.y);
+    float X = abs(x * cos(illArmsBarAdd.z) + y * sin(illArmsBarAdd.z)) / illArmsBarAdd.x;
+    float Y = abs(y * cos(illArmsBarAdd.z) - x * sin(illArmsBarAdd.z)) / (illArmsBarAdd.x * illArmsBarAdd.y);
+    float n = illArmsBarAddRound.y;
+    float E = pow(pow(X, n) + pow(Y, n), 1.0 / n);
+    float z = illArmsBarAddRound.z;
+    float round = illArmsBarAddRound.w * (1.0 + exp(-1.0 / z)) / (1.0 + exp(min(60.0, (E - 1.0) / z)));
+    return illArmsBarAddRound.x >= 1.0 ? round : mix(illArmsBarAddOld(rp), round, illArmsBarAddRound.x);
+  }
+  float illArmsBarAddOld(vec2 rp) {
     if (illArmsBarAddSide.x <= 0.0) return exp(-1.6 * pow(illArmsBarAddE(rp), illArmsBarAddShape.y));
     float x = rp.x * cos(rp.y);
     float y = rp.x * sin(rp.y);
@@ -1197,7 +1247,32 @@ export function barAddUniforms(p: IllParams, frame: IllFrame | null) {
     illArmsBarAddSide: [Math.max(0, p.baraddside ?? 0), Math.min(1, Math.max(0.02, p.baraddtip ?? 0.15))] as [number, number],
     illArmsBarAddTint: tint(BAR_CREAM, p.baraddwarm ?? 0.4),
     illArmsBarAddCore: tint(BAR_CORE, 1),
+    illArmsBarAddRound: barRoundUniform(p),
   };
+}
+
+/** S116 (A): the rounded body's light over its area, int f(E) E dE with f(E) = (1 + e^(-1/z)) / (1 + e^((E - 1)/z)). */
+export function barRoundArea(z: number): number {
+  const top = 1 + 40 * z;
+  const steps = 800;
+  const h = top / steps;
+  let s = 0;
+  for (let i = 0; i < steps; i++) {
+    const E = (i + 0.5) * h;
+    s += ((1 + Math.exp(-1 / z)) / (1 + Math.exp(Math.min(60, (E - 1) / z)))) * E * h;
+  }
+  return s;
+}
+
+/** The soft edge whose total light the rounded body keeps (arms.baraddroundsoft's default). */
+export const BAR_ROUND_SOFT_REF = 0.2;
+
+/** S116 (A, illArmsBarAddRound): the share (0 off), the exponent, the soft edge and the gain keeping the total light. */
+export function barRoundUniform(p: IllParams): [number, number, number, number] {
+  const share = Math.min(1, Math.max(0, p.baraddround ?? 0));
+  if (share <= 0) return [0, 2, BAR_ROUND_SOFT_REF, 1];
+  const z = Math.min(0.6, Math.max(0.03, p.baraddroundsoft ?? BAR_ROUND_SOFT_REF));
+  return [share, Math.min(4, Math.max(1.5, p.baraddroundexp ?? 2)), z, barRoundArea(BAR_ROUND_SOFT_REF) / barRoundArea(z)];
 }
 
 /** The inter-arm tint: toward lavender for a positive share, toward warm for a negative one (unit mean). */

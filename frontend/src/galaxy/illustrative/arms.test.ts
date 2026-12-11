@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { fieldFragment } from "../FieldVolume";
 import pinned from "../fieldFragment.s78.glsl?raw";
-import { INTER_PERI, arms, barAddUniforms, barOf, barUniforms, fanUniforms, groundTint, interTint, shapeOf, tint } from "./arms";
+import { BAR_ROUND_SOFT_REF, INTER_PERI, arms, barAddUniforms, barOf, barRoundArea, barRoundUniform, barUniforms, fanUniforms, groundTint, interTint, shapeOf, tint } from "./arms";
 import {
   YOUNG_CAP,
   armMap,
@@ -411,6 +411,22 @@ describe("the glow hook (S112: the added bar and the fans)", () => {
     // The template without the bar's drawing keeps every uniform's off value: nothing of it moves.
     expect(illDefaults("ngc_4414")["arms.baradd"]).toBe(0);
     expect(illDefaults("ngc_4414")["arms.skelfan"]).toBe(0);
+  });
+
+  it("S116: the added bar's rounded body is off at 0 and keeps its total light as its edge softens", () => {
+    expect(barAddUniforms({ baradd: 5 }, barred as never).illArmsBarAddRound[0]).toBe(0);
+    expect(illDefaults("ngc_4414")["arms.baraddround"]).toBe(0);
+    const ref = barRoundUniform({ baradd: 5, baraddround: 1 });
+    expect(ref[0]).toBe(1);
+    expect(ref[1]).toBe(2);
+    expect(ref[3]).toBeCloseTo(1, 12);
+    // A hard edge's area is a half (the unit disc's int E dE); the soft edges' gains keep the reference's.
+    expect(barRoundArea(0.03)).toBeCloseTo(0.5, 2);
+    for (const z of [0.05, 0.1, 0.3, 0.6]) {
+      const u = barRoundUniform({ baraddround: 0.5, baraddroundsoft: z, baraddroundexp: 2.5 });
+      expect(u[3] * barRoundArea(z)).toBeCloseTo(barRoundArea(BAR_ROUND_SOFT_REF), 9);
+      expect(u[1]).toBe(2.5);
+    }
   });
 
   it("S113: the added bar's soft flanks are off at 0 (the S112 profile) and the fans' structure share is S112's by default", () => {
