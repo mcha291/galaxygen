@@ -220,7 +220,6 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | nu
   // the arm, `satellites` tiny regions about it, and a soft pink halo (`halo` its light against the complex's largest
   // member, `haloSize` times the ceiling its radius). Each at its default leaves the placement as it was.
   const spurCrest = Math.min(1, Math.max(0, p.spurCrest ?? 0));
-  const spurRegions = Math.min(1, Math.max(0, p.spurRegions ?? 1));
   const complexMembers = Math.max(0.1, p.complexMembers ?? 1);
   const complexSpread = Math.max(0, p.complexSpread ?? 1);
   const satellites = Math.max(0, Math.round(p.satellites ?? 0));
@@ -328,9 +327,7 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | nu
     const grouped = share > 0 ? groupGate(sk.arms[cand.arm[k]], cand.arm[k], R, share, groupLength, groupSeed) : 1;
     const thin = inW > 0 ? 1 - (1 - innerKeep) * inW : 1;
     const knotted = knotAt ? 1 - laneKnots * (1 - (knotAt(cand.arm[k], R, 0) ?? 1)) : 1;
-    // S116 (B): a spur keeps `spurRegions` of its bunches (its drawn ribbon is fainter than an arm's).
-    const spurKeep = sk.arms[cand.arm[k]].kind === "spur" ? spurRegions : 1;
-    const w = spurKeep * knotted * thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
+    const w = knotted * thin * grouped * clumps * Math.pow(Math.max(0, f.strength), ridgePow) * radialWeight(R, fadeR, fadeWidth, innerR);
     if (next() > w) continue;
     // Each candidate's own reach (0.4-1.6 gap): the gaps uneven, not a necklace.
     const reach = gap * (0.4 + 1.2 * next());
