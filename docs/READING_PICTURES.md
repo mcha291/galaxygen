@@ -1901,6 +1901,11 @@ dense fine dust net is still missing after a fourth attempt; it is redder inside
 
 ## 72. The final head's frames (9a5958d2)
 
+*One value moved after this section was written: `arms.floor` went back to 0.45 (7d67ca73; D286, ruling 135). By the
+lead's run of the tool the arm contrast is 1.77 again, the dark fraction 0.0188, the slope −2.72. The frames in
+`docs/pictures/s115/` are that last head's; the reading below holds, the hollow as dark as c32497e8's but for
+`bardim` 0.35.*
+
 After the reading above, the lead picked once more on its findings 1 to 3 (`arms.baraddsharp` 5, `baraddtip` 0.6,
 `arms.floor` 0.52, `bardim` 0.35, `lanes.outerRadius` 11.5; D286, ruling 133); only the Milky Way's frames moved. The
 writer of these amendments read them at full size beside c32497e8's and the goal, with 2x crops of the centre and the

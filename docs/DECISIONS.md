@@ -21209,7 +21209,11 @@ took the weekly Fable quota from 4 % to about 21 % (ruling 124).
    paler and flatter at the close stand; NGC 4414's bright points 47 against the photograph's 97 (the early reader had
    counted fewer points a gain: two readers, two answers again); the gold-orange specks in the Milky Way's midplane
    edge-on (not traced). NGC 4414's frames are unchanged from c32497e8 (the Milky Way's values only). **The final head
-   is 9a5958d2.** Lane D (the remount warnings, rerolls, exposure +3 on NGC 4414, costs; `s115/D.md`) was briefed and
+   is 7d67ca73: 9a5958d2 with `arms.floor` put back to 0.45 (ruling 135).** The measurement above (the arm contrast
+   1.76 -> 1.66 for a hollow that had barely changed) was acted on: three variants on the head (`s115/lead/m6`)
+   showed that 0.45 with `bardim` 0.35 kept gives the same picture round the bar at the crop and, by the lead's run of
+   the tool, arm contrast 1.67 -> 1.77, dark fraction 0.0157 -> 0.0188, slope −2.69 -> −2.72, inner colour −0.390 ->
+   −0.385. The numbers given for 9a5958d2 in this decision are that head's, not the last one's. Lane D (the remount warnings, rerolls, exposure +3 on NGC 4414, costs; `s115/D.md`) was briefed and
    not run: it moves to S116 (ruling 132).
 
 **The rulings taken on recommendation** (`BUILD_VIII.md` section 4, rulings 123 to 134). (123) "Open S115 and continue
@@ -21279,7 +21283,7 @@ PLACEHOLDER: the review's paragraph (the lead fills this in).
 On c32497e8 (`s115/final/SUMMARY.txt`, 2026-12-10 23:02Z) and again on the final head 9a5958d2
 (`s115/final2/SUMMARY.txt`, 23:39Z), the machine quiet: the model unchanged, typecheck, vitest serial 1002 passed 1
 skipped (102 files), build, the eight-frame capture, the picture test 16 passed (the nine committed physical frames byte
-for byte), the documents' fast tests - ALL GREEN both times. Both physical look frames are the baseline's bytes
+for byte), the documents' fast tests - ALL GREEN both times, and a third time on the last head 7d67ca73 (`s115/final3/SUMMARY.txt`, 2026-12-11 02:27Z). Both physical look frames are the baseline's bytes
 (9de9b23b..., bca52b22...). No file outside `frontend/src/galaxy/illustrative/` changed in the session. The full suite
 is dispatched to GitHub at the close.
 
@@ -21302,11 +21306,11 @@ committed frame, `frames.json` or thumbnail; the two physical frames byte for by
 bca52b22..., checked by the documents' writer); the register (117 open = 50 + 67, 104 discharged; nothing entered or
 discharged; #238 and #239 still the owner's); `batch-r`, `batch-q-lanes`, `q-231` untouched and unmerged. GitHub's full
 suite on `main` at S114's close (run 48218690988) GREEN and the nightly of 2026-12-10 green, read at the open; on S115's
-head: dispatched at the close. Next: #240, D287. The four frames of this close, the final head 9a5958d2's capture:
+head: dispatched at the close. Next: #240, D287. The four frames of this close, the last head 7d67ca73's capture:
 `docs/pictures/s115/milky_way-illustrative.png` (sha256
-280094033313e99e0bc2c5dc8eee58301014de2d6dfa112e649eee8c80c100a9), `docs/pictures/s115/ngc_4414-illustrative.png`
+9fa9ff685c847fdb2feca2cefdc608c2f5ec11a42fdfd68fadbf2c84d28ee75b), `docs/pictures/s115/ngc_4414-illustrative.png`
 (sha256 0fcbe0cb1aec1bc9cc433d90866810369c67efaf94d44ab36a1a163973164fad),
 `docs/pictures/s115/milky_way-illustrative-edge.png` (sha256
-431062458b1830a6b2fcccae80c88a0ad5f78a832e82f00628527e66cdb3e384) and
+546a845972781f3c6f5dafbe4da6647e8bdd567b976a5be3caef459b4c5f8dfe) and
 `docs/pictures/s115/ngc_4414-illustrative-edge.png` (sha256
 3028cfae47c1da80a4428a339894ebf6b14e18fbe1e1fecea776cdfe47fc66e3).
