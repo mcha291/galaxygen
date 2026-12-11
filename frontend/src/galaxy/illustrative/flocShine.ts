@@ -64,6 +64,10 @@ export const SHINE_CONTROLS: IllControl[] = [
   { key: "discGlowScale", label: "disc light: length", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 4, perTemplate: { ngc_4414: 5 }, about: "The added light's e-folding length. S113. Illustrative." },
   { key: "discGlowFrom", label: "disc light: from", min: 0, max: 10, step: 0.1, unit: "kpc", default: 2, perTemplate: { ngc_4414: 1.5 }, about: "No added light inside a third of this radius, all of it from it: the core keeps its own light. S113. Illustrative." },
   { key: "discGlowTo", label: "disc light: to", min: 1, max: 30, step: 0.1, unit: "kpc", default: 30, perTemplate: { ngc_4414: 9.5 }, about: "The added light fades over the last quarter of this radius to nothing at it: the disc ends, no fog stands round it. S113. Illustrative." },
+  { key: "haloGlow", label: "outer disc: faint light", min: 0, max: 0.2, step: 0.001, default: 0, about: "A faint smooth blue-grey light of the outer disc beyond the bright clumps, added (as the disc light above) in units of the starlight at the centre, from the radius below with a long fall: the disc fading into a dim halo, not a crisp rim (0 off). S118. Illustrative." },
+  { key: "haloScale", label: "outer disc: length", min: 0.5, max: 30, step: 0.1, unit: "kpc", default: 6, about: "The faint outer light's e-folding length. S118. Illustrative." },
+  { key: "haloFrom", label: "outer disc: from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 7, about: "The faint outer light rises over the last 40 % of this radius and is whole from it. S118. Illustrative." },
+  { key: "haloTo", label: "outer disc: to", min: 1, max: 40, step: 0.1, unit: "kpc", default: 14, about: "The faint outer light fades over the last 30 % of this radius to nothing at it. S118. Illustrative." },
   { key: "discGlowBlue", label: "disc light: blue outward", min: 0, max: 1.5, step: 0.01, default: 0.8, perTemplate: { ngc_4414: 0.6 }, about: "The added light cream inside and blue-white outward by this share. S113. Colour for appearance." },
   { key: "murk", label: "dust clouds: depth", min: 0, max: 6, step: 0.05, default: 0, perTemplate: { ngc_4414: 0 }, about: "The dust drawn as dark clouds: soft-edged clumps with lobed outlines along the spiral, gathered on the dust bands, in the dust's own ink (0 off). Illustrative." },
   { key: "murkSize", label: "dust clouds: width", min: 60, max: 3000, step: 10, unit: "pc", default: 350, perTemplate: { ngc_4414: 250 }, about: "A dust cloud's width across the spiral (it varies about two-fold with radius). Illustrative." },
@@ -95,6 +99,7 @@ export function shineUniforms(v: (k: string) => number, on: boolean, pitch: numb
     illFlocShH: [v("shineThin"), 0, 0, 0],
     illFlocShG: [v("shineClumpEdge"), v("shineBody"), Math.max(v("shineEnd"), 0.1), Math.max(v("discGlowTo"), 0.1)],
     illFlocDiscA: [on ? v("discGlow") : 0, Math.max(v("discGlowScale"), 0.05), v("discGlowFrom"), v("discGlowBlue")],
+    illFlocDiscB: [on ? v("haloGlow") : 0, Math.max(v("haloScale"), 0.05), Math.max(v("haloFrom"), 0.01), Math.max(v("haloTo"), 0.1)],
     illFlocShF: [v("shineClump"), Math.max(v("shineClumpSize"), 5) * 1e-3, v("shineClumpPeak"), Math.min(1, Math.max(v("shineClumpFine"), 0.1))],
     illFlocMkA: [on ? v("murk") : 0, v("murkCover"), Math.max(v("murkSoft"), 0.01), v("murkLobes")],
     illFlocMkB: [mm, mc, msize, v("murkBands")],
@@ -132,6 +137,8 @@ export const SHINE_GLSL = /* glsl */ `
   // S113 (C): the disc's added light (the glow hook) - x its amount in units of the centre's starlight (0 off), y
   // its e-folding length (kpc), z from (kpc), w the blue outward.
   uniform vec4 illFlocDiscA;
+  // S118 (D): the outer disc's faint light - x its level (0 off), y its length (kpc), z from (kpc), w to (kpc).
+  uniform vec4 illFlocDiscB;
   // The dust's clouds - A: x the depth (threads; 0 off), y the cover, z the edge's softness, w the lobes; B: x arms
   // and y cells a turn of their lattice at 0.5 kpc, z a cloud's width (kpc), w how far they gather on the bands.
   uniform vec4 illFlocMkA;
@@ -258,11 +265,17 @@ export const SHINE_GLSL = /* glsl */ `
   // edge-on by the registry). Smooth: a function of the radius alone, read at every step of the march.
   vec3 illFlocDiscGlow(vec2 rp) {
     float r = rp.x;
-    if (illFlocDiscA.x <= 0.0 || r >= rHi) return vec3(0.0);
+    // S118 (D): the outer disc's faint blue-grey light, smooth, beyond the bright clumps (its own reach).
+    vec3 halo = vec3(0.0);
+    if (illFlocDiscB.x > 0.0 && r < rHi) {
+      float h = illFlocDiscB.x * exp(-r / illFlocDiscB.y) * smoothstep(0.6 * illFlocDiscB.z, illFlocDiscB.z, r) * (1.0 - smoothstep(0.7 * illFlocDiscB.w, illFlocDiscB.w, r));
+      halo = max(h, 0.0) * vec3(0.80, 0.92, 1.18);
+    }
+    if (illFlocDiscA.x <= 0.0 || r >= rHi) return halo;
     float a = illFlocDiscA.x * exp(-r / illFlocDiscA.y) * smoothstep(0.33 * illFlocDiscA.z, max(illFlocDiscA.z, 0.01), r) * (1.0 - smoothstep(0.75 * illFlocShG.w, illFlocShG.w, r));
-    if (a <= 0.0) return vec3(0.0);
+    if (a <= 0.0) return halo;
     float tb = clamp(illFlocDiscA.w * smoothstep(0.3 * illFlocRingA.w, 0.8 * illFlocRingA.w, r), 0.0, 1.0);
-    return a * mix(vec3(1.08, 1.0, 0.86), vec3(0.84, 0.97, 1.24), tb);
+    return halo + a * mix(vec3(1.08, 1.0, 0.86), vec3(0.84, 0.97, 1.24), tb);
   }
   // The light's multiplier at rp: the swells, then the star clouds. band: illFlocBand's (y the bands' level, z the
   // clear zones'); dustT: the drawn dust's transmission there (1 clear).

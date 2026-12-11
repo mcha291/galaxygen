@@ -55,7 +55,7 @@ describe("the light carved (S112, lane C)", () => {
   it("declares every uniform above its first use, no sampler, and no screen derivative (the GLSL is in vertex shaders too)", () => {
     const glsl = floc.glsl ?? "";
     expect(glsl).toContain(SHINE_GLSL);
-    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocShG", "illFlocShH", "illFlocDiscA", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
+    for (const name of ["illFlocView", "illFlocShA", "illFlocShB", "illFlocShC", "illFlocShD", "illFlocShE", "illFlocShF", "illFlocShG", "illFlocShH", "illFlocDiscA", "illFlocDiscB", "illFlocMkA", "illFlocMkB", "illFlocBwA"]) {
       const declared = glsl.indexOf(`uniform vec4 ${name};`);
       expect(declared, name).toBeGreaterThanOrEqual(0);
       const used = glsl.replace(`uniform vec4 ${name};`, " ".repeat(`uniform vec4 ${name};`.length)).indexOf(name);
@@ -110,7 +110,7 @@ describe("the light carved (S112, lane C)", () => {
     expect(d["floc.discGlowTo"]).toBeLessThan(d["floc.outerRadius"]);
     expect(ngc.illFlocShG[2]).toBe(d["floc.shineEnd"]);
     const body = SHINE_GLSL.slice(SHINE_GLSL.indexOf("vec3 illFlocDiscGlow(vec2 rp) {"), SHINE_GLSL.indexOf("vec3 illFlocShine("));
-    expect(body).toContain("if (illFlocDiscA.x <= 0.0 || r >= rHi) return vec3(0.0);");
+    expect(body).toContain("if (illFlocDiscA.x <= 0.0 || r >= rHi) return halo;");
     // Read at every step of the march: no noise, no map read, no view (the costly terms stay in the veil, once a ray).
     expect(body.replace(/\/\/.*$/gm, "")).not.toMatch(/illFlocGN|illFlocVN|illFlocHash|illMap|illFlocPx|illFlocClumps/);
     expect(body).toContain("1.0 - smoothstep(0.75 * illFlocShG.w, illFlocShG.w, r)");
