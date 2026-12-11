@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, released, steadied } from "./frameHold";
+import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, STEADY_MS, released, steadied } from "./frameHold";
 
 // S117 (D): the copy of the last frame held over a remount goes at the new canvas's first fair frame, or after the hold.
 describe("the held frame (S117)", () => {
@@ -34,5 +34,8 @@ describe("the held frame (S117)", () => {
     expect(run([12, 12, 12, null, 12, 12])).toBe(1);
     expect(run([5, 8, 12, 12.05, 12])).toBe(2);
     expect(run([12, 12, 20])).toBe(0);
+    // ... and it counts only from STEADY_MS into the hold (a partial frame held steady early is not taken as drawn).
+    expect(STEADY_MS).toBeGreaterThan(0);
+    expect(STEADY_MS).toBeLessThan(HOLD_MS);
   });
 });

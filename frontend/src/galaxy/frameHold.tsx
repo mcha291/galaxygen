@@ -49,9 +49,11 @@ export function lightOf(source: CanvasImageSource, width: number, height: number
  * S117 review: how many frames running the new canvas's light, lit and unchanged (within STEADY_TOL of the last read),
  * counts as drawn whatever its share of the copy's - a look much darker than the old one (the physical look at
  * exposure -2 after the illustrative: about a fifth of its light) was drawn in half a second and held under the old
- * copy for the whole HOLD_MS, read back every frame.
+ * copy for the whole HOLD_MS, read back every frame. Not before STEADY_MS into the hold: a new canvas still building
+ * can hold a partial frame (its stars, no field yet) steady for a few frames, and going then showed it for 2-3 frames.
  */
 export const STEADY_FRAMES = 8;
+export const STEADY_MS = 1000;
 const STEADY_TOL = 0.01;
 
 /** Whether the held copy can go: the new frame's light a fair share of the copy's, or the hold over. */
@@ -92,7 +94,8 @@ export function FrameKeeper({ keep, onRelease }: { keep: { current: FrameKeep };
           const light = lightOf(canvas, canvas.width, canvas.height);
           steady = steadied(steady, last, light);
           last = light;
-          if (steady >= STEADY_FRAMES || released(held, light, performance.now())) {
+          const now = performance.now();
+          if ((steady >= STEADY_FRAMES && now - held.at >= STEADY_MS) || released(held, light, now)) {
             waiting = false;
             release.current();
           }
