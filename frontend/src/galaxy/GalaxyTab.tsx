@@ -739,10 +739,11 @@ export function GalaxyTab({
     // previous map and uniforms. A failed job keeps them too. Without a worker the runtime builds here, as before.
     const before = illRuntime.version;
     const started = illNow();
-    stepRuntime(illRuntime, illDrawnParams, illContext);
+    // S116 (B2): the exposure's stops to the features' uniforms (lanes.ts inkExposure); no map's key reads it.
+    stepRuntime(illRuntime, illDrawnParams, exposure === 0 ? illContext : { ...illContext, exposure });
     illMeasure("runtime", started);
     if (illRuntime.version !== before) setIllBuilt((n) => n + 1);
-  }, [illRuntime, illDrawnParams, illContext, illArrived]);
+  }, [illRuntime, illDrawnParams, illContext, illArrived, exposure]);
   const illPending = useMemo(
     () => illustrative && (illDrawn.held.length > 0 || illJobs > 0 || illStale(illDrawnParams, illContext)),
     [illustrative, illDrawn, illDrawnParams, illContext, illBuilt, illJobs, illArrived], // eslint-disable-line react-hooks/exhaustive-deps -- illBuilt, illArrived: read again after a build

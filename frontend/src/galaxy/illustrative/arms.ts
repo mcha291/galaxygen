@@ -336,6 +336,10 @@ export const arms: IllFeature = {
       about: "How many small bright young-star points are scattered along the arms' ridges; 0 none. Illustrative.",
     },
     {
+      key: "sparklegraze", label: "sparkle's edge-on fade", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "The sparkle's light handed over toward edge-on with the field's veils (base.grazeFrom to base.grazeTo, the camera's sight line to the centre): 1 gone edge-on, as the arms' clouds and lanes are, so no gold specks stand in the midplane; 0 kept. Face-on nothing moves. Illustrative (S116).",
+    },
+    {
       key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 70000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
     },
@@ -889,6 +893,23 @@ export const arms: IllFeature = {
       key: "cloudgrain", label: "cloudlet grain", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "A fine grain over the cloudlets' light (a fifth of the smallest puffs' size), this deep: 0 smooth puffs, 1 a granular body. Illustrative (S116).",
     },
+    // S116 (B2): the outer cloudlets' edges frayed into wisps and their strength let down, from the radius below.
+    {
+      key: "cloudfray", label: "cloudlet fray", min: 0, max: 1.5, step: 0.01, unit: "", default: 0,
+      about: "The cloudlets' outline broken by two fine noises (their threshold moved up and down by this much), so a puff's edge thins into loose wisps and specks instead of a crisp cut-out; full from the radius below outward, none inside its 0.6. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudsoft", label: "cloudlet soft edge", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      about: "The cloudlets' rise widened: the puff starts this share of the cover lower and comes up as the square of its smooth rise, so its edge is a long faint fade, not a step; with the radius below. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudfall", label: "outer cloudlets' fall", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      about: "The cloudlets' gain let down by this share from the radius below outward (none inside its 0.6), so an outer puff is no brighter than its faint ribbon. 0 none. Illustrative (S116).",
+    },
+    {
+      key: "cloudout", label: "outer cloudlets from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 0,
+      about: "The radius, kpc, from which the fray, the soft edge and the fall above are full (ramping in from 0.6 of it); 0 everywhere. Illustrative (S116).",
+    },
     {
       key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "The disc's starlight outside the radius below raised as (R / that radius) to this power, so the haze between the arms and the arms alike fall slower outward (the arm contrast kept); 0 none. Illustrative (S116).",
@@ -1041,6 +1062,8 @@ export const arms: IllFeature = {
   uniform vec2 illArmsCloudSeed;
   uniform vec2 illArmsReach;
   uniform float illArmsCloudGrain;
+  // S116 (B2): x the fray, y the soft edge, z the fall, w the radius they are full from (kpc; 0 everywhere).
+  uniform vec4 illArmsCloudOut;
   // (A prototype: the lanes' ink shape, defined in lanes.ts's GLSL before this feature's.)
   float illLanesShape(vec2 rp);
   float illArmsCloudHash(ivec2 p) {
@@ -1072,7 +1095,23 @@ export const arms: IllFeature = {
     float n2 = illArmsCloudNoise(xy * 2.31 + vec2(31.7, 7.3));
     float n3 = illArmsCloudNoise(xy * 5.27 + vec2(3.1, 53.9));
     float k = illArmsCloud.z;
-    float p = 0.55 * smoothstep(k, 1.0, n1) + 0.3 * smoothstep(k, 1.0, n2) * (0.4 + n1) + 0.25 * smoothstep(k, 1.0, n3) * (0.3 + n1 + n2) * 0.6;
+    float p;
+    if (illArmsCloudOut.x > 0.0 || illArmsCloudOut.y > 0.0 || illArmsCloudOut.z > 0.0) {
+      // S116 (B2): the outer puffs - their threshold jittered by two fine noises (a frayed outline: wisps and specks), their
+      // rise widened and squared (a long faint edge), their gain let down - full from illArmsCloudOut.w outward.
+      float ro = illArmsCloudOut.w > 0.0 ? smoothstep(0.6 * illArmsCloudOut.w, illArmsCloudOut.w, rp.x) : 1.0;
+      float j = 0.0;
+      if (illArmsCloudOut.x > 0.0 && ro > 0.0) j = illArmsCloudOut.x * ro * (0.6 * (illArmsCloudNoise(xy * 8.3 + vec2(17.9, 41.3)) - 0.5) + 0.4 * (illArmsCloudNoise(xy * 19.1 + vec2(5.3, 88.1)) - 0.5));
+      float so = illArmsCloudOut.y * ro;
+      float lo = k * (1.0 - 0.5 * so);
+      float e1 = smoothstep(lo, 1.0, n1 + j);
+      float e2 = smoothstep(lo, 1.0, n2 + j);
+      float e3 = smoothstep(lo, 1.0, n3 + j);
+      if (so > 0.0) { e1 = mix(e1, e1 * e1, so); e2 = mix(e2, e2 * e2, so); e3 = mix(e3, e3 * e3, so); }
+      p = (0.55 * e1 + 0.3 * e2 * (0.4 + n1) + 0.25 * e3 * (0.3 + n1 + n2) * 0.6) * (1.0 - illArmsCloudOut.z * ro);
+    } else {
+      p = 0.55 * smoothstep(k, 1.0, n1) + 0.3 * smoothstep(k, 1.0, n2) * (0.4 + n1) + 0.25 * smoothstep(k, 1.0, n3) * (0.3 + n1 + n2) * 0.6;
+    }
     float heart = smoothstep(0.35, 0.8, p);
     // A fine grain over the cloud (a fifth of the small puffs' size), so a cloudlet's body is granular, not a cut-out.
     if (illArmsCloudGrain > 0.0) p *= 1.0 + illArmsCloudGrain * (2.0 * illArmsCloudNoise(xy * 13.7 + vec2(71.3, 19.1)) - 1.0);
@@ -1324,6 +1363,8 @@ export function cloudUniforms(p: IllParams) {
     illArmsCloudTint: tint(CLOUD_TEAL, p.cloudteal ?? 0.6),
     illArmsCloudSeed: [((seed * 37.17) % 97) + 11.3, ((seed * 53.91) % 89) + 5.7] as [number, number],
     illArmsCloudGrain: Math.min(1, Math.max(0, p.cloudgrain ?? 0)),
+    // S116 (B2): the outer puffs' fray, soft edge and fall, and the radius they are full from (all 0: as B left them).
+    illArmsCloudOut: [Math.max(0, p.cloudfray ?? 0), Math.min(1, Math.max(0, p.cloudsoft ?? 0)), Math.min(1, Math.max(0, p.cloudfall ?? 0)), Math.max(0, p.cloudout ?? 0)] as [number, number, number, number],
     illArmsReach: [Math.max(0, p.reach ?? 0), Math.max(0.5, p.reachfrom ?? 4)] as [number, number],
   };
 }

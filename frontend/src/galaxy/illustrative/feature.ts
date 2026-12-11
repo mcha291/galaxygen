@@ -60,6 +60,11 @@ export interface IllContext {
    * then falls back to its own defaults. A value read through it that shapes a plane must be in that plane's memo keys.
    */
   paramsOf?: (featureId: string) => IllParams;
+  /**
+   * (S116 B2) The exposure slider's stops, for a feature's uniforms that answer it (lanes.ts inkExposure); set only on
+   * the context the runtime's uniforms are written with (GalaxyTab), never in a map's key. Absent: 0.
+   */
+  exposure?: number;
 }
 
 /** The march hooks a feature may take part in: each names a GLSL function the feature's `glsl` defines. */

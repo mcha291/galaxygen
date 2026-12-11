@@ -150,10 +150,25 @@ const CONTROLS: readonly IllControl[] = [
   { key: "floorWarm", label: "ink floor: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The floor's tint from grey (0) to a fixed brown (1: red passed whole, green under two thirds, blue two fifths). Colour for appearance (S115)." },
   { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.1 }, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
   { key: "paintScale", label: "ink paint: scale length", min: 0, max: 20, step: 0.1, unit: "kpc", default: 4, about: "The paint's fall with radius, an exponential of this scale length, kpc (as the disc's own light falls); 0 the same everywhere. Colour for appearance (S115)." },
+  // S116 (B2): the exposure slider's brightness (grade.ts explift) taken back out of the ink's floor and paint.
+  { key: "expFollow", label: "ink against exposure", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "The ink's floor and paint scaled by 2^(-this x the exposure's stops handed to the grade x its brightness per stop), so a brighter exposure does not lift the brown lanes into salmon-pink lines; at exposure 0 nothing moves; 0 none. Colour for appearance (S116)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
 const DEFAULTS: Readonly<Record<string, number>> = Object.fromEntries(CONTROLS.map((c) => [c.key, c.default]));
+
+/**
+ * S116 (B2): the ink's floor and paint scale at the exposure in the context (IllContext.exposure, stops): the grade
+ * hands expshare x exposure stops to a brightness scale of 2^(handed x explift) after the stretch (grade.ts), which lifts
+ * the brown wash into salmon; this takes expFollow of that scale back out. Exactly 1 at exposure 0 or expFollow 0.
+ */
+export function inkExposure(p: IllParams, context?: IllContext): number {
+  const exposure = context?.exposure ?? 0;
+  const follow = Math.max(0, p.expFollow ?? DEFAULTS.expFollow);
+  if (exposure === 0 || follow === 0) return 1;
+  const g = context?.paramsOf?.("grade") ?? {};
+  return 2 ** (-follow * (g.expshare ?? 1) * exposure * (g.explift ?? 0.35));
+}
 
 /** The shaping parameters among a feature's own (everything but the depth, the ink, the redness, the edge and the mottle, which are uniforms). */
 export function shapeOf(p: IllParams): LaneShape {
@@ -432,6 +447,7 @@ export const lanes: IllFeature = {
       if (a[0] > 0) bar = [a[0] * exempt, Math.max(0.05, a[1]), a[2], 0];
     }
     bar[3] = (p.followLight ?? DEFAULTS.followLight) >= 0.5 ? 1 : 0;
+    const ink = inkExposure(p, context);
     return {
       illLanesFollow: [follow, from, Math.max(from + 0.01, p.followTo ?? DEFAULTS.followTo)] as [number, number, number],
       illLanesFollowBar: bar,
@@ -444,9 +460,9 @@ export const lanes: IllFeature = {
       illLanesGrain: (p.grain ?? DEFAULTS.grain) * 1e-3,
       illLanesRust: p.rust ?? DEFAULTS.rust,
       illLanesPaint: [
-        Math.min(0.95, Math.max(0, p.floor ?? DEFAULTS.floor)),
+        Math.min(0.95, Math.max(0, p.floor ?? DEFAULTS.floor)) * ink,
         Math.min(1, Math.max(0, p.floorWarm ?? DEFAULTS.floorWarm)),
-        Math.max(0, p.paint ?? DEFAULTS.paint),
+        Math.max(0, p.paint ?? DEFAULTS.paint) * ink,
         Math.max(0, p.paintScale ?? DEFAULTS.paintScale),
       ] as [number, number, number, number],
     };
