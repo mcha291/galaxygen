@@ -772,7 +772,7 @@ export const arms: IllFeature = {
       about: "The ellipse of the bar light and cream, as a multiple of the published bar (the light and cream falling from the centre as exp(-1.6 e^2), e the ellipse radius in its units: a fifth at its edge). Illustrative (S105).",
     },
     {
-      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.35, ngc_4414: 0 },
+      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.1, ngc_4414: 0 },
       about: "The inner disc's starlight about the bar (inside 1.6 of its scaled half-length, outside its ellipse) dimmed by this share, so the bar stands on a darker ground; 0 none. Illustrative (S105).",
     },
     {
@@ -931,7 +931,7 @@ export const arms: IllFeature = {
       about: "The drawn bar's outline radius (1 its outline) inside which the cloudlets are gone, fading in from 0.75 of it. Illustrative (S116).",
     },
     {
-      key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
+      key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.75 },
       about: "The disc's starlight outside the radius below raised as (R / that radius) to this power, so the haze between the arms and the arms alike fall slower outward (the arm contrast kept); 0 none. Illustrative (S116).",
     },
     {

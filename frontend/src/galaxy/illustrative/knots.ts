@@ -42,7 +42,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The smallest drawn radius, pc: regions read as blobs at galaxy scale. Illustrative.",
   },
   {
-    key: "sizeMax", label: "region radius ceiling", min: 10, max: 1000, step: 5, unit: "pc", default: 150, perTemplate: { milky_way: 140, ngc_4414: 180 },
+    key: "sizeMax", label: "region radius ceiling", min: 10, max: 1000, step: 5, unit: "pc", default: 150, perTemplate: { milky_way: 90, ngc_4414: 180 },
     about: "The largest drawn radius, pc. Illustrative.",
   },
   {
@@ -94,7 +94,7 @@ const CONTROLS: readonly IllControl[] = [
     key: "place", label: "regions on the skeleton", min: 0, max: 1, step: 1, default: 0, perTemplate: { milky_way: 1, ngc_4414: 0 },
     about: "1: the regions laid by the viewer along the arm skeleton's ridges (bunches on the inner edge, a fixed seed; the model's regions only set the light's scale); 0: at the model's own HII places. Illustrative (S106).",
   },
-  { key: "total", label: "skeleton: regions", min: 20, max: 2000, step: 10, default: 600, perTemplate: { milky_way: 400 }, about: "About how many regions are laid on the skeleton (bar-end complexes and blue-white points apart). Illustrative (S106)." },
+  { key: "total", label: "skeleton: regions", min: 20, max: 2000, step: 10, default: 600, perTemplate: { milky_way: 550 }, about: "About how many regions are laid on the skeleton (bar-end complexes and blue-white points apart). Illustrative (S106)." },
   { key: "bunch", label: "skeleton: bunch size", min: 1, max: 10, step: 0.1, default: 4, perTemplate: { milky_way: 3.5 }, about: "The mean number of regions in a bunch (each bunch 0.3-1.7 times it). Illustrative (S106)." },
   { key: "gap", label: "skeleton: gap", min: 0, max: 4, step: 0.05, unit: "kpc", default: 1.2, perTemplate: { milky_way: 0.3 }, about: "No two bunches' centres closer than this, kpc: the gaps along a ridge. Illustrative (S106)." },
   { key: "bunchLen", label: "skeleton: bunch length", min: 0, max: 1.5, step: 0.01, unit: "kpc", default: 0.18, perTemplate: { milky_way: 0.3 }, about: "A bunch's members spread along the arm by a Gaussian of this sigma, kpc. Illustrative (S106)." },
@@ -112,7 +112,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "sparkleGain", label: "skeleton: points' light", min: 0, max: 2, step: 0.01, unit: "×", default: 0.15, about: "Each blue-white point's light against its region's. Illustrative (S106)." },
   { key: "minStrength", label: "skeleton: least ridge", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { milky_way: 0.25 }, about: "No bunch of regions where the ridge's strength is under this (a faded arm end); 0 anywhere on a ridge. Illustrative (S107)." },
   { key: "patchPow", label: "skeleton: on the bright stretches", min: 0, max: 6, step: 0.1, unit: "power", default: 0, perTemplate: { milky_way: 0.5 }, about: "A bunch kept with the arm's clumps (the arms' patchy arms) to this power: the regions gather in the arms' bright stretches, with long empty ones between; 0 as the ridge's strength alone. Illustrative (S107)." },
-  { key: "complexes", label: "skeleton: large complexes", min: 0, max: 40, step: 1, default: 0, perTemplate: { milky_way: 3 }, about: "This many large ragged complexes (several lobes, a white core, bright points about them) along the two major arms; 0 none. Illustrative (S107)." },
+  { key: "complexes", label: "skeleton: large complexes", min: 0, max: 40, step: 1, default: 0, perTemplate: { milky_way: 0 }, about: "This many large ragged complexes (several lobes, a white core, bright points about them) along the two major arms; 0 none. Illustrative (S107)." },
   { key: "complexGain", label: "skeleton: complexes' light", min: 0, max: 20, step: 0.1, unit: "×", default: 3, perTemplate: { milky_way: 3 }, about: "A large complex's members' light, times a region's. Illustrative (S107)." },
   // S107 (MW2): the large complexes made to read at full frame, ragged lobes, the spurs' regions on their crests.
   { key: "complexMembers", label: "skeleton: complexes' members", min: 0.5, max: 4, step: 0.05, unit: "×", default: 1, perTemplate: { milky_way: 2 }, about: "A large complex's (and a bar end's) members, times as many as before. Illustrative (S107)." },
@@ -131,7 +131,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tipPoints", label: "skeleton: bar tips' blue knots", min: 0, max: 80, step: 1, default: 0, perTemplate: { milky_way: 40 }, about: "This many blue-white knots scattered about each bar end's complex; 0 none. Illustrative (S112)." },
   { key: "tipGain", label: "skeleton: tips' knots' light", min: 0, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 3 }, about: "A bar tip's blue-white knot's light, times a floor region's at the bar-end gain. Illustrative (S112)." },
   { key: "tipSpread", label: "skeleton: tips' knots' reach", min: 0.2, max: 6, step: 0.05, unit: "×", default: 1.5, perTemplate: { milky_way: 1 }, about: "How far along the arm a bar tip's blue-white knots scatter, times the complex's length. Illustrative (S112)." },
-  { key: "haze", label: "skeleton: regions' nebulosity", min: 0, max: 3, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 1.2 }, about: "A soft pink envelope round each larger region, its light this share of the region's: a ragged nebulosity with the region's dots and core in it; 0 none. Illustrative (S112)." },
+  { key: "haze", label: "skeleton: regions' nebulosity", min: 0, max: 3, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.8 }, about: "A soft pink envelope round each larger region, its light this share of the region's: a ragged nebulosity with the region's dots and core in it; 0 none. Illustrative (S112)." },
   { key: "hazeSize", label: "skeleton: nebulosity size", min: 1, max: 8, step: 0.1, unit: "×", default: 3, perTemplate: { milky_way: 2.5 }, about: "The envelope's radius, times its region's. Illustrative (S112)." },
   { key: "hazeFrom", label: "skeleton: nebulosity from", min: 1, max: 8, step: 0.1, unit: "floors", default: 2, perTemplate: { milky_way: 1.5 }, about: "Only regions of at least this many floor radii carry the envelope. Illustrative (S112)." },
   // S114 (B): the inner zone's pink thinned into a few separate bunches.
