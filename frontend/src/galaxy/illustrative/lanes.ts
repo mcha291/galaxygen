@@ -164,6 +164,8 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tatterGrain", label: "tatter: grain", min: 5, max: 300, step: 1, unit: "pc", default: 40, about: "The tatter's largest patches, parsecs (finer ones at a half and a fifth of it ride on them). Illustrative (S118)." },
   { key: "tatterBite", label: "tatter: bite", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, about: "How much of a stroke the tatter eats where its noise is low: more at the stroke's thin margins than its core; 0 none eaten (only swelled and thinned). Illustrative (S118)." },
   { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
+  { key: "tatterStretch", label: "tatter: drawn out", min: 1, max: 8, step: 0.1, unit: "x", default: 1, about: "The tatter's patches this many times longer along the arc than across it (the arms run nearly round): wisps along the lane, not round spots; 1 round. Illustrative (S118)." },
+  { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.12, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -325,6 +327,7 @@ export const lanes: IllFeature = {
   uniform vec4 illLanesFollowBar;
   uniform vec2 illLanesFollowDisc;
   uniform vec4 illLanesTatter;
+  uniform vec2 illLanesTatter2;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
@@ -381,11 +384,27 @@ export const lanes: IllFeature = {
     // more at the stroke's margins than at its core, and swells and thins what is left: ragged, broken edges, the
     // ground showing through, pools and thin places along and across every piece; 0 the stroke as before.
     if (illLanesTatter.x > 0.0) {
-      vec2 q = rp.x * vec2(cos(rp.y), sin(rp.y)) / max(illLanesTatter.y, 1e-4);
-      float n = 0.5 * illLanesNoise(q + vec2(41.7, 13.1)) + 0.3 * illLanesNoise(q * 2.3 + vec2(7.9, 29.3)) + 0.2 * illLanesNoise(q * 5.3 + vec2(3.1, 61.7));
+      float n;
+      if (illLanesTatter2.x > 1.0) {
+        // Drawn out along the arc (the arms run nearly round): the noise over (R, R phi / stretch), read twice with
+        // its seam at phi 0 and at phi pi and blended so neither seam shows.
+        float g = max(illLanesTatter.y, 1e-4);
+        float a = rp.y;
+        float b = rp.y < 3.14159265 ? rp.y + 3.14159265 : rp.y - 3.14159265;
+        vec2 qa = vec2(rp.x, rp.x * a / illLanesTatter2.x) / g;
+        vec2 qb = vec2(rp.x, rp.x * b / illLanesTatter2.x) / g + vec2(19.3, 7.1);
+        float na = 0.5 * illLanesNoise(qa + vec2(41.7, 13.1)) + 0.3 * illLanesNoise(qa * 2.3 + vec2(7.9, 29.3)) + 0.2 * illLanesNoise(qa * 5.3 + vec2(3.1, 61.7));
+        float nb = 0.5 * illLanesNoise(qb + vec2(41.7, 13.1)) + 0.3 * illLanesNoise(qb * 2.3 + vec2(7.9, 29.3)) + 0.2 * illLanesNoise(qb * 5.3 + vec2(3.1, 61.7));
+        float w = 0.5 - 0.5 * cos(a);
+        // The blend's middle is flatter than either: its spread restored.
+        n = 0.5 + (mix(nb, na, w) - 0.5) / sqrt(w * w + (1.0 - w) * (1.0 - w));
+      } else {
+        vec2 q = rp.x * vec2(cos(rp.y), sin(rp.y)) / max(illLanesTatter.y, 1e-4);
+        n = 0.5 * illLanesNoise(q + vec2(41.7, 13.1)) + 0.3 * illLanesNoise(q * 2.3 + vec2(7.9, 29.3)) + 0.2 * illLanesNoise(q * 5.3 + vec2(3.1, 61.7));
+      }
       float u = clamp(0.5 + 3.0 * (n - 0.5), 0.0, 1.0);
       float thr = illLanesTatter.z * (1.2 - min(shape, 1.0));
-      float tat = shape * smoothstep(thr - 0.12, thr + 0.12, u) * (1.0 - illLanesTatter.w + 2.0 * illLanesTatter.w * u);
+      float tat = shape * smoothstep(thr - illLanesTatter2.y, thr + illLanesTatter2.y, u) * (1.0 - illLanesTatter.w + 2.0 * illLanesTatter.w * u);
       shape = mix(shape, tat, illLanesTatter.x);
       if (shape <= 0.0) return 0.0;
     }
@@ -469,6 +488,7 @@ export const lanes: IllFeature = {
         Math.min(1, Math.max(0, p.tatterBite ?? DEFAULTS.tatterBite)),
         Math.min(1, Math.max(0, p.tatterSwell ?? DEFAULTS.tatterSwell)),
       ] as [number, number, number, number],
+      illLanesTatter2: [Math.max(1, p.tatterStretch ?? DEFAULTS.tatterStretch), Math.max(0.02, p.tatterSoft ?? DEFAULTS.tatterSoft)] as [number, number],
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
