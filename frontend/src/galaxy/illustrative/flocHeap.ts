@@ -25,11 +25,19 @@
 // A level is drawn only where its blobs are larger than a few pixels (the view's limit, as flocShine.ts's), and no
 // shoulder or gap is thinner than a pixel. Everything is off with `heap` 0 and `heapDust` 0: the veil is then
 // S115's, bit for bit (the Milky Way's is never touched).
+// AS SHIPPED AT S116 (NGC 4414): `heap` 1.3, `heapDust` 0.15, the gatherings 300 pc (heaps 150 pc, lumps 75, 37 and 19),
+// the cover 0.42. What the variants showed (galaxygen-lead/s116/c/sheets): at the cover the offline sheet liked
+// (0.75) every blob merges between the bands and nothing is seen; deep dust with a weak light (`heapDust` 0.4,
+// `heap` 0.4) is dark torn flakes - the gaps become the figure; a soft wide gap with strong lumps (`heapGap` 150,
+// `heapLump` 2) is pale spots on stone; the heaps must be the brighter thing (`heap` about 1 or more, the level
+// low) and the gaps thin and brown. The star clouds' long streaks (flocShine.ts) are kept off the inner disc
+// (`shineFrom` 3.5) so the heaps carry the light there. Not reached: at the close stand the heaps read as lumpy
+// cream rock more than as cauliflower, and the dark fraction of the full frame is higher than S115's.
 
 import type { IllControl } from "./feature";
 
 export const HEAP_CONTROLS: IllControl[] = [
-  { key: "heap", label: "heaps: light", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { ngc_4414: 1 }, about: "S116: the light of a heap's body over the ground between heaps (a multiplier of 1 plus this, before its lumps and level); 0 with the heaps' dust at 0: no heaps. NGC 4414's rounded cream heaps. Illustrative." },
+  { key: "heap", label: "heaps: light", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { ngc_4414: 1.3 }, about: "S116: the light of a heap's body over the ground between heaps (a multiplier of 1 plus this, before its lumps and level); 0 with the heaps' dust at 0: no heaps. NGC 4414's rounded cream heaps. Illustrative." },
   { key: "heapDust", label: "heaps: dust between", min: 0, max: 3, step: 0.01, unit: "threads", default: 0, perTemplate: { ngc_4414: 0.15 }, about: "The dust left where no heap reaches, at the middle of a wide pool, in threads of the network's depth; a narrow gap carries a share of it by its width. Illustrative." },
   { key: "heapCell", label: "heaps: gathering size", min: 100, max: 1500, step: 10, unit: "pc", default: 300, about: "The size of the gatherings of heaps (the largest level, never drawn itself), parsecs; the heaps are a share of it. Illustrative." },
   { key: "heapRatio", label: "heaps: size ratio", min: 0.3, max: 0.7, step: 0.01, unit: "×", default: 0.5, about: "Each finer level's size over the last's: the heaps over their gatherings, the lumps over the heaps. Illustrative." },
