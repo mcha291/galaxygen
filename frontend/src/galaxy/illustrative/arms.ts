@@ -788,6 +788,18 @@ export const arms: IllFeature = {
       about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {
+      key: "baraddround", label: "added bar as an ellipse", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      about: "The added bar's body drawn by this share as a true (super)ellipse: a flat-topped body whose light falls smoothly over its own soft edge (the width below) at its outline (the exponent below, the bar's length and slimness), the same at its ends as along its flanks - rounded ends, no points; the total light kept as the softness changes. 0 the S112/S113 body (the flanks and tips above). Illustrative (S116).",
+    },
+    {
+      key: "baraddroundexp", label: "ellipse's exponent", min: 1.5, max: 4, step: 0.01, unit: "", default: 2,
+      about: "The rounded body's outline as a superellipse of this exponent: 2 an ellipse, higher a fuller, boxier oval, lower a lens. Illustrative (S116).",
+    },
+    {
+      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2,
+      about: "The rounded body's edge: its light falls from the flat top to nothing over about four times this share of the outline's radius about the outline (a logistic fall): low a crisp edge, high a soft glow. Illustrative (S116).",
+    },
+    {
       key: "baraddwarm", label: "added bar's cream", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.4, perTemplate: { milky_way: 0.9 },
       about: "The added bar's light from white toward cream by this share. Colour for appearance (S112).",
     },
@@ -991,7 +1003,25 @@ export const arms: IllFeature = {
   // soft power side of the distance over the outline's own half-width t(X) at that place (a lens under a pointed
   // outline), so the flanks fade softly while the ends stay bright and pointed.
   uniform vec2 illArmsBarAddSide;
+  // S116 (A, the bar an ellipse): illArmsBarAddRound - x the share of the body drawn as a rounded superellipse, y its
+  // exponent, z its soft edge (the logistic's width in the outline's radius), w the gain keeping its total light (the
+  // hard ellipse's over the soft one's, armsBarRoundNorm). The body is w (1 + exp(-1 / z)) / (1 + exp((E - 1) / z)): 1
+  // at the centre, a half on the outline E = 1, the same fall at the ends as on the flanks.
+  uniform vec4 illArmsBarAddRound;
+  float illArmsBarAddOld(vec2 rp);
   float illArmsBarAddBody(vec2 rp) {
+    if (illArmsBarAddRound.x <= 0.0) return illArmsBarAddOld(rp);
+    float x = rp.x * cos(rp.y);
+    float y = rp.x * sin(rp.y);
+    float X = abs(x * cos(illArmsBarAdd.z) + y * sin(illArmsBarAdd.z)) / illArmsBarAdd.x;
+    float Y = abs(y * cos(illArmsBarAdd.z) - x * sin(illArmsBarAdd.z)) / (illArmsBarAdd.x * illArmsBarAdd.y);
+    float n = illArmsBarAddRound.y;
+    float E = pow(pow(X, n) + pow(Y, n), 1.0 / n);
+    float z = illArmsBarAddRound.z;
+    float round = illArmsBarAddRound.w * (1.0 + exp(-1.0 / z)) / (1.0 + exp(min(60.0, (E - 1.0) / z)));
+    return illArmsBarAddRound.x >= 1.0 ? round : mix(illArmsBarAddOld(rp), round, illArmsBarAddRound.x);
+  }
+  float illArmsBarAddOld(vec2 rp) {
     if (illArmsBarAddSide.x <= 0.0) return exp(-1.6 * pow(illArmsBarAddE(rp), illArmsBarAddShape.y));
     float x = rp.x * cos(rp.y);
     float y = rp.x * sin(rp.y);
@@ -1197,7 +1227,32 @@ export function barAddUniforms(p: IllParams, frame: IllFrame | null) {
     illArmsBarAddSide: [Math.max(0, p.baraddside ?? 0), Math.min(1, Math.max(0.02, p.baraddtip ?? 0.15))] as [number, number],
     illArmsBarAddTint: tint(BAR_CREAM, p.baraddwarm ?? 0.4),
     illArmsBarAddCore: tint(BAR_CORE, 1),
+    illArmsBarAddRound: barRoundUniform(p),
   };
+}
+
+/** S116 (A): the rounded body's light over its area, int f(E) E dE with f(E) = (1 + e^(-1/z)) / (1 + e^((E - 1)/z)). */
+export function barRoundArea(z: number): number {
+  const top = 1 + 40 * z;
+  const steps = 800;
+  const h = top / steps;
+  let s = 0;
+  for (let i = 0; i < steps; i++) {
+    const E = (i + 0.5) * h;
+    s += ((1 + Math.exp(-1 / z)) / (1 + Math.exp(Math.min(60, (E - 1) / z)))) * E * h;
+  }
+  return s;
+}
+
+/** The soft edge whose total light the rounded body keeps (arms.baraddroundsoft's default). */
+export const BAR_ROUND_SOFT_REF = 0.2;
+
+/** S116 (A, illArmsBarAddRound): the share (0 off), the exponent, the soft edge and the gain keeping the total light. */
+export function barRoundUniform(p: IllParams): [number, number, number, number] {
+  const share = Math.min(1, Math.max(0, p.baraddround ?? 0));
+  if (share <= 0) return [0, 2, BAR_ROUND_SOFT_REF, 1];
+  const z = Math.min(0.6, Math.max(0.03, p.baraddroundsoft ?? BAR_ROUND_SOFT_REF));
+  return [share, Math.min(4, Math.max(1.5, p.baraddroundexp ?? 2)), z, barRoundArea(BAR_ROUND_SOFT_REF) / barRoundArea(z)];
 }
 
 /** The inter-arm tint: toward lavender for a positive share, toward warm for a negative one (unit mean). */
