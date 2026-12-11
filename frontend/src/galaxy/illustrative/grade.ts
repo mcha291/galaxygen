@@ -97,6 +97,14 @@ const CONTROLS: readonly IllControl[] = [
     key: "expbloom", label: "bloom follows exposure", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
     about: "1: the bloom's threshold raised (and lowered) with the share of the exposure handed over, so the bloom blooms the same light at any exposure (scaled with it) instead of spreading from far more of the disc at +3 into a pale halo; 0 the threshold kept. At exposure 0 nothing moves. Illustrative (S116).",
   },
+  // S117 (D): the pale lens round the Milky Way's bar is the bloom of the bar's added light, and mostly its two widest
+  // blurs: the bar is a large area far over the threshold (a ceiling on the light passed in did not separate it; a
+  // higher threshold neither), so it blooms through the wide mips into a plate a few hundred pixels across, where a
+  // cloud's edge, a star or a region blooms mostly through the narrow ones (afterBloom.ts setBloomWide).
+  {
+    key: "bloomwide", label: "bloom wide share", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0 },
+    about: "The share of the bloom's two widest blurs (the third's square root): below 1 a large bright area (a bar) lays a smaller, fainter plate round itself, while the narrow bloom of a cloud's edge, a star or a region is kept. 1 the bloom as three draws it. Illustrative (S117).",
+  },
 ];
 
 export const grade: IllFeature = {
@@ -115,6 +123,8 @@ export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number
     uExpRoll: p.exproll ?? 0,
     // Not a uniform of the pass: HdrOutput's bloom threshold is divided by this (1 where the bloom does not follow).
     uExpBloom: (p.expbloom ?? 0) >= 0.5 ? 2 ** -handed : 1,
+    // Not a uniform of the pass either: the bloom's wide share (GalaxyView, afterBloom.ts).
+    uBloomWide: p.bloomwide ?? 1,
     uGain: 2 ** (p.gain ?? 0),
     uStretch: p.stretch ?? 30,
     uWhite: p.white ?? 1,

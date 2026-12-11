@@ -32,7 +32,7 @@ import { extent } from "./positions";
 import { screenRings } from "./ringProfile";
 import { POINTS_ORDER_WITHOUT_REGION, type PointsRegionUniforms, REGION_ORDER, REGION_TRANSMISSION_KEY, patchPointsForRegion } from "./region";
 import { type SpritePsf, psfTexture } from "./psf";
-import { AfterBloomPass, withAfterBloom } from "./illustrative/afterBloom";
+import { AfterBloomPass, setBloomWide, withAfterBloom } from "./illustrative/afterBloom";
 import { ILL_AFTER_BLOOM } from "./illustrative/feature";
 import { GRADE_FRAGMENT, GRADE_VERTEX } from "./illustrative/grade";
 import { rollAfterLookAt } from "./illustrative/framing";
@@ -419,6 +419,7 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
   // the output pass rebuilds its tone curve when the renderer's changes.
   const { bloomStrength, bloomRadius, bloomThreshold, toneMapping } = tuning;
   const expBloom = grade?.uExpBloom;
+  const bloomWide = grade?.uBloomWide ?? 1;
   useEffect(() => {
     // The pass is read from the composer that renders, not kept in a ref filled inside the memo: in development
     // React builds a memo twice and keeps one, so a ref set there could hold the discarded composer's pass and the
@@ -430,7 +431,9 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     // S116 (D): under the illustrative look the grade may ask the threshold to follow the exposure it hands over
     // (grade.expbloom; uExpBloom 1 otherwise and at exposure 0), so the same light blooms at every exposure.
     pass.threshold = bloomThreshold / (expBloom ?? 1);
-  }, [composer, bloomStrength, bloomRadius, bloomThreshold, expBloom]);
+    // S117 (D): the illustrative bloom's wide share (grade.bloomwide; 1, three's own tints, where there is no grade).
+    setBloomWide(pass, bloomWide);
+  }, [composer, bloomStrength, bloomRadius, bloomThreshold, expBloom, bloomWide]);
   useEffect(() => {
     gl.toneMapping = graded ? NoToneMapping : TONE_MAPPINGS[toneMapping];
   }, [gl, composer, toneMapping, graded]);

@@ -71,6 +71,21 @@ export class AfterBloomPass extends Pass {
   }
 }
 
+/**
+ * S117 (D): the bloom's wide share. UnrealBloomPass sums five blurred mips, the last ones a few hundred pixels wide; a
+ * large bright area (the Milky Way's bar) blooms mostly through those into a pale plate round itself, where small
+ * bright things (a cloud's edge, a star, a region) bloom mostly through the first, narrow ones. Each mip's tint is
+ * scaled: the first two by 1, the third by `wide` ** 0.5, the last two by `wide`. At 1 the tints are three's own ones,
+ * set to exactly 1 (the bytes kept).
+ */
+export function setBloomWide(pass: { bloomTintColors: { set(x: number, y: number, z: number): unknown }[] }, wide: number): void {
+  const w = Math.min(Math.max(wide, 0), 1);
+  pass.bloomTintColors.forEach((tint, i) => {
+    const k = i < 2 ? 1 : i === 2 ? Math.sqrt(w) : w;
+    tint.set(k, k, k);
+  });
+}
+
 /** Runs `draw` with the camera seeing the after-bloom bit as well as its own (the frame probes count those objects). */
 export function withAfterBloom<T>(camera: Camera, draw: () => T): T {
   const mask = camera.layers.mask;
