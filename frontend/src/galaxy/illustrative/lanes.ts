@@ -27,7 +27,7 @@ import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
   {
-    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 1.5, ngc_4414: 0.5 },
+    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 1.0, ngc_4414: 0.5 },
     about: "The depth at the centre of one full strand of a lane, magnitudes of A_V; 0 no lanes. Illustrative.",
   },
   {
@@ -52,7 +52,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "How far to the inner (concave) side of an arm's ridge the lane's centre line lies, parsecs; below 0 the outer side. Illustrative.",
   },
   {
-    key: "width", label: "strand width", min: 30, max: 500, step: 5, unit: "pc", default: 110, perTemplate: { milky_way: 32, ngc_4414: 100 },
+    key: "width", label: "strand width", min: 30, max: 500, step: 5, unit: "pc", default: 110, perTemplate: { milky_way: 70, ngc_4414: 100 },
     about: "One strand's full width at half depth, parsecs (it swells and thins along its length by the clumping). Illustrative.",
   },
   { key: "strands", label: "strands", min: 1, max: 6, step: 1, unit: "", default: 2, perTemplate: { milky_way: 1, ngc_4414: 4 }, about: "How many braided strands make a lane. Illustrative." },
@@ -86,7 +86,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The arms' lanes fade to nothing inside this radius, kpc. Illustrative.",
   },
   {
-    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 14, ngc_4414: 9 },
+    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 12.5, ngc_4414: 9 },
     about: "The lanes fade from 0.55 of this radius to nothing at it, kpc: no dark line where the disc's own light has faded. Illustrative.",
   },
   {
@@ -95,7 +95,7 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "featherLength", label: "feather length", min: 0, max: 4, step: 0.05, unit: "kpc", default: 0.8, perTemplate: { milky_way: 0.4, ngc_4414: 1.6 }, about: "A feather's length, kpc (each between half and one and a half of it). Illustrative." },
   { key: "featherPitch", label: "feather pitch", min: 0, max: 85, step: 1, unit: "°", default: 40, about: "How much more open than the arm a feather leaves its lane, degrees (each between half and one and a half of it); it closes back along its length. Illustrative." },
-  { key: "featherDepth", label: "feather depth", min: 0, max: 2, step: 0.01, unit: "×", default: 0.8, perTemplate: { milky_way: 0.3 }, about: "A feather's depth at its root, as a share of a strand's. Illustrative." },
+  { key: "featherDepth", label: "feather depth", min: 0, max: 2, step: 0.01, unit: "×", default: 0.8, perTemplate: { milky_way: 0.6 }, about: "A feather's depth at its root, as a share of a strand's. Illustrative." },
   { key: "fray", label: "fray", min: 0, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.2 }, about: "Short thin wisps leaving the strands at a low angle, their depth as a share of a strand's: a ragged edge; 0 none. Illustrative." },
   {
     key: "barDepth", label: "bar lane depth", min: 0, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.2 },
@@ -146,14 +146,14 @@ const CONTROLS: readonly IllControl[] = [
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "barBreaks", label: "bar lanes' breaks", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.25 }, about: "About this share of each bar lane's length broken away, its pieces tapering into the breaks; 0 unbroken. Illustrative (S114)." },
   // S117 (B): the weave - short filaments of uneven width beside the main strand: branches with a dark knot at the root, second strands for a stretch.
-  { key: "weave", label: "weave", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.7 }, about: "Short dust filaments of uneven width beside a lane's main strand - branches leaving it (a dark knot at the root) and second strands running beside it for a stretch - their depth as a share of a strand's: a ragged weave, not one thread; 0 none. Illustrative (S117)." },
+  { key: "weave", label: "weave", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.3 }, about: "Short dust filaments of uneven width beside a lane's main strand - branches leaving it (a dark knot at the root) and second strands running beside it for a stretch - their depth as a share of a strand's: a ragged weave, not one thread; 0 none. Illustrative (S117)." },
   { key: "weaveSpacing", label: "weave: spacing", min: 0.05, max: 4, step: 0.01, unit: "kpc", default: 0.5, perTemplate: { milky_way: 0.1 }, about: "About one filament every this many kpc along a lane (where the stretches allow). Illustrative (S117)." },
   { key: "weaveLength", label: "weave: length", min: 0.05, max: 4, step: 0.01, unit: "kpc", default: 0.7, perTemplate: { milky_way: 0.4 }, about: "A filament's length, kpc (each 0.4-1.6 of it); the bare stretches between runs scale with it. Illustrative (S117)." },
   { key: "weaveSpread", label: "weave: spread", min: 0, max: 800, step: 5, unit: "pc", default: 120, perTemplate: { milky_way: 300 }, about: "How far from the main strand a filament lies, pc (each 0.35-1 of it). Illustrative (S117)." },
   { key: "weaveInner", label: "weave: inner share", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, about: "The share of the filaments on the inner side of the strand (the rest outside). Illustrative (S117)." },
   { key: "weaveCover", label: "weave: cover", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0.55 }, about: "How much of a lane's length has filaments beside it; the rest bare stretches. Illustrative (S117)." },
   { key: "weaveKnot", label: "weave: root knots", min: 0, max: 3, step: 0.01, unit: "×", default: 0.6, perTemplate: { milky_way: 1 }, about: "A dark knot where a branch leaves the strand, its depth as a share of the filament's; 0 none. Illustrative (S117)." },
-  { key: "weaveBranch", label: "weave: branches", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0.3 }, about: "The share of the filaments that branch from the main strand (a knot at the root); the rest lie free across the belt at a slant. Illustrative (S117)." },
+  { key: "weaveBranch", label: "weave: branches", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0 }, about: "The share of the filaments that branch from the main strand (a knot at the root); the rest lie free across the belt at a slant. Illustrative (S117)." },
   // S115 (B): the ink a brown wash, never black - the veil's floor and the ink's own body colour.
   { key: "floor", label: "ink floor", min: 0, max: 0.95, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.3 }, about: "The least share of the light under a lane that its ink lets through, however deep the lane: a wash over the arm, never a black ribbon; 0 none (the ink goes to black). Colour for appearance (S115)." },
   { key: "floorWarm", label: "ink floor: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The floor's tint from grey (0) to a fixed brown (1: red passed whole, green under two thirds, blue two fifths). Colour for appearance (S115)." },

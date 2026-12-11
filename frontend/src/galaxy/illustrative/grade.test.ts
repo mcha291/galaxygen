@@ -316,8 +316,9 @@ describe("the bloom's wide share (S117)", () => {
   const ngc = paramsOf(grade, illDefaults("ngc_4414"));
   const mw = paramsOf(grade, illDefaults("milky_way"));
   const tints = () => Array.from({ length: 5 }, () => new Vector3(1, 1, 1));
-  it("is off on the Milky Way only (NGC 4414 and no grade keep three's bloom)", () => {
-    expect(gradeUniforms(mw).uBloomWide).toBe(0);
+  it("is nearly off on the Milky Way only (NGC 4414 and no grade keep three's bloom)", () => {
+    // S117 (the lead's pick on the reader's "the bar sits in a dark hole"): 0 -> 0.15, a little of the wide bloom back.
+    expect(gradeUniforms(mw).uBloomWide).toBe(0.15);
     expect(gradeUniforms(ngc).uBloomWide).toBe(1);
     expect(ILLUSTRATIVE_BASE.milky_way.bloomStrength).toBe(0.18);
     expect(ILLUSTRATIVE_BASE.ngc_4414.bloomStrength).toBe(0.3);

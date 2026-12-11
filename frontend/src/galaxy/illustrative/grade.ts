@@ -105,7 +105,7 @@ const CONTROLS: readonly IllControl[] = [
   // higher threshold neither), so it blooms through the wide mips into a plate a few hundred pixels across, where a
   // cloud's edge, a star or a region blooms mostly through the narrow ones (afterBloom.ts setBloomWide).
   {
-    key: "bloomwide", label: "bloom wide share", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0 },
+    key: "bloomwide", label: "bloom wide share", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { milky_way: 0.15 },
     about: "The share of the bloom's two widest blurs (the third's square root): below 1 a large bright area (a bar) lays a smaller, fainter plate round itself, while the narrow bloom of a cloud's edge, a star or a region is kept. 1 the bloom as three draws it. Illustrative (S117).",
   },
 ];

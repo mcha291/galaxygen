@@ -422,7 +422,8 @@ describe("the illustrative map's worker (S107: illMapJob.ts, illMapClient.ts)", 
     expect(mapOf().image.width).toBe(2000);
     // a slider on the same galaxy: the previous map stays drawn while the new planes are built
     const drawn = mapOf();
-    expect(main.stepRuntime(rt, { ...mw, "lanes.width": 70 }, ctxA)).toBe("asked");
+    // (a value that is not the default's: 70 became the Milky Way's own width at S117)
+    expect(main.stepRuntime(rt, { ...mw, "lanes.width": (mw["lanes.width"] as number) + 25 }, ctxA)).toBe("asked");
     expect(mapOf()).toBe(drawn);
     w().deliverAll();
     // another template and its arrays: at once the empty map and the values without arrays, never the Milky Way's
