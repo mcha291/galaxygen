@@ -103,6 +103,7 @@ export const brights: IllFeature = {
     { key: "fieldScale", label: "disc stars' scale", min: 0.5, max: 30, step: 0.1, unit: "kpc", default: 6, about: "The disc stars' radial scale, kpc. (S118) Illustrative." },
     { key: "fieldDim", label: "disc stars' brightness", min: 0.01, max: 2, step: 0.01, unit: "×", default: 1, about: "The disc stars' light against the ridges' stars of the same draw. (S118) Illustrative." },
     { key: "cross", label: "bright stars' glint", min: 0, max: 4, step: 0.01, unit: "", default: 0, about: "A four-point glint on each star, its light this share (it scales with the star's own, so only the bright ones show one); 0 none, as before. (S118) Illustrative." },
+    { key: "glintFrom", label: "glint from", min: 0, max: 1000, step: 1, log: false, unit: "×", default: 0, about: "Only the stars of at least this many times the faintest's light carry the glint; 0 every star (each glint as bright as its star). (S118) Illustrative." },
     { key: "ray", label: "glint length", min: 0.5, max: 8, step: 0.1, unit: "px", default: 1.2, about: "The glint's rays' fall-off length, pixels of a 1024 px frame (the sprite grows to hold them). (S118) Illustrative." },
     { key: "seed", label: "bright star seed", min: 1, max: 9999, step: 1, unit: "", default: 1, about: "Another sprinkle (mixed with the arm skeleton's seed, so a reroll of the galaxy moves them too). (S113) Illustrative." },
   ],
