@@ -7,12 +7,12 @@
 // clouds: flakes; a ridged noise: worms; S115's cellular net, flocFine.ts: cracked mud, hairlines, flagstones). In
 // the photograph the dust is the complement of the light: the eye reads round soft-shouldered heaps (cauliflower),
 // and the dark between them is irregular, pinches out where two heaps touch and pools where none stands. So this
-// builds the LIGHT - a smooth union of round blobs about jittered points, in four sizes:
+// builds the LIGHT - a smooth union of round blobs about jittered points, in five sizes:
 //   - the largest size is never drawn: it says where heaps gather (their level m, lowered on a dust band - the
 //     existing bands, flocArcs.ts - so heaps stand dense between the bands and sparse inside them);
 //   - the second is the heaps themselves, each blob's radius its own and scaled by m (a blob under its own share of
 //     m is absent: irregular gaps, not a tiling);
-//   - the third and fourth cling to the union so far (a finer blob shrinks to nothing a share of its size away from
+//   - the three finer sizes cling to the union so far (a finer blob shrinks to nothing a share of its size away from
 //     it): they scallop a heap's outline, bridge a narrow gap, and never float alone in the dust (dots);
 //   - the union is smooth (an exponential smooth-min of the blobs' distances), so two blobs that touch merge without
 //     a border: no cell wall, no line, nothing of one width.
@@ -29,16 +29,16 @@
 import type { IllControl } from "./feature";
 
 export const HEAP_CONTROLS: IllControl[] = [
-  { key: "heap", label: "heaps: light", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { ngc_4414: 0.32 }, about: "S116: the light of a heap's body over the ground between heaps (a multiplier of 1 plus this, before its lumps and level); 0 with the heaps' dust at 0: no heaps. NGC 4414's rounded cream heaps. Illustrative." },
-  { key: "heapDust", label: "heaps: dust between", min: 0, max: 3, step: 0.01, unit: "threads", default: 0, perTemplate: { ngc_4414: 0.2 }, about: "The dust left where no heap reaches, at the middle of a wide pool, in threads of the network's depth; a narrow gap carries a share of it by its width. Illustrative." },
-  { key: "heapCell", label: "heaps: gathering size", min: 100, max: 1500, step: 10, unit: "pc", default: 420, about: "The size of the gatherings of heaps (the largest level, never drawn itself), parsecs; the heaps are a share of it. Illustrative." },
+  { key: "heap", label: "heaps: light", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { ngc_4414: 1 }, about: "S116: the light of a heap's body over the ground between heaps (a multiplier of 1 plus this, before its lumps and level); 0 with the heaps' dust at 0: no heaps. NGC 4414's rounded cream heaps. Illustrative." },
+  { key: "heapDust", label: "heaps: dust between", min: 0, max: 3, step: 0.01, unit: "threads", default: 0, perTemplate: { ngc_4414: 0.15 }, about: "The dust left where no heap reaches, at the middle of a wide pool, in threads of the network's depth; a narrow gap carries a share of it by its width. Illustrative." },
+  { key: "heapCell", label: "heaps: gathering size", min: 100, max: 1500, step: 10, unit: "pc", default: 300, about: "The size of the gatherings of heaps (the largest level, never drawn itself), parsecs; the heaps are a share of it. Illustrative." },
   { key: "heapRatio", label: "heaps: size ratio", min: 0.3, max: 0.7, step: 0.01, unit: "×", default: 0.5, about: "Each finer level's size over the last's: the heaps over their gatherings, the lumps over the heaps. Illustrative." },
   { key: "heapStretch", label: "heaps: stretch", min: 1, max: 1.5, step: 0.01, unit: "×", default: 1.15, about: "A heap's length along the spiral over its width (the lumps on it are round). Illustrative." },
   { key: "heapRadius", label: "heaps: blob radius", min: 0.3, max: 0.8, step: 0.01, unit: "×", default: 0.6, about: "A blob's mean radius over its level's spacing: larger, the heaps merge. Illustrative." },
   { key: "heapVary", label: "heaps: radius spread", min: 0, max: 0.8, step: 0.01, unit: "", default: 0.6, about: "The spread of the blobs' radii about the mean (each between 1 minus and 1 plus this of it). Illustrative." },
   { key: "heapDrop", label: "heaps: missing share", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.8, about: "How many blobs are absent: a blob whose own number times this is over the gathering's level there is not drawn. Illustrative." },
   { key: "heapCling", label: "heaps: lumps cling", min: 0.2, max: 4, step: 0.05, unit: "", default: 0.8, about: "How fast a finer lump shrinks away from the heaps (per its own spacing): higher, the lumps keep to the heaps' edges; lower, they reach into the dust. Illustrative." },
-  { key: "heapBase", label: "heaps: cover", min: 0.2, max: 1.2, step: 0.01, unit: "", default: 0.75, about: "The heaps' size outside a gathering and off a band (a share of their full radius): the ground's cover. Illustrative." },
+  { key: "heapBase", label: "heaps: cover", min: 0.2, max: 1.2, step: 0.01, unit: "", default: 0.42, about: "The heaps' size outside a gathering and off a band (a share of their full radius): the ground's cover. Illustrative." },
   { key: "heapGather", label: "heaps: gathered", min: 0, max: 0.8, step: 0.01, unit: "", default: 0.4, about: "What a gathering adds to the heaps' size at its middle. Illustrative." },
   { key: "heapBand", label: "heaps: fewer on a band", min: 0, max: 1, step: 0.01, unit: "", default: 0.4, about: "What a dust band's crest takes off the heaps' size: sparse heaps in wide dust inside a band, dense heaps between the bands. Illustrative." },
   { key: "heapSoft", label: "heaps: gathering edge", min: 0.05, max: 0.5, step: 0.01, unit: "×", default: 0.2, about: "How soft a gathering's edge is, over its size. Illustrative." },
@@ -47,9 +47,9 @@ export const HEAP_CONTROLS: IllControl[] = [
   { key: "heapLump", label: "heaps: lumps", min: 0, max: 2.5, step: 0.05, unit: "×", default: 1, about: "How much a heap's top swells in soft round lumps of its three sizes; 0 a flat top. Illustrative." },
   { key: "heapGlow", label: "heaps: gathering glow", min: 0, max: 4, step: 0.05, unit: "×", default: 1.1, about: "A soft glow of the whole gathering (over its level), under the heaps. Illustrative." },
   { key: "heapRich", label: "heaps: brighter gathered", min: 0, max: 2, step: 0.05, unit: "×", default: 1, about: "How much brighter a heap is in a gathering than outside one. Illustrative." },
-  { key: "heapLevel", label: "heaps: level", min: 0, max: 1, step: 0.01, unit: "", default: 0.3, about: "What is taken off the heaps' light so the disc keeps its mean brightness (the heaps' mean lift). Illustrative." },
-  { key: "heapWhite", label: "heaps: white tops", min: 0, max: 1, step: 0.01, unit: "", default: 0.3, about: "How far a heap's lit top goes from the disc's own colour toward a blue-white. Colour for appearance." },
-  { key: "heapFrom", label: "heaps: from", min: 0, max: 6, step: 0.05, unit: "kpc", default: 0.7, about: "The radius the heaps are full from (none inside half of it): a smooth nucleus. Illustrative." },
+  { key: "heapLevel", label: "heaps: level", min: 0, max: 1, step: 0.01, unit: "", default: 0.2, about: "What is taken off the heaps' light so the disc keeps its mean brightness (the heaps' mean lift). Illustrative." },
+  { key: "heapWhite", label: "heaps: white tops", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "How far a heap's lit top goes from the disc's own colour toward a blue-white. Colour for appearance." },
+  { key: "heapFrom", label: "heaps: from", min: 0, max: 6, step: 0.05, unit: "kpc", default: 1.5, about: "The radius the heaps are full from (none inside half of it): a smooth nucleus. Illustrative." },
   { key: "heapTo", label: "heaps: to", min: 3, max: 14, step: 0.1, unit: "kpc", default: 10, about: "The radius the heaps are gone by (fading over its outer third). Illustrative." },
   { key: "heapLimit", label: "heaps: finest drawn", min: 0.5, max: 8, step: 0.1, unit: "px", default: 2.5, about: "A level whose spacing is under this many pixels is not drawn (fading in over the next factor of two): no sub-pixel sand at the full frame. Illustrative." },
 ];
@@ -135,33 +135,32 @@ export const HEAP_GLSL = /* glsl */ `
     float c0 = illFlocHpA.y;
     float c1 = c0 * illFlocHpA.z;
     float c2 = c1 * illFlocHpA.z;
-    float c3 = c2 * illFlocHpA.z;
     float lim = illFlocHpF.y * px;
     // The gatherings' level (never drawn): where heaps stand large and close; a band takes its cut off.
     float s0 = illFlocHpLevel(xy, t, c0, S, 3.1 + sk, 1.0).x;
     float m0 = 1.0 / (1.0 + exp(clamp(s0 / (illFlocHpC.w * c0), -30.0, 30.0)));
     float m = clamp(illFlocHpC.x + illFlocHpC.y * m0 - illFlocHpC.z * dense, 0.0, 1.3);
-    // The heaps, then the two sizes of lumps clinging to the union so far; a level under the view's limit is left
-    // out (its blobs would be sand).
+    // The heaps, then three sizes of lumps, each clinging to the union so far; a level under the view's limit is
+    // left out (its blobs would be sand): the full frame draws the heaps and their first lumps, a close stand all.
     float v1 = smoothstep(1.0, 2.0, c1 / lim);
-    float v2 = smoothstep(1.0, 2.0, c2 / lim);
-    float v3 = smoothstep(1.0, 2.0, c3 / lim);
     vec2 l1 = v1 > 0.0 ? illFlocHpLevel(xy + vec2(3.7, 1.9), t, c1, S, 14.3 + sk, m) : vec2(1e3, 0.0);
     float u = l1.x;
-    vec2 l2 = vec2(1e3, 0.0);
-    if (v2 > 0.0) {
-      l2 = illFlocHpLevel(xy + vec2(7.4, 3.8), t, c2, 1.0 + 0.5 * (S - 1.0), 25.5 + sk, v2 * clamp(1.0 - illFlocHpB.w * max(u, 0.0) / c2, 0.0, 1.0));
-      u = illFlocHpMin(u, l2.x, 0.15 * c2);
+    float lump = l1.y - 0.5;
+    float c = c2;
+    for (int i = 0; i < 3; i++) {
+      float vi = smoothstep(1.0, 2.0, c / lim);
+      if (vi > 0.0) {
+        float fi = float(i);
+        vec2 li = illFlocHpLevel(xy + vec2(7.4 + 3.7 * fi, 3.8 + 1.9 * fi), t, c, i == 0 ? 1.0 + 0.5 * (S - 1.0) : 1.0, 25.5 + 11.2 * fi + sk, vi * clamp(1.0 - illFlocHpB.w * max(u, 0.0) / c, 0.0, 1.0));
+        u = illFlocHpMin(u, li.x, 0.15 * c);
+        lump += (0.8 - 0.15 * fi) * vi * (li.y - 0.4 + 0.05 * fi);
+      }
+      c *= illFlocHpA.z;
     }
-    vec2 l3 = vec2(1e3, 0.0);
-    if (v3 > 0.0) {
-      l3 = illFlocHpLevel(xy + vec2(11.1, 5.7), t, c3, 1.0, 36.7 + sk, v3 * clamp(1.0 - illFlocHpB.w * max(u, 0.0) / c3, 0.0, 1.0));
-      u = illFlocHpMin(u, l3.x, 0.15 * c3);
-    }
+    lump *= illFlocHpD.w;
     // The body: a shoulder from the union's edge inward (never thinner than a pixel), flat inside; its top's lumps.
     float h = max(-u, 0.0) / max(illFlocHpD.z * c2, px);
     float body = (1.0 - exp(-h * h)) * v1;
-    float lump = illFlocHpD.w * ((l1.y - 0.5) + 0.8 * v2 * (l2.y - 0.4) + 0.6 * v3 * (l3.y - 0.3));
     float top = body * max(1.0 + lump, 0.0) * (0.4 + illFlocHpE.w * m);
     float light = illFlocHpE.z * (m - illFlocHpC.x) + top;
     float lit = max(1.0 + illFlocHpA.x * amt * (light - illFlocHpF.x), 0.1);
