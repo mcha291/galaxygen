@@ -938,6 +938,18 @@ export const arms: IllFeature = {
       key: "reachfrom", label: "reach from", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 6 },
       about: "The radius the reach (above) starts at, kpc. Illustrative (S116).",
     },
+    {
+      key: "outertint", label: "outer disc grey-lavender", min: 0, max: 1.5, step: 0.01, unit: "", default: 0,
+      about: "The disc's starlight tinted toward a greyer lavender (less blue, a little warmer) by this share, rising smoothly from the radius below to the one after, so the outer haze and arms are not a saturated blue; 0 none. Illustrative (S118).",
+    },
+    {
+      key: "outertintfrom", label: "outer tint from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8,
+      about: "Where the outer tint (above) begins, kpc. Illustrative (S118).",
+    },
+    {
+      key: "outertintto", label: "outer tint full at", min: 1, max: 30, step: 0.1, unit: "kpc", default: 16,
+      about: "Where the outer tint (above) is full, kpc. Illustrative (S118).",
+    },
   ],
   arrays: ARMS_ARRAYS,
   // The shared map's B is sqrt(share), its A the share's ring mean over illArmsMeanMax (armsField.ts armPlanes); the
@@ -1102,8 +1114,14 @@ export const arms: IllFeature = {
     ivec2 q = ivec2(i);
     return mix(mix(illArmsCloudHash(q), illArmsCloudHash(q + ivec2(1, 0)), u.x), mix(illArmsCloudHash(q + ivec2(0, 1)), illArmsCloudHash(q + ivec2(1, 1)), u.x), u.y);
   }
+  // S118 (B): the outer tint - illArmsOuterTint its colour at the share (unit mean); illArmsOuterAt x where it begins,
+  // y where it is full (kpc), z 1 when on.
+  uniform vec3 illArmsOuterTint;
+  uniform vec3 illArmsOuterAt;
   vec3 illArmsReachMul(vec2 rp) {
-    return illArmsReach.x > 0.0 && rp.x > illArmsReach.y ? vec3(pow(rp.x / illArmsReach.y, illArmsReach.x)) : vec3(1.0);
+    vec3 m = illArmsReach.x > 0.0 && rp.x > illArmsReach.y ? vec3(pow(rp.x / illArmsReach.y, illArmsReach.x)) : vec3(1.0);
+    if (illArmsOuterAt.z > 0.5) m *= mix(vec3(1.0), illArmsOuterTint, smoothstep(illArmsOuterAt.x, illArmsOuterAt.y, rp.x));
+    return m;
   }
   // (The cloudlets are the veil's: read once per ray where it crosses the midplane, so a puff is a crisp shape seen
   // face-on - as a light multiplier at every sub-step of the disc's thickness an oblique ray smeared it into streaks.)
@@ -1408,6 +1426,21 @@ export function cloudUniforms(p: IllParams) {
     illArmsCloudBar: [Math.min(1, Math.max(0, p.cloudbar ?? 0)), Math.max(0.1, p.cloudbarreach ?? 1.5)] as [number, number],
     illArmsCloudOut: [Math.max(0, p.cloudfray ?? 0), Math.min(1, Math.max(0, p.cloudsoft ?? 0)), Math.min(1, Math.max(0, p.cloudfall ?? 0)), Math.max(0, p.cloudout ?? 0)] as [number, number, number, number],
     illArmsReach: [Math.max(0, p.reach ?? 0), Math.max(0.5, p.reachfrom ?? 4)] as [number, number],
+    ...outerTintUniforms(p),
+  };
+}
+
+/** S118 (B): the outer disc's grey-lavender at full share (unit mean): the blue let down, the red raised a little. */
+export const OUTER_GREY: readonly [number, number, number] = [1.12, 1.0, 0.88];
+
+/** S118 (B): the outer tint's uniforms (illArmsReachMul): off (w 0) at share 0, so the default draws as before. */
+export function outerTintUniforms(p: IllParams) {
+  const share = Math.max(0, p.outertint ?? 0);
+  const from = Math.max(0, p.outertintfrom ?? 8);
+  const to = Math.max(from + 0.1, p.outertintto ?? 16);
+  return {
+    illArmsOuterTint: tint(OUTER_GREY, share),
+    illArmsOuterAt: [from, to, share > 0 ? 1 : 0] as [number, number, number],
   };
 }
 
