@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, STEADY_MS, released, steadied } from "./frameHold";
+import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, STEADY_MS, holdLeft, released, steadied } from "./frameHold";
 
 // S117 (D): the copy of the last frame held over a remount goes at the new canvas's first fair frame, or after the hold.
 describe("the held frame (S117)", () => {
@@ -17,6 +17,12 @@ describe("the held frame (S117)", () => {
   it("goes after the hold whatever is drawn", () => {
     expect(released(held, 0, 1000 + HOLD_MS)).toBe(true);
     expect(released(held, null, 1000 + HOLD_MS)).toBe(true);
+  });
+  // S118 review: the hold's clock (GalaxyView), for a canvas that draws no frame to release it (its context lost).
+  it("has the hold's time left on a clock, 0 once it is over", () => {
+    expect(holdLeft(held, 1000)).toBe(HOLD_MS);
+    expect(holdLeft(held, 1000 + HOLD_MS / 2)).toBe(HOLD_MS / 2);
+    expect(holdLeft(held, 1000 + 2 * HOLD_MS)).toBe(0);
   });
   // S117 review: a new look far darker than the old (physical at exposure -2) goes once its light is lit and steady.
   it("counts the frames whose light is lit and steady, and starts again on a change, a blank or an unread frame", () => {

@@ -28,7 +28,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { type CaptureCamera, DEFAULT_FOV, type LensCamera, isLens, lensScale, orbitPosition, standOf } from "./capture";
 import { CONTEXT_LOST_WORDS, type ContextState, contextWatch, useContextState } from "./contextLoss";
 import { type NoiseProbeKind, type NoiseProbeRow, type NoiseProbeTables, runNoiseProbe } from "./noiseProbe";
-import { type FrameKeep, FrameKeeper, HeldFrame, lightOf } from "./frameHold";
+import { type FrameKeep, FrameKeeper, HeldFrame, holdLeft, lightOf } from "./frameHold";
 import { extent } from "./positions";
 import { screenRings } from "./ringProfile";
 import { POINTS_ORDER_WITHOUT_REGION, type PointsRegionUniforms, REGION_ORDER, REGION_TRANSMISSION_KEY, patchPointsForRegion } from "./region";
@@ -172,6 +172,17 @@ export function GalaxyView({
     keep.current.held = image && light !== null && light > 0 ? { image, light, at: performance.now() } : null;
   }
   const held = keep.current.held;
+  // S118 review: the hold's end on a clock too - FrameKeeper releases it from the new canvas's frames, and a canvas that
+  // draws none (its context lost, frameloop "never") would leave the old frame over the view for good.
+  useEffect(() => {
+    if (!held) return;
+    const id = window.setTimeout(() => {
+      if (keep.current.held !== held) return;
+      keep.current.held = null;
+      setHeldTurn((n) => n + 1);
+    }, holdLeft(held, performance.now()));
+    return () => window.clearTimeout(id);
+  }, [held]);
 
   return (
     <div className={styles.view}>
