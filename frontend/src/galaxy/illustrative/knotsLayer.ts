@@ -431,7 +431,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
     params.minStrength, params.patchPow, params.complexes, params.complexGain,
     params.spurCrest, params.complexMembers, params.complexSpread, params.satellites, params.halo, params.haloSize,
     params.groups, params.groupLength, params.sat, params.tipPoints, params.tipGain, params.tipSpread, params.haze, params.hazeSize, params.hazeFrom,
-    params.innerGroups, params.innerGroupsR, params.innerKeep,
+    params.innerGroups, params.innerGroupsR, params.innerKeep, params.spurRegions,
   ];
   // S115 (B): the lanes' current shape, for the regions set on the lane's own line (knots.onLane; null: not asked,
   // or the lanes are not on the skeleton). Its key moves the placement when a value of the lane's line moves.
