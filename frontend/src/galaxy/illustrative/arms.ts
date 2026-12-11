@@ -400,7 +400,7 @@ export const arms: IllFeature = {
       about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
     },
     {
-      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 80 },
+      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40 },
       about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
     },
     {
