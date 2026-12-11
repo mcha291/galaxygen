@@ -106,6 +106,27 @@ describe("the sharp sparks (S112)", () => {
     expect(nearest(s)).toBeLessThan(0.5 * nearest(placeSparks(PLACE, null)));
   });
 
+  it("form knots (S118): every member off the bands, a steep law inside a group, lone singles faint", () => {
+    const knot = { ...PLACE, count: 400, inner: 0, group: 6, groupSize: 0.3, rank: 1.4, groupSpread: 0.6 };
+    // A band where |y| < 0.5: no member lands on it, though the groups are wide.
+    const keep = (_x: number, y: number) => (Math.abs(y) < 0.5 ? 0 : 1);
+    const s = placeSparks(knot, null, keep);
+    expect(s.x.length).toBeGreaterThan(300);
+    for (const y of s.y) expect(Math.abs(y)).toBeGreaterThanOrEqual(0.5);
+    // Without the keep, members do land there (the groups straddle it).
+    const free = placeSparks(knot, null);
+    expect(Array.from(free.y).some((y) => Math.abs(y) < 0.5)).toBe(true);
+    // The steep law: the brightest over the median far above the independent draws'.
+    const spread = (w: Float32Array) => {
+      const a = Array.from(w).sort((p, q) => p - q);
+      return a[Math.floor(0.97 * a.length)] / a[a.length >> 1];
+    };
+    expect(spread(placeSparks(knot, null).weight)).toBeGreaterThan(spread(placeSparks({ ...knot, rank: 0 }, null).weight));
+    // Lone singles: never brighter than twice the faintest.
+    const lone = placeSparks({ ...knot, singles: 1 }, () => 1);
+    for (const w of lone.weight) expect(w).toBeLessThanOrEqual(2);
+  });
+
   it("carry their light, blue-white with a share warm, times the fall-off", () => {
     const s = { x: new Float32Array([1, 2, 3, 4]), y: new Float32Array(4), weight: new Float32Array([1, 2, 3, 4]) };
     const allBlue = sparkFlux(s, 10, 0, 11, () => 1);
