@@ -592,6 +592,10 @@ export const arms: IllFeature = {
       about: "The share of the wrap above that the lesser arms (laid evenly between the majors, skeleven) follow: 1 they wind with the majors (the inner pattern twisted whole, the lessers crowded against the majors round the bar and spread where they open); 0 they keep their places and only the majors wrap. Illustrative (S116).",
     },
     {
+      key: "skelwrapkeep", label: "wrap kept outward", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      about: "The share of the wrap's extra winding NOT undone beyond its radius: 0 the arms beyond as without it; 1 the whole pattern beyond turned by the wrap (no steep opening after it) - at half a turn a two-armed skeleton falls back on itself, the two majors' places swapped. Illustrative (S116).",
+    },
+    {
       key: "skelpatch", label: "patchy arms", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.85},
       about: "Each arm's glow and grain modulated along it by a fixed noise of the viewer's own (the wavelength below): bright clumps and thin stretches; 0 an even arm. Illustrative (S107).",
     },
