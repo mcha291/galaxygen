@@ -268,7 +268,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.45, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.52, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -736,7 +736,7 @@ export const arms: IllFeature = {
       about: "The ellipse of the bar light and cream, as a multiple of the published bar (the light and cream falling from the centre as exp(-1.6 e^2), e the ellipse radius in its units: a fifth at its edge). Illustrative (S105).",
     },
     {
-      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5, ngc_4414: 0 },
+      key: "bardim", label: "around the bar", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.35, ngc_4414: 0 },
       about: "The inner disc's starlight about the bar (inside 1.6 of its scaled half-length, outside its ellipse) dimmed by this share, so the bar stands on a darker ground; 0 none. Illustrative (S105).",
     },
     {
@@ -776,7 +776,7 @@ export const arms: IllFeature = {
       about: "The added bar's outline as a superellipse of this exponent: 2 an ellipse, below it a lens with pointed ends, 1 a diamond. Illustrative (S112).",
     },
     {
-      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 8 },
+      key: "baraddsharp", label: "added bar's edge", min: 0.6, max: 8, step: 0.05, unit: "", default: 2, perTemplate: { milky_way: 5 },
       about: "The added bar's light across its outline as exp(-1.6 e^this), e the outline's radius in its units: 2 a soft gaussian, higher a flatter body with a sharper edge. Illustrative (S112).",
     },
     {
@@ -784,7 +784,7 @@ export const arms: IllFeature = {
       about: "Above 0, the added bar's light ACROSS it falls as exp(-1.6 d^this), d the distance from its axis over the outline's own half-width there, while along its axis it keeps the edge power above (a flat top to its ends): 2 soft gaussian flanks, higher firmer; 0 one power of the outline's radius for both (at 8 a body cut off along its outline: a hard straight flank). Illustrative (S113).",
     },
     {
-      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.3 },
+      key: "baraddtip", label: "added bar's tip width", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.6 },
       about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {
