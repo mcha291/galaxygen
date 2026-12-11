@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DRAWN_SHARE, HOLD_MS, released } from "./frameHold";
+import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, released, steadied } from "./frameHold";
 
 // S117 (D): the copy of the last frame held over a remount goes at the new canvas's first fair frame, or after the hold.
 describe("the held frame (S117)", () => {
@@ -17,5 +17,22 @@ describe("the held frame (S117)", () => {
   it("goes after the hold whatever is drawn", () => {
     expect(released(held, 0, 1000 + HOLD_MS)).toBe(true);
     expect(released(held, null, 1000 + HOLD_MS)).toBe(true);
+  });
+  // S117 review: a new look far darker than the old (physical at exposure -2) goes once its light is lit and steady.
+  it("counts the frames whose light is lit and steady, and starts again on a change, a blank or an unread frame", () => {
+    const run = (reads: (number | null)[]) => {
+      let n = 0;
+      let last: number | null = null;
+      for (const l of reads) {
+        n = steadied(n, last, l);
+        last = l;
+      }
+      return n;
+    };
+    expect(run(Array(STEADY_FRAMES + 1).fill(12))).toBe(STEADY_FRAMES);
+    expect(run(Array(STEADY_FRAMES + 1).fill(0))).toBe(0);
+    expect(run([12, 12, 12, null, 12, 12])).toBe(1);
+    expect(run([5, 8, 12, 12.05, 12])).toBe(2);
+    expect(run([12, 12, 20])).toBe(0);
   });
 });

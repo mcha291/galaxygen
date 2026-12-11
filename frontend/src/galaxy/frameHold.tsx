@@ -45,10 +45,25 @@ export function lightOf(source: CanvasImageSource, width: number, height: number
   return sum / (3 * SAMPLE * SAMPLE);
 }
 
+/**
+ * S117 review: how many frames running the new canvas's light, lit and unchanged (within STEADY_TOL of the last read),
+ * counts as drawn whatever its share of the copy's - a look much darker than the old one (the physical look at
+ * exposure -2 after the illustrative: about a fifth of its light) was drawn in half a second and held under the old
+ * copy for the whole HOLD_MS, read back every frame.
+ */
+export const STEADY_FRAMES = 8;
+const STEADY_TOL = 0.01;
+
 /** Whether the held copy can go: the new frame's light a fair share of the copy's, or the hold over. */
 export function released(held: { light: number; at: number }, light: number | null, now: number): boolean {
   if (now - held.at >= HOLD_MS) return true;
   return light !== null && light >= DRAWN_SHARE * held.light;
+}
+
+/** The count of frames running whose light is lit and steady, after a read of `light` (the last read `last`). */
+export function steadied(count: number, last: number | null, light: number | null): number {
+  if (light === null || last === null || !(light > 0)) return 0;
+  return Math.abs(light - last) <= STEADY_TOL * Math.max(light, last) ? count + 1 : 0;
 }
 
 /**
@@ -64,6 +79,8 @@ export function FrameKeeper({ keep, onRelease }: { keep: { current: FrameKeep };
     let copy: HTMLCanvasElement | null = null;
     let frame = 0;
     let waiting = k.held !== null;
+    let last: number | null = null;
+    let steady = 0;
     const grab = () => copy;
     k.grab = grab;
     const stop = addAfterEffect(() => {
@@ -71,9 +88,14 @@ export function FrameKeeper({ keep, onRelease }: { keep: { current: FrameKeep };
       if (waiting) {
         const held = k.held;
         if (!held) waiting = false;
-        else if (released(held, lightOf(canvas, canvas.width, canvas.height), performance.now())) {
-          waiting = false;
-          release.current();
+        else {
+          const light = lightOf(canvas, canvas.width, canvas.height);
+          steady = steadied(steady, last, light);
+          last = light;
+          if (steady >= STEADY_FRAMES || released(held, light, performance.now())) {
+            waiting = false;
+            release.current();
+          }
         }
       }
       frame += 1;
