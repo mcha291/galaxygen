@@ -22,7 +22,8 @@ export function placeBrights(sk: Skeleton | null, p: IllParams, skelSeed: number
   const from = Math.max(0, p.from ?? 3);
   const to = Math.max(from + 0.1, p.to ?? 14);
   const seed = (flocKey(Math.round(skelSeed), 23, Math.round(p.seed ?? 1), 0) % 1000003) + 1;
-  const hearts0 = (p.heart ?? 0) > 0;
+  const hearts0 = (p.heart ?? 0) > 0 || (p.minStrength ?? 0) > 0;
+  const minStrength = Math.max(0, p.minStrength ?? 0);
   const cand = sampleRidges(sk, count * (hearts0 ? 20 : 6), seed, Math.max(0, p.spread ?? 0.4));
   const radius = new Float32Array(count);
   const azimuth = new Float32Array(count);
@@ -58,6 +59,8 @@ export function placeBrights(sk: Skeleton | null, p: IllParams, skelSeed: number
   for (let i = 0; i < cand.radius.length && k < count; i += 1) {
     const r = cand.radius[i];
     if (r < from || r > to) continue;
+    // S118 (C): none where the ridge has faded (an arm's end: no bright star past the ribbon's light).
+    if (minStrength > 0 && cand.strength[i] < minStrength) continue;
     let clump = 1;
     if (hearts) {
       clump = Math.max(0, Math.min(1, ridgeAt(sk, r, cand.azimuth[i]).patch ?? 1));
@@ -97,6 +100,7 @@ export const brights: IllFeature = {
     { key: "core", label: "bright star core", min: 0.2, max: 3, step: 0.05, unit: "px", default: 0.6, about: "A star's core, its gaussian radius in pixels of a 1024 px frame. (S113) Illustrative." },
     { key: "veil", label: "bright stars under the ink", min: 0, max: 2, step: 0.01, unit: "", default: 0.5, about: "The share of the layer's ink veil a star takes at its own place (dimmed, not reddened: its mean). (S113) Illustrative." },
     { key: "fade", label: "bright stars edge-on fade", min: 1, max: 8, step: 0.1, unit: "", default: 4, about: "The grazing handover's weight on them taken to this power: gone well before edge-on. (S113) Illustrative." },
+    { key: "minStrength", label: "bright stars' least ridge", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "No star on the ridges where the ridge's strength is under this (a faded arm end, past the ribbon's light); 0 anywhere on a ridge, as before. (S118) Illustrative." },
     { key: "heart", label: "bright stars in the hearts", min: 0, max: 8, step: 0.1, unit: "power", default: 0, about: "Each star kept with the ribbon's clumps at its place (the arm's clump and mottle, 1 in a bright heart) to this power: the stars gather in the ribbons' bright hearts; 0 anywhere along the ridge, as before. (S118) Illustrative." },
     { key: "lean", label: "brightest in the hearts", min: 0, max: 20, step: 0.1, unit: "", default: 0, about: "A star's brightness draw leaned to the clump at its place: the brightest sit in the hearts; 0 none, as before. (S118) Illustrative." },
     { key: "field", label: "bright stars over the disc", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The share of the stars laid over the whole disc between from and to (area density falling as exp(-R / scale)), not on the ridges: varied sharp points between the arms; 0 all on the ridges, as before. (S118) Illustrative." },
