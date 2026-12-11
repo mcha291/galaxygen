@@ -166,6 +166,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.9, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
   { key: "tatterStretch", label: "tatter: drawn out", min: 1, max: 8, step: 0.1, unit: "x", default: 1, about: "The tatter's patches this many times longer along the arc than across it (the arms run nearly round): wisps along the lane, not round spots; 1 round. Illustrative (S118)." },
   { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.25, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
+  { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 

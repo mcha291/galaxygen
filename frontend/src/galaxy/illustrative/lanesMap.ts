@@ -372,13 +372,15 @@ export interface LaneShape {
   weaveKnot?: number;
   /** S117 (B): the share of the filaments that branch from the main strand (the rest lie free across the belt). */
   weaveBranch?: number;
+  /** S118 (A): the spots along every line (strands, branches) this many times as far apart as the thinnest spot's standard deviation; absent or 1 as before (1.5 sums to the same lane within 0.1 %, in two thirds of the spots). */
+  stepScale?: number;
 }
 
 export const SHAPE_KEYS: readonly (keyof LaneShape)[] = [
   "offset", "width", "strands", "spread", "wiggle", "wiggleLength", "braidLength", "gaps", "gapLength", "clump", "envelope", "followGas", "taper",
   "innerRadius", "outerRadius", "featherSpacing", "featherLength", "featherPitch", "featherDepth", "fray", "barDepth", "barOffset", "barWidth", "barCurve", "barReach", "seed", "trace", "skeleton", "barCurl",
   "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn", "gapSoft", "skelTaper", "barBreaks",
-  "weave", "weaveSpacing", "weaveLength", "weaveSpread", "weaveInner", "weaveCover", "weaveKnot", "weaveBranch",
+  "weave", "weaveSpacing", "weaveLength", "weaveSpread", "weaveInner", "weaveCover", "weaveKnot", "weaveBranch", "stepScale",
 ];
 
 /** What the map is drawn from: the ridges, the gas contrast to weigh them by, and the bar. */
@@ -658,7 +660,9 @@ function line(raster: Raster, n: number, at: (i: number, out: Float64Array) => v
 /** The step along a line of spots, kpc: the thinnest standard deviation drawn (spots a sigma apart sum to a line even to 1e-8), at most 30 pc so a wiggle is followed. */
 const stepFor = (sigmaKpc: number): number => Math.min(0.03, Math.max(0.006, sigmaKpc));
 /** The step along an arm's ridge: a strand thins to 0.8 exp(-0.7 clump) of the width's standard deviation. */
-export const ridgeStep = (shape: LaneShape): number => stepFor(sigmaOf(shape.width * 1e-3) * 0.8 * Math.exp(-0.7 * shape.clump));
+export const ridgeStep = (shape: LaneShape): number => stepFor(sigmaOf(shape.width * 1e-3) * 0.8 * Math.exp(-0.7 * shape.clump) * stepScaleOf(shape));
+/** S118 (A): the spots' spacing scale (LaneShape.stepScale), at least 1. */
+const stepScaleOf = (shape: LaneShape): number => Math.max(1, shape.stepScale ?? 1);
 
 /** How far each chain's depth follows the gas: per ridge point a factor in [1 - followGas, 1]. */
 function gasWeights(ridges: readonly Ridge[], g: LaneGeometry, followGas: number): Float32Array[] {
@@ -887,7 +891,7 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
   if (featherSpacing > 0 && shape.featherLength > 0 && shape.featherDepth > 0) {
     const count = Math.floor(ridge.length / featherSpacing);
     const key = laneKey(shape.seed, ridge.chain, 0, 5);
-    const step = stepFor(0.35 * sigma0);
+    const step = stepFor(0.35 * sigma0 * stepScaleOf(shape));
     for (let f = 0; f < count; f += 1) {
       const s0 = (f + laneRandom(key, 4 * f)) * featherSpacing;
       let i0 = Math.min(ridge.n - 1, Math.round((s0 / ridge.length) * (ridge.n - 1)));
@@ -921,7 +925,7 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
     const count = Math.floor(ridge.length / spacing);
     const key = laneKey(shape.seed, ridge.chain, 0, 9);
     const thin = 0.45 * sigma0;
-    const step = stepFor(0.6 * thin);
+    const step = stepFor(0.6 * thin * stepScaleOf(shape));
     for (let f = 0; f < count; f += 1) {
       const s0 = (f + laneRandom(key, 5 * f)) * spacing;
       const i0 = Math.min(ridge.n - 1, Math.round((s0 / ridge.length) * (ridge.n - 1)));
@@ -1033,7 +1037,7 @@ function drawBar(raster: Raster, bar: NonNullable<LaneGeometry["bar"]>, shape: L
 }
 
 /** The band mask's lattice step, texels (buildLaneMap). */
-const MASK_STEP = 4;
+const MASK_STEP = 6;
 /** A shape under which a texel's byte is 0 (255 sqrt(v / shapeMax) under a half). */
 const FAINT = LANE_MAP.shapeMax * (0.5 / 255) ** 2;
 
@@ -1058,7 +1062,7 @@ export function buildLaneMap(g: LaneGeometry, shape: LaneShape, rings: number = 
   ridges.forEach((ridge, k) => drawChain(raster, ridge, weights[k], shape));
   if (g.bandMask) {
     // S113 (B): the arms' lanes kept to their arms' band (the bar's, drawn next, are not cut).
-    // S118 (A): the mask read on a coarse lattice (every MASK_STEP rings and sectors: 60 pc by 0.4 degree, far finer
+    // S118 (A): the mask read on a coarse lattice (every MASK_STEP rings and sectors: 90 pc by 0.6 degree, far finer
     // than an arm's band, whose cut runs over hundreds of pc), each node once and only where ink is near, and
     // interpolated between - it was read at every inked texel (a nearest-ridge search each: most of the plane's time).
     // A texel too faint to show in a byte is cleared.

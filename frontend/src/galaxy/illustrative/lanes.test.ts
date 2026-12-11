@@ -428,8 +428,8 @@ describe("the band mask on its coarse lattice (S118, A)", () => {
       for (let i = 0; i < 300; i += 1) {
         const r = (i + 0.5) * dR;
         const o = j * 300 + i;
-        if (r < 5.1) expect(ramp.data[o]).toBe(0);
-        if (r > 7 && r < 29) expect(Math.abs(ramp.data[o] - a.data[o])).toBeLessThanOrEqual(1);
+        if (r < 4.8) expect(ramp.data[o]).toBe(0);
+        if (r > 7.2 && r < 29) expect(Math.abs(ramp.data[o] - a.data[o])).toBeLessThanOrEqual(1);
       }
     }
   }, 30_000);
