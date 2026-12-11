@@ -336,6 +336,10 @@ const CONTROLS: readonly IllControl[] = [
   { key: "sparkTint", label: "sharp sparks tinted by the ink", min: 0, max: 1, step: 0.01, unit: "", default: 1, perTemplate: { ngc_4414: 0.3 }, about: "The share of the ink veil's colour a sharp spark takes (with the share above): 1 reddened as the field there, 0 only dimmed by the veil's mean, its own blue-white kept. (S113) Illustrative." },
   { key: "sparkFade", label: "sharp sparks edge-on fade", min: 1, max: 8, step: 0.1, unit: "", default: 1, perTemplate: { ngc_4414: 1 }, about: "The grazing handover's weight on the sharp sparks taken to this power: 1 they fade with the field, more and they are gone well before the plane is edge-on (the 88 degree stand). (S113) Illustrative." },
   { key: "sparkOffBands", label: "sharp sparks off the dust bands", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { ngc_4414: 0.6 }, about: "How far the sharp sparks keep off the broad dust bands (flocArcs.ts, read in JavaScript at their place): 1 none on a band's body or its margin, 0 placed as the clouds say. (S117) Illustrative." },
+  { key: "sparkBandMargin", label: "sharp sparks: band margin", min: 0.5, max: 3, step: 0.05, unit: "", default: 1.1, about: "How far from a dust band's middle the sharp sparks are kept, in the band's half-widths (its ragged edge reaches about 2): every member of a group is placed outside it. (S118) Illustrative." },
+  { key: "sparkSingles", label: "sharp sparks: lone singles", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The share of the sharp sparks' draws that are lone faint singles spread evenly over the disc (not on the star clouds); 0 none. (S118) Illustrative." },
+  { key: "sparkRank", label: "sharp sparks: steepness in a knot", min: 0, max: 3, step: 0.05, unit: "", default: 0, about: "A group's brightness law: its m-th brightest member at the brightest's light over (m + 1) to this power, so a knot has one or two bright stars and fainter ones; 0 each member drawn alone. (S118) Illustrative." },
+  { key: "sparkGroupSpread", label: "sharp sparks: knot sizes vary", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, about: "How far the groups' radii differ (a lognormal's width): 0 all the group size, more tight knots beside loose ones. (S118) Illustrative." },
   { key: "sparkHug", label: "sharp sparks on the clouds", min: 0, max: 6, step: 0.05, unit: "", default: 1, perTemplate: { ngc_4414: 4 }, about: "How closely the sharp sparks follow the star clouds' density: 0 evenly over their zone, 1 by the density, more only on the richest clouds. (S112) Illustrative." },
   { key: "sparkLean", label: "bright sparks on rich clouds", min: 0, max: 20, step: 0.1, unit: "", default: 0, perTemplate: { ngc_4414: 0 }, about: "How strongly the brightest sharp sparks lean to the richest clouds; 0 brightness independent of place. (S112) Illustrative." },
   { key: "sparkWarm", label: "warm sharp sparks", min: 0, max: 1, step: 0.01, unit: "", default: 0.1, perTemplate: { ngc_4414: 0.1 }, about: "The share of the sharp sparks drawn as warm giants (orange-white); the rest blue-white young stars. (S112) Illustrative." },
@@ -498,9 +502,11 @@ export function sparkBandsOf(p: IllParams): { key: number[]; level: ((x: number,
   const sk = v("seed") === DEFAULTS.seed ? 0 : (37.17 * v("seed")) % 97;
   const sw = v("seed") === DEFAULTS.seed ? 0 : 137.508 * v("seed") * rad;
   const outer = Math.max(v("innerRadius") + 0.1, v("outerRadius"));
+  const margin = Math.max(0.1, v("sparkBandMargin"));
+  const nearAz = (v("nearAz") * Math.PI) / 180;
   return {
-    key: [off, sk, sw, outer, ...Object.values(u).flat()],
-    level: (x: number, y: number) => off * arcLevelAt(u, sk, sw, outer, x, y),
+    key: [off, sk, sw, outer, margin, nearAz, ...Object.values(u).flat()],
+    level: (x: number, y: number) => off * arcLevelAt(u, sk, sw, outer, x, y, margin, nearAz),
   };
 }
 

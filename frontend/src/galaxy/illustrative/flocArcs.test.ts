@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 
 import { floc } from "./floc";
-import { ARC_CONTROLS, ARC_GLSL, arcGN, arcHash, arcLevelAt, arcUniforms } from "./flocArcs";
+import { ARC_CONTROLS, ARC_GLSL, arcGN, arcHash, arcLevelAt, arcSetAt, arcUniforms } from "./flocArcs";
+import { GlslMini } from "./glslMini";
 import { sparkBandsOf } from "./floc";
 import { SHINE_GLSL } from "./flocShine";
 import { illDefaults, paramsOf } from "./index";
@@ -125,6 +126,40 @@ describe("the broad dust bands (S114, lane C)", () => {
     expect(off).toBeGreaterThan(20);
     expect(arcLevelAt(u, 0, 0, 10, 11, 0)).toBe(0);
     expect(arcLevelAt(arcUniforms(v({ sweep: 0 }), true), 0, 0, 10, 3, 0)).toBe(0);
+  });
+
+  it("its JavaScript twin is the shader's own formula (S118): the GLSL text run in JavaScript, bias and pieces alike", () => {
+    // The GLSL of the floc feature itself (its hash, gradient noise, line noise and illFlocArcSet) run by glslMini up
+    // to the band's early exit, against arcSetAt at the same places, for NGC 4414's bands and forks and a reroll.
+    const d = paramsOf(floc, illDefaults("ngc_4414"));
+    const vv = (p: Record<string, number>) => (k: string) => p[k] ?? (d as Record<string, number>)[k];
+    for (const [seedK, seedW, near] of [[0, 0, 0], [37.17 * 12 % 97, 137.508 * 12 * Math.PI / 180, 2.1]]) {
+      const u = arcUniforms(vv({ sweepBreak: 0 }), true);
+      const outer = 9.5;
+      const gl = new GlslMini(floc.glsl ?? "", {
+        ...u, illFlocRingA: [0, 0, 0, outer], illFlocRingB: [0, 0, 0, near], illFlocScC: [0, 0, seedK, seedW], illFlocBwA: [0, 0, 0, 1],
+      }, { illFlocPx: () => 0.001 });
+      expect(gl.has("illFlocArcSet")).toBe(true);
+      let compared = 0;
+      for (let i = 0; i < 300; i += 1) {
+        const r = 0.15 + 9.6 * ((i * 0.6180339887) % 1);
+        const phi = 2 * Math.PI * ((i * 0.7548776662) % 1);
+        for (const [n, tp, k] of [[u.illFlocAcA[1], u.illFlocAcA[2], 0], [u.illFlocAcH[3], u.illFlocAcI[0], 29]]) {
+          const g = gl.run("illFlocArcSet", [[r, phi], n, tp, k, 0], "if (piece <= 0.0 || s > reach)");
+          const j = arcSetAt(u, seedK, seedW, outer, r, phi, n, tp, k, near);
+          if (!g.locals) {
+            // The shader left early (outside the bands' reach): the twin has nothing there either.
+            expect(j.piece * j.amt).toBe(0);
+            continue;
+          }
+          compared += 1;
+          expect(j.amt).toBeCloseTo(g.locals.amt as number, 9);
+          expect(j.piece).toBeCloseTo(g.locals.piece as number, 9);
+          expect(j.s).toBeCloseTo(g.locals.s as number, 6);
+        }
+      }
+      expect(compared).toBeGreaterThan(300);
+    }
   });
 
   it("keeps the sharp sparks off the bands on NGC 4414 only (S117)", () => {

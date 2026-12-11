@@ -122,6 +122,13 @@ export interface SparkPlace {
   /** The members of a group, on average (1: single sparks), and a group's gaussian radius, kpc. */
   group?: number;
   groupSize?: number;
+  /** S118 (D): the share of the draws that are lone faint singles, placed evenly over the zone (not on the clouds). */
+  singles?: number;
+  /** S118 (D): the brightness law inside a group: member m (0 the brightest) at the top's light over (m + 1) to this
+   * power, the top raised by the group's members to it (0: each member its own draw, as S112). */
+  rank?: number;
+  /** S118 (D): how far the groups' radii differ: each group's radius the size above times e to this times a gaussian. */
+  groupSpread?: number;
 }
 
 const brightness = (u: number, slope: number, range: number) => Math.min(range, (1 - u) ** (-1 / Math.max(0.1, slope)));
@@ -132,7 +139,11 @@ const brightness = (u: number, slope: number, range: number) => Math.min(range, 
  * share `inner` over the disc inside `from`; each a weight of the clouds' brightness law, leaning to the richest clouds
  * by `lean`. Deterministic in the seed.
  */
-export function placeSparks(s: SparkPlace, density: ((x: number, y: number) => number) | null): { x: Float32Array; y: Float32Array; weight: Float32Array } {
+export function placeSparks(
+  s: SparkPlace,
+  density: ((x: number, y: number) => number) | null,
+  keep: ((x: number, y: number) => number) | null = null,
+): { x: Float32Array; y: Float32Array; weight: Float32Array } {
   const n = Math.max(0, Math.min(5000, Math.floor(s.count)));
   const x = new Float32Array(n);
   const y = new Float32Array(n);
@@ -143,41 +154,79 @@ export function placeSparks(s: SparkPlace, density: ((x: number, y: number) => n
   const from = Math.max(0.1, s.from);
   const to = Math.max(from + 0.1, s.to);
   const group = Math.max(1, s.group ?? 1);
-  const spread = Math.max(0, s.groupSize ?? 0);
+  const size = Math.max(0, s.groupSize ?? 0);
+  const singles = Math.min(1, Math.max(0, s.singles ?? 0));
+  const rank = Math.max(0, s.rank ?? 0);
+  const vary = Math.max(0, s.groupSpread ?? 0);
+  // S118 (D): `keep` (the dust bands' clearance, 1 off them) takes every member, not only a group's centre.
+  const kept = (px: number, py: number) => (keep ? Math.max(0, Math.min(1, keep(px, py))) : 1);
   let left = 0;
+  let members = 1;
+  let m = 0;
+  let top = 1;
   let gx = 0;
   let gy = 0;
   let gd = 1;
+  let spread = size;
+  let lone = false;
+  let out = 0;
   for (let i = 0; i < n; i += 1) {
     if (left <= 0) {
-      // A new group: its centre drawn in the zone by the clouds' density, its members' number geometric of mean `group`.
-      const inside = u() < s.inner;
-      const lo = inside ? Math.min(0.3 * from, 1) : from;
+      // A new group: its centre drawn in the zone by the clouds' density, its members' number geometric of mean `group`;
+      // a lone single (the share `singles`) evenly over the zone.
+      lone = singles > 0 && u() < singles;
+      const inside = !lone && u() < s.inner;
+      const lo = inside ? Math.min(0.3 * from, 1) : lone ? Math.min(0.3 * from, 1) : from;
       const hi = inside ? from : to;
       for (let tries = 0; tries < 400; tries += 1) {
         const r = Math.sqrt(lo * lo + (hi * hi - lo * lo) * u());
         const phi = 2 * Math.PI * u();
         gx = r * Math.cos(phi);
         gy = r * Math.sin(phi);
-        gd = density && s.hug > 0 ? Math.max(0, density(gx, gy)) : 1;
-        if (inside || u() < gd ** s.hug) break;
+        gd = density && s.hug > 0 && !lone ? Math.max(0, density(gx, gy)) : 1;
+        const k = kept(gx, gy);
+        if ((inside || lone ? 1 : gd ** s.hug) * k > u()) break;
       }
-      left = group > 1 ? 1 + Math.floor(Math.log(Math.max(1e-9, u())) / Math.log(1 - 1 / group)) : 1;
+      members = lone ? 1 : group > 1 ? 1 + Math.floor(Math.log(Math.max(1e-9, u())) / Math.log(1 - 1 / group)) : 1;
+      left = members;
+      m = 0;
+      spread = lone ? 0 : vary > 0 ? size * Math.exp(vary * Math.sqrt(-2 * Math.log(Math.max(1e-9, u()))) * Math.cos(2 * Math.PI * u())) : size;
+      // The group's brightest: one draw of the law, raised by its members to the rank (the faintest member about one draw).
+      if (rank > 0) {
+        const b = u();
+        top = brightness(1 - (1 - b) ** (1 + Math.max(0, s.lean) * Math.min(1, gd)), s.slope, s.range) * members ** rank;
+      }
     }
     left -= 1;
-    // A member: about the centre by a gaussian of `groupSize` kpc (Box-Muller).
-    const a = Math.sqrt(-2 * Math.log(Math.max(1e-9, u())));
-    const t = 2 * Math.PI * u();
-    const px = gx + spread * a * Math.cos(t);
-    const py = gy + spread * a * Math.sin(t);
+    // A member: about the centre by a gaussian of the group's radius (Box-Muller), redrawn while it falls on a band.
+    let px = gx;
+    let py = gy;
+    let ok = false;
+    for (let tries = 0; tries < 8 && !ok; tries += 1) {
+      const a = Math.sqrt(-2 * Math.log(Math.max(1e-9, u())));
+      const t = 2 * Math.PI * u();
+      px = gx + spread * a * Math.cos(t);
+      py = gy + spread * a * Math.sin(t);
+      ok = !keep || kept(px, py) > u();
+    }
     const d = gd;
-    x[i] = px;
-    y[i] = py;
-    // The lean: a brighter draw where the clouds are richer (the draw's tail raised by the density).
-    const b = u();
-    weight[i] = brightness(1 - (1 - b) ** (1 + Math.max(0, s.lean) * Math.min(1, d)), s.slope, s.range);
+    let w: number;
+    if (rank > 0) {
+      // A steep law inside the group: the m-th brightest at the top over (m + 1)^rank, each a little jittered.
+      w = Math.max(1, (top / (m + 1) ** rank) * (0.7 + 0.6 * u()));
+    } else {
+      // The lean: a brighter draw where the clouds are richer (the draw's tail raised by the density).
+      const b = u();
+      w = brightness(1 - (1 - b) ** (1 + Math.max(0, s.lean) * Math.min(1, d)), s.slope, s.range);
+    }
+    m += 1;
+    if (!ok) continue;
+    x[out] = px;
+    y[out] = py;
+    weight[out] = lone ? Math.min(w, 2) : w;
+    out += 1;
   }
-  return { x, y, weight };
+  return out === n ? { x, y, weight } : { x: x.slice(0, out), y: y.slice(0, out), weight: weight.slice(0, out) };
 }
 
 /** A blue-white young star's colour and a warm giant's, per channel at unit light (the clouds' laws' ends, brightened). */

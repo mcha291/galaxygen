@@ -134,13 +134,15 @@ const n1 = (t: number, row: number) => {
  * `s` (|offset| over the half-width; 0 on a band's middle) and the piece's presence there (0 a gap between pieces).
  * u: arcUniforms' values; sk, sw: floc's seed offsets (illFlocScC z, w); outer: the plane style's ring (illFlocRingA w).
  */
-export function arcSetAt(u: Record<string, number[]>, sk0: number, sw: number, outer: number, r0: number, phi: number, n: number, tp: number, k: number): { s: number; piece: number; amt: number } {
+export function arcSetAt(u: Record<string, number[]>, sk0: number, sw: number, outer: number, r0: number, phi: number, n: number, tp: number, k: number, nearAz?: number): { s: number; piece: number; amt: number } {
   const none = { s: 1e9, piece: 0, amt: 0 };
   const [A, B, D, E] = [u.illFlocAcA, u.illFlocAcB, u.illFlocAcD, u.illFlocAcE];
   if (A[0] <= 0 || r0 >= outer) return none;
   const r = Math.max(r0, 0.05);
-  const amt = smooth(0.5 * E[0], E[0], r) * (1 - smooth(0.67 * E[1], E[1], r));
+  let amt = smooth(0.5 * E[0], E[0], r) * (1 - smooth(0.67 * E[1], E[1], r));
   if (amt <= 0) return none;
+  // S118 (D): the near side's bias (illFlocRingB w, radians), as the GLSL has it; left out when not given.
+  if (nearAz !== undefined) amt *= Math.max(1 + D[2] * Math.cos(phi - nearAz), 0);
   const sk = sk0 + k;
   const x = r * Math.cos(phi) + sk;
   const y = r * Math.sin(phi) + 0.61 * sk;
@@ -166,14 +168,14 @@ export function arcSetAt(u: Record<string, number[]>, sk0: number, sw: number, o
  * The bands' level at face-on (x, y) kpc, in [0, 1]: 1 on a band's body out to `margin` half-widths, 0 from 0.7 more
  * (the ragged edge reaches about 2, a margin the gaps' noise does not cover); the bands and their forks (by the forks' share), as illFlocArcs draws them.
  */
-export function arcLevelAt(u: Record<string, number[]>, sk: number, sw: number, outer: number, x: number, y: number, margin = 1.1): number {
+export function arcLevelAt(u: Record<string, number[]>, sk: number, sw: number, outer: number, x: number, y: number, margin = 1.1, nearAz?: number): number {
   const r = Math.hypot(x, y);
   let phi = Math.atan2(y, x);
   if (phi < 0) phi += 2 * Math.PI;
   const one = (q: { s: number; piece: number; amt: number }) => q.piece * Math.min(1, q.amt) * (1 - smooth(margin, margin + 0.7, q.s));
-  let level = one(arcSetAt(u, sk, sw, outer, r, phi, u.illFlocAcA[1], u.illFlocAcA[2], 0));
+  let level = one(arcSetAt(u, sk, sw, outer, r, phi, u.illFlocAcA[1], u.illFlocAcA[2], 0, nearAz));
   const fork = u.illFlocAcH[2];
-  if (fork > 0) level = Math.max(level, Math.min(fork, 1) * one(arcSetAt(u, sk, sw, outer, r, phi, u.illFlocAcH[3], u.illFlocAcI[0], 29)));
+  if (fork > 0) level = Math.max(level, Math.min(fork, 1) * one(arcSetAt(u, sk, sw, outer, r, phi, u.illFlocAcH[3], u.illFlocAcI[0], 29, nearAz)));
   return level;
 }
 

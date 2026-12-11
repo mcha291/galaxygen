@@ -86,16 +86,19 @@ export default function CloudsLayer({ params, runtime, context, knotsGain, dust 
   // star's (L_sun times the knots' gain: the exposure), dimmed by the dust and the ink in front of them. Their colours:
   // blue-white, a share warm (sparkWarm), times the disc's fall-off (the points' share), times the faintest's light.
   const fallKey = JSON.stringify(sparkFallOf(params).key);
-  const place = { ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0, group: params.sparkGroup ?? 1, groupSize: params.sparkGroupSize ?? 0.1 };
-  // S117 (C): the sparks kept off the broad dust bands (their level read in JavaScript): the clouds' density times one
-  // minus it.
+  const place = {
+    ...spark, hug: params.sparkHug ?? 1, lean: params.sparkLean ?? 0, group: params.sparkGroup ?? 1, groupSize: params.sparkGroupSize ?? 0.1,
+    singles: params.sparkSingles ?? 0, rank: params.sparkRank ?? 0, groupSpread: params.sparkGroupSpread ?? 0,
+  };
+  // S117 (C), S118 (D): the sparks kept off the broad dust bands (their level read in JavaScript): one minus it takes
+  // every member of a group (a group's centre and each star), not only the centre.
   const bands = sparkBandsOf(params);
   const placeKey = JSON.stringify([place, shape, cloud, bands.key]);
   const sharpPoints = useMemo(() => {
     if (!frame || place.count <= 0 || shape.style < 0.5) return null;
     const density = cloudDensity(geometryOf(frame), shape, cloud);
     const level = bands.level;
-    const s = placeSparks(place, level ? (x: number, y: number) => density(x, y) * (1 - level(x, y)) : density);
+    const s = placeSparks(place, density, level ? (x: number, y: number) => 1 - level(x, y) : null);
     const n = s.weight.length;
     if (n === 0) return null;
     const radius = new Float32Array(n);
