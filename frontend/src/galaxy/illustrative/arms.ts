@@ -1087,22 +1087,35 @@ export const arms: IllFeature = {
     vec3 m = vec3(1.0);
     if (illArmsCloud.x <= 0.0 || illArmsOn < 0.5 || rp.x >= rHi) return m;
     float b = illMap(rp).b;
-    float c = smoothstep(illArmsCloud.w, illArmsCloud.w + 0.33 * (1.0 - illArmsCloud.w), b * b) * min(1.0, illArmsFade(rp.x));
-    if (c <= 0.0) return m;
+    bool outer = illArmsCloudOut.x > 0.0 || illArmsCloudOut.y > 0.0 || illArmsCloudOut.z > 0.0;
     vec2 xy = rp.x * vec2(cos(rp.y), sin(rp.y)) * illArmsCloud.y + illArmsCloudSeed;
+    float ro = 0.0;
+    float j = 0.0;
+    float so = 0.0;
+    float c;
+    if (outer) {
+      // S116 (B2): the outer puffs - full from illArmsCloudOut.w outward. The crest's mask (the arm map's band, read
+      // through a coarse polar grid: its smoothstep drew straight cut edges along the cells) widened by the soft edge and
+      // broken by the fray's noises (j), as the puffs' own thresholds are below.
+      ro = illArmsCloudOut.w > 0.0 ? smoothstep(0.6 * illArmsCloudOut.w, illArmsCloudOut.w, rp.x) : 1.0;
+      if (illArmsCloudOut.x > 0.0 && ro > 0.0) j = illArmsCloudOut.x * ro * (0.6 * (illArmsCloudNoise(xy * 3.7 + vec2(17.9, 41.3)) - 0.5) + 0.4 * (illArmsCloudNoise(xy * 9.1 + vec2(5.3, 88.1)) - 0.5));
+      so = illArmsCloudOut.y * ro;
+      float w0 = illArmsCloud.w * (1.0 - 0.7 * so);
+      float w1 = illArmsCloud.w + (0.33 + 0.4 * so) * (1.0 - illArmsCloud.w);
+      c = smoothstep(w0, w1, b * b + 0.5 * j) * min(1.0, illArmsFade(rp.x));
+    } else {
+      c = smoothstep(illArmsCloud.w, illArmsCloud.w + 0.33 * (1.0 - illArmsCloud.w), b * b) * min(1.0, illArmsFade(rp.x));
+    }
+    if (c <= 0.0) return m;
     // Three sizes of puff, each its own threshold, summed: big soft cloudlets, middling ones, small knots on them.
     float n1 = illArmsCloudNoise(xy);
     float n2 = illArmsCloudNoise(xy * 2.31 + vec2(31.7, 7.3));
     float n3 = illArmsCloudNoise(xy * 5.27 + vec2(3.1, 53.9));
     float k = illArmsCloud.z;
     float p;
-    if (illArmsCloudOut.x > 0.0 || illArmsCloudOut.y > 0.0 || illArmsCloudOut.z > 0.0) {
-      // S116 (B2): the outer puffs - their threshold jittered by two fine noises (a frayed outline: wisps and specks), their
-      // rise widened and squared (a long faint edge), their gain let down - full from illArmsCloudOut.w outward.
-      float ro = illArmsCloudOut.w > 0.0 ? smoothstep(0.6 * illArmsCloudOut.w, illArmsCloudOut.w, rp.x) : 1.0;
-      float j = 0.0;
-      if (illArmsCloudOut.x > 0.0 && ro > 0.0) j = illArmsCloudOut.x * ro * (0.6 * (illArmsCloudNoise(xy * 8.3 + vec2(17.9, 41.3)) - 0.5) + 0.4 * (illArmsCloudNoise(xy * 19.1 + vec2(5.3, 88.1)) - 0.5));
-      float so = illArmsCloudOut.y * ro;
+    if (outer) {
+      // Their thresholds jittered by the fray's noises (a frayed outline: wisps and specks), their rise widened and squared
+      // (a long faint edge), their gain let down.
       float lo = k * (1.0 - 0.5 * so);
       float e1 = smoothstep(lo, 1.0, n1 + j);
       float e2 = smoothstep(lo, 1.0, n2 + j);

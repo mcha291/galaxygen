@@ -290,6 +290,26 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     expect(none.some((r) => r.light > top * 1.0001)).toBe(false);
   });
 
+  it("S116 (B2): loosens a bar end's complex only when asked (barEndLoose 1 the same placement)", () => {
+    const a = placeOnSkeleton(sk, local);
+    expect(placeOnSkeleton(sk, { ...local, barEndLoose: 1 })).toEqual(a);
+    const loose = placeOnSkeleton(sk, { ...local, barEndLoose: 2.5 });
+    // (The draws are kept; a few bunches near the ends are kept or dropped by the wider members' gaps.)
+    expect(Math.abs(loose.length - a.length)).toBeLessThan(0.02 * a.length);
+    // The two bar ends' first members (the first regions placed) no longer the ceiling's ball.
+    expect(a[0].radius).toBe(local.sizeMax);
+    expect(loose[0].radius).toBeLessThan(local.sizeMax);
+    // Spread wider about the end: the members' mean distance from their centre grows.
+    const n = Math.max(3, Math.round((local.bunch ?? 4) * 1.5 * (local.complexMembers ?? 1)));
+    const spread = (rs: typeof a) => {
+      const m = rs.slice(0, n);
+      const cx = m.reduce((s, r) => s + r.x, 0) / n;
+      const cy = m.reduce((s, r) => s + r.y, 0) / n;
+      return m.reduce((s, r) => s + Math.hypot(r.x - cx, r.y - cy), 0) / n;
+    };
+    expect(spread(loose)).toBeGreaterThan(1.5 * spread(a));
+  });
+
   it("S107: keeps the S106 placement at the new controls' zeros; no bunch on a weak ridge; complexes on the majors", () => {
     const s106 = { ...local, minStrength: 0, patchPow: 0, complexes: 0 };
     const { minStrength: _m, patchPow: _p, complexes: _c, ...bare } = s106;
