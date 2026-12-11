@@ -84,9 +84,11 @@ describe("the broad dust bands (S114, lane C)", () => {
     expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp\);/);
   });
 
-  it("opens the bands' gaps only where the share is set: 0 on the Milky Way, NGC 4414's own (S117)", () => {
+  it("opens the bands' gaps only where the share is set: 0 on both templates as shipped (S117)", () => {
     expect(values("milky_way").illFlocAcF[2]).toBe(0);
-    expect(values("ngc_4414").illFlocAcF[2]).toBeGreaterThan(0);
+    // S117: lane C shipped NGC 4414's gaps at 0.25; two readings called the broken bands camouflage and mud blotches
+    // and the lead's picks took the share to 0 (the gaps stay a control).
+    expect(values("ngc_4414").illFlocAcF[2]).toBe(0);
     const u = arcUniforms(v({ sweepBreak: 0.4, sweepBreakSize: 300, sweepBreakSoft: 0.2 }), true);
     expect(u.illFlocAcF[2]).toBe(0.4);
     expect(u.illFlocAcF[3]).toBeCloseTo(0.3, 9);
