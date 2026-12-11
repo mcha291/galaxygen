@@ -181,7 +181,11 @@ describe("the grade's colour (S105)", () => {
     expect(GRADE_FRAGMENT).toContain("c2.g = mix(c2.g, min(c2.g, 0.5 * (c2.r + c2.b)), uGreen);");
     expect(GRADE_FRAGMENT).toContain("float w = uHighlight * smoothstep(uKnee, 1.0, y);");
     expect(GRADE_FRAGMENT).toContain("if (m > 1.0) c3 /= m;");
-    for (const name of Object.keys(gradeUniforms({}))) expect(GRADE_FRAGMENT).toContain(`uniform float ${name};`);
+    // uExpBloom is the bloom threshold's divisor (GalaxyView), no uniform of the pass (S117 D: declared and unused before).
+    for (const name of Object.keys(gradeUniforms({}))) {
+      if (name === "uExpBloom") expect(GRADE_FRAGMENT).not.toContain(`uniform float ${name};`);
+      else expect(GRADE_FRAGMENT).toContain(`uniform float ${name};`);
+    }
   });
 });
 

@@ -172,7 +172,7 @@ export const GRADE_FRAGMENT = /* glsl */ `
   uniform float uExpIn;
   uniform float uExpOut;
   uniform float uExpRoll;
-  uniform float uExpBloom; // read by the bloom's threshold (GalaxyView), not here
+  // (gradeUniforms' uExpBloom is no uniform of this pass: GalaxyView divides the bloom's threshold by it.)
   varying vec2 vUv;
   float gradeLum(vec3 c) { return dot(c, vec3(${LUMA.join(", ")})); }
   float gradeAsinh(float x) { return log(x + sqrt(x * x + 1.0)); }
