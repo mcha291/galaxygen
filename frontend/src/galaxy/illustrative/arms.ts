@@ -339,6 +339,10 @@ export const arms: IllFeature = {
       key: "sparklegraze", label: "sparkle's edge-on fade", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.4 },
       about: "The sparkle's light handed over toward edge-on with the field's veils (base.grazeFrom to base.grazeTo, the camera's sight line to the centre): 1 gone edge-on, as the arms' clouds and lanes are, so no gold specks stand in the midplane; 0 kept. Face-on nothing moves. Illustrative (S116).",
     },
+    // S117 (B): the same handover per point (points.ts illPointsGraze), by each point's own sight line, its share by radius.
+    { key: "sparklegrazein", label: "sparkle's per-point fade: inner", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "Each sparkle point's light handed over toward edge-on by its own sight line (the veils' grazing weight), by this share inside 0.6 of the radius below (the bar's piled grain): 1 gone edge-on; 0 kept. On top of the camera-level fade above. Face-on nothing moves. Illustrative (S117)." },
+    { key: "sparklegrazeout", label: "sparkle's per-point fade: outer", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The same per-point fade's share from the radius below outward (the disc's grain): below 1 a thin scatter of stars stays in the edge-on midplane. Illustrative (S117)." },
+    { key: "sparklegrazer", label: "sparkle's per-point fade: radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, about: "Where the per-point fade's share passes from the inner to the outer one (over 0.6 of it to it), kpc. Illustrative (S117)." },
     {
       key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 70000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",

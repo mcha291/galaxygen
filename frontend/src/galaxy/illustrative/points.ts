@@ -33,10 +33,21 @@ export const points: IllFeature = {
   }
   // S110 (B2): the taper's end and width as the field's own (edge.ts illEdgeEnd: handed over toward edge-on with the
   // point's sight line, the face-on pair exactly while illGraze is 1), so the points end where the edge-on field does.
+  // S117 (B): a material's own per-point edge-on fade (the sparkle's: SparkleLayer hands FluxPoints a runtime with
+  // this uniform added; absent elsewhere, read as 0: no fade) - each point's light handed over toward edge-on by its
+  // own grazing weight (illGraze, pointsPlace.ts), by the share x inside radius z (kpc) rising or falling to the share
+  // y from w outward: the inner points (the bar's piled grain) can go while the outer disc keeps a thin scatter.
+  uniform vec4 illPointsGraze;
+  float illPointsGrazeAt(float r) {
+    if (illPointsGraze.x <= 0.0 && illPointsGraze.y <= 0.0) return 1.0;
+    float share = mix(illPointsGraze.x, illPointsGraze.y, smoothstep(illPointsGraze.z, max(illPointsGraze.w, illPointsGraze.z + 1e-3), r));
+    return mix(1.0, illGraze, share);
+  }
   float illPointsAt(vec2 rp) {
-    if (illPointsEdge <= 0.0) return 1.0;
+    float g = illPointsGrazeAt(rp.x);
+    if (illPointsEdge <= 0.0) return g;
     vec2 end = illEdgeEnd();
-    return mix(1.0, illEdgeRamp(rp.x, end.x, end.y), illPointsEdge);
+    return g * mix(1.0, illEdgeRamp(rp.x, end.x, end.y), illPointsEdge);
   }
 `,
   hooks: { points: "illPointsAt" },

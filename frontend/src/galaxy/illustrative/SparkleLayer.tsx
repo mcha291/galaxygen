@@ -95,6 +95,16 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     setSparkleDrawnFor(owner, shownFor === null ? null : () => (showNow() ? shownFor : null));
     return () => setSparkleDrawnFor(owner, null);
   }, [owner, shownFor, showNow]);
+  // S117 (B): the per-point edge-on fade (points.ts illPointsGraze): a runtime of this layer's own with the uniform
+  // added beside the shared ones (as CloudsLayer's lift), made once per runtime.
+  const grazed = useMemo(() => {
+    const r = runtime as unknown as { glsl: string; uniforms: Record<string, { value: unknown }>; version: number };
+    return r && r.uniforms ? { ...r, uniforms: { ...r.uniforms, illPointsGraze: { value: [0, 0, 0, 0] as number[] } } } : r;
+  }, [runtime]);
+  if (grazed && grazed.uniforms) {
+    const gr = Math.max(0.1, params.sparklegrazer ?? 4);
+    grazed.uniforms.illPointsGraze.value = [Math.min(1, Math.max(0, params.sparklegrazein ?? 0)), Math.min(1, Math.max(0, params.sparklegrazeout ?? 0)), 0.6 * gr, gr];
+  }
   const blue = params.sparkleblue ?? 0.7;
   const cyan = Math.min(1, Math.max(0, params.cyan ?? 0));
   const base = params.sparklegain ?? 2e4;
@@ -186,7 +196,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
             spriteSize={sizes[i]}
             illCap={caps[i]}
             dust={(dust as PointDust | null) ?? null}
-            ill={runtime as never}
+            ill={grazed as never}
           />
         ) : null,
       )}
