@@ -356,12 +356,29 @@ export interface LaneShape {
   skelTaper?: number;
   /** S114 (B): about this share of each bar lane's length broken away (a smooth noise along it, its pieces tapering, about 0.6 kpc long); absent or 0 unbroken. */
   barBreaks?: number;
+  /** S117 (B): the weave's filaments' depth, x a strand's; absent or 0 none. */
+  weave?: number;
+  /** S117 (B): kpc between the weave's filaments along a lane; absent or 0 none. */
+  weaveSpacing?: number;
+  /** S117 (B): a filament's length, kpc (each 0.4-1.6 of it). */
+  weaveLength?: number;
+  /** S117 (B): how far from the main strand a filament lies, pc (each 0.35-1 of it). */
+  weaveSpread?: number;
+  /** S117 (B): the share of the filaments on the inner side of the strand. */
+  weaveInner?: number;
+  /** S117 (B): 0-1, how much of a lane's length has filaments (the rest bare stretches). */
+  weaveCover?: number;
+  /** S117 (B): the dark knot where a branch leaves the strand, x the filament's depth. */
+  weaveKnot?: number;
+  /** S117 (B): the share of the filaments that branch from the main strand (the rest lie free across the belt). */
+  weaveBranch?: number;
 }
 
 export const SHAPE_KEYS: readonly (keyof LaneShape)[] = [
   "offset", "width", "strands", "spread", "wiggle", "wiggleLength", "braidLength", "gaps", "gapLength", "clump", "envelope", "followGas", "taper",
   "innerRadius", "outerRadius", "featherSpacing", "featherLength", "featherPitch", "featherDepth", "fray", "barDepth", "barOffset", "barWidth", "barCurve", "barReach", "seed", "trace", "skeleton", "barCurl",
   "splitSpacing", "splitLength", "splitSeparation", "majorFeather", "spurDepth", "lightPow", "lanePatch", "knot", "knotLength", "holdFloor", "bandReach", "barDrawn", "gapSoft", "skelTaper", "barBreaks",
+  "weave", "weaveSpacing", "weaveLength", "weaveSpread", "weaveInner", "weaveCover", "weaveKnot", "weaveBranch",
 ];
 
 /** What the map is drawn from: the ridges, the gas contrast to weigh them by, and the bar. */
@@ -800,6 +817,68 @@ function drawChain(raster: Raster, ridge: Ridge, gasWeight: Float32Array, shape:
         out[3] = Math.min(1, 2.5 * bump) * ends(i) * broken(0, s) * Math.max(0, 1 + shape.clump * (0.8 * w - 0.2));
         knotted(0, s, out);
       });
+    }
+  }
+
+  // S117 (B): the weave - short dust filaments of uneven width beside the main strand, so a lane reads as a ragged
+  // weave across the belt rather than one thread: about one every `weaveSpacing` kpc where a slow noise along the
+  // chain lets them (they come in stretches, with bare stretches between); each 0.4-1.6 `weaveLength` kpc long, and
+  // either a BRANCH leaving the main strand (a dark knot at its root) and drifting out to its offset, or a free SECOND
+  // STRAND running beside it for a while; most on the inner side, within `weaveSpread` pc of the main strand.
+  const weave = Math.max(0, shape.weave ?? 0);
+  const weaveSpacing = shape.weaveSpacing ?? 0;
+  if (weave > 0 && weaveSpacing > 0) {
+    const key = laneKey(shape.seed, ridge.chain, 0, 13);
+    const weaveLength = Math.max(0.05, shape.weaveLength ?? 0.8);
+    const across = (shape.weaveSpread ?? 150) * kpc;
+    const inner = shape.weaveInner ?? 0.7;
+    const knotDepth = shape.weaveKnot ?? 0.6;
+    const count = Math.floor(ridge.length / weaveSpacing);
+    for (let f = 0; f < count; f += 1) {
+      const u = (n: number) => laneRandom(key, 8 * f + n);
+      const s0 = (f + u(0)) * weaveSpacing;
+      // Stretches: where a slow noise along the chain is low, no filament (bare cloud).
+      if (laneNoise(s0 / (2.5 * weaveLength) + 17.1, key ^ 0x51ed27) < 0.15 - 0.6 * (shape.weaveCover ?? 0.5)) continue;
+      const len = weaveLength * (0.4 + 1.2 * u(1));
+      const branchy = u(2) < (shape.weaveBranch ?? 0.5);
+      const side = u(3) < inner ? 1 : -1;
+      // A branch drifts out to 0.35-1 of the spread; a free strand lies anywhere in it, crossing the belt at a slant.
+      const far = across * (branchy ? 0.35 + 0.65 * u(4) : u(4)) * side;
+      const slant = branchy ? 0 : across * 1.2 * (u(6) - 0.5);
+      const fKey = laneKey(shape.seed, ridge.chain, f, 14);
+      let i0 = Math.min(ridge.n - 1, Math.round((s0 / ridge.length) * (ridge.n - 1)));
+      while (i0 < ridge.n - 1 && ridge.s[i0] < s0) i0 += 1;
+      while (i0 > 0 && ridge.s[i0 - 1] >= s0) i0 -= 1;
+      let i1 = i0;
+      while (i1 < ridge.n - 1 && ridge.s[i1] < s0 + len) i1 += 1;
+      if (i1 - i0 < 3) continue;
+      const root = ends(i0);
+      if (root < 0.1) continue;
+      line(raster, i1 - i0 + 1, (c, out) => {
+        const i = i0 + c;
+        const s = ridge.s[i];
+        const t = clamp01((s - s0) / len);
+        const q = near(i);
+        // A branch leaves the strand and drifts out; a second strand eases out from it and back toward it.
+        const away = branchy ? smoothstep(0, 0.35, t) : 1;
+        const l = (lateral(0, s) + far * away + slant * (t - 0.5) + 0.3 * across * wander(s / (0.35 * weaveLength) + 3.1 * f, fKey)) * q;
+        out[0] = ridge.x[i] + ridge.nx[i] * l;
+        out[1] = ridge.y[i] + ridge.ny[i] * l;
+        // Pools: where a noise along the filament is high it swells into a dark knot, else a thin thread.
+        const pool = smoothstep(0.2, 0.75, laneNoise(s / 0.2 + 1.9 * f, fKey ^ 0x7feb352d));
+        // Uneven width: from about a third of a strand to a strand and a half, along a short noise, wider in a pool.
+        out[2] = sigma0 * (0.9 + 0.6 * laneNoise(s / 0.12, fKey ^ 0x1b873593)) * (1 + 0.8 * pool) * Math.max(0.4, q);
+        // Thinning to its tips, broken where a finer noise dips (filaments break off).
+        const tips = branchy ? (1 - t) ** 0.7 * smoothstep(0, 0.08, t) : Math.sin(Math.PI * t) ** 0.6;
+        const breaks = smoothstep(-0.45, -0.15, laneNoise(s / 0.25 + 7.7 * f, fKey ^ 0x68e31da4));
+        out[3] = weave * ends(i) * tips * breaks * (0.55 + 0.35 * laneNoise(s / 0.09, fKey ^ 0x2c1b3c6d)) * (1 + 0.8 * pool);
+      });
+      // A dark knot where a branch leaves the strand: the ink pools there.
+      if (branchy && knotDepth > 0) {
+        const q = near(i0);
+        const l = lateral(0, s0) * q;
+        raster.spot(ridge.x[i0] + ridge.nx[i0] * l, ridge.y[i0] + ridge.ny[i0] * l, sigma0 * (1.2 + 0.8 * u(5)) * Math.max(0.4, q), knotDepth * weave * root);
+      }
     }
   }
 

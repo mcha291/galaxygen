@@ -102,6 +102,10 @@ export interface SparkleShape {
   fieldEdge?: number;
   /** S110: the field stars' brightness against the arms' faintest point's. */
   fieldDim?: number;
+  /** S117 (B): the field stars' own brightness law's index (absent or 0: the arms' `slope`). */
+  fieldSlope?: number;
+  /** S117 (B): the field stars' brightest against their faintest (absent or 0: the arms' `range`, at most 20, as before). */
+  fieldRange?: number;
 }
 
 /** S110 (A2): the level table's polar grid (SparkleShape.table). */
@@ -363,7 +367,7 @@ export function fieldStars(count: number, s: SparkleShape, seed: number): Sparkl
     radius[k] = r;
     azimuth[k] = phi;
     height[k] = gauss(next) * hz;
-    weight[k] = brightness(next(), s.slope, Math.min(20, s.range)) * dim;
+    weight[k] = brightness(next(), (s.fieldSlope ?? 0) > 0 ? (s.fieldSlope as number) : s.slope, (s.fieldRange ?? 0) > 0 ? (s.fieldRange as number) : Math.min(20, s.range)) * dim;
     k++;
   }
   return { radius: radius.subarray(0, k), azimuth: azimuth.subarray(0, k), height: height.subarray(0, k), weight: weight.subarray(0, k) };

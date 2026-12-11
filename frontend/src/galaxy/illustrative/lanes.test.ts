@@ -253,6 +253,31 @@ describe("the lanes' splits and the majors' feathers (S107, MW2)", () => {
   });
 });
 
+describe("the lanes' weave (S117, B)", () => {
+  const one = piece({ r0: 5, extent: 2.5 });
+  const WEAVE = { weave: 0.8, weaveSpacing: 0.1, weaveLength: 0.4, weaveSpread: 300, weaveInner: 0.7, weaveCover: 0.6, weaveKnot: 1, weaveBranch: 0.3 };
+  const count = (m: ReturnType<typeof buildLaneMap>) => m.data.reduce((n, v) => n + (v > 40 ? 1 : 0), 0);
+  it("leaves the map as it was at weave 0", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    const b = buildLaneMap(geometry([one]), { ...PLAIN, ...WEAVE, weave: 0 }, 300, 600);
+    expect(b.data).toEqual(a.data);
+  });
+
+  it("lays filaments beside the strand: more of the map inked, the same bytes twice, another drawing for another seed", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    const b = buildLaneMap(geometry([one]), { ...PLAIN, ...WEAVE }, 300, 600);
+    expect(count(b)).toBeGreaterThan(1.3 * count(a));
+    expect(buildLaneMap(geometry([one]), { ...PLAIN, ...WEAVE }, 300, 600).data).toEqual(b.data);
+    expect(Buffer.from(buildLaneMap(geometry([one]), { ...PLAIN, ...WEAVE, seed: PLAIN.seed + 1 }, 300, 600).data).equals(Buffer.from(b.data))).toBe(false);
+  });
+
+  it("covers less of the lane at a lower cover", () => {
+    const lo = buildLaneMap(geometry([one]), { ...PLAIN, ...WEAVE, weaveCover: 0.1 }, 300, 600);
+    const hi = buildLaneMap(geometry([one]), { ...PLAIN, ...WEAVE, weaveCover: 0.9 }, 300, 600);
+    expect(count(hi)).toBeGreaterThan(count(lo));
+  });
+});
+
 describe("the lanes' knots and threads (S112, B)", () => {
   const one = piece({ r0: 5, extent: 2.5 });
   it("leave the map as it was at their defaults", () => {
