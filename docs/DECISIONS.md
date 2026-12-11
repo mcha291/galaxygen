@@ -21576,10 +21576,55 @@ slope; NGC 4414 is a little nearer on the outer colour, the colour step and the 
 inner colour and the points (31 against 97).** The slope is the texture's, not a fall-off (ruling 144).
 
 **The review.**
-PLACEHOLDER - the review's paragraph (the lead adds it).
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer from `git archive` and
+compared the two builds. **No blocker.** *The physical look is `main`'s byte for byte*: 34 stands (both templates,
+inclination 0 to 88, several azimuths, zoom in and out, star-first, exposure −2, +2 and +3 on both templates, tuned
+settings, the layer's keys set under the physical look - this session's exposure, heap, cloud, reach, wrap and
+round-bar keys among them) on a827810a and again on 3ef2b253, 34 of 34 identical each time (under the physical look
+the grade is absent, so the bloom's threshold is divided by 1), and the swap paths (the look swap twice, A-B-A,
+illustrative A to B then physical, a reroll and back, physics only) 13 of 13 and 9 of 9; on the final head 41baa703
+both physical look frames are the baseline's bytes. *The probes, on 3ef2b253 and on `main`'s build back to back*: the
+slider-stall probe passes on both with no map plane built on the main thread (the new wrap slider stalls 150 to 167
+ms with all planes built in the worker, the class of `main`'s pitch and sparkle sliders, 117 to 183; cloudlets,
+ellipse and heaps 17 ms); the program probe passes on both; the four S108 probes pass on both; the remount probe's
+warnings 48, 36, 0 on the head against 48, 24, 12 - noise, no difference; the look-switch probe's one dark sample on
+the head in runs 1 and 3 and on `main`'s build in run 3 - the same flake on both builds. *Tests*: vitest serial 1023
+passed 1 skipped; `illMapJob.test.ts` alone three times on each tree, 14 of 14 every time - the lead's timeouts were
+load, not a regression. *Cost on the quiet machine, three runs a side (the march's GPU ms, head / `main`)*: the Milky
+Way's close stand 58.6, 58.9, 58.7 / 56.6, 56.6, 56.2 (+4 %), NGC 4414's 164.3, 162.7, 164.6 / 151.6, 153.8, 155.9
+(+7 %, the heaps), both full frames too noisy to call and not dearer; the Milky Way's worker jobs - arms 0.76 to
+0.78 s against 0.76 to 0.77, lanes 137 to 143 ms against 115 to 116 (+20 %), sparkle 0.84 to 0.90 s against 0.93 to
+0.95 (fewer points). The head is slightly dearer at the close stands and in the lanes' job. *One should-mend, of
+taste and not of code*: ON A REROLL THE WRAP CLOSES INTO A RING - the Milky Way's reroll 1 shows the wrapped majors as
+a thin ring round a hollow pale oval, the bar lying diagonally inside it with its tips off the ring, where `main`'s
+reroll 1 is a normal spiral (reroll 2 shows a ring too); its reading from the code, not confirmed by a capture:
+`skelwrap` 0.5 with `skelwrapout` 1.6 and `skelwrappeak` 0.7 winds the arms at about a 3-degree pitch, so a rerolled
+bar or arm start gets a full ring. The tuned stand is fine. NOT mended (ruling 149): the wrap is tuned to the
+template's own bar. *Low*: the swap of the two majors is decided by a rounded value while the outer pattern turns by
+the actual one (no bite at the defaults); the fine net and the heaps' white tops are dead GLSL that costs compile
+time only; `uExpBloom` is declared in the grade's fragment and not used there. *A note the owner should know*: THE
+EXPOSURE SLIDER IS MUCH WEAKER under the illustrative look since the roll-off and the bloom's following went on for
+both templates - the Milky Way's mean brightness at exposure −2 / 0 / +2 / +3 is 0.234 / 0.298 / 0.334 / 0.355 on the
+head against 0.200 / 0.282 / 0.399 / 0.482 on `main`'s build: no wash at +3 and no salmon lanes, and much less
+brightening (ruling 150). *Checked and sound*: every new default inside its range; no GLSL divide that can reach
+zero; the two new cross-feature prototypes resolve (every feature's GLSL goes into every shader); the cloudlets, a
+veil, take the edge-on handover; the cloud's seed follows a reroll; the two files changed outside the layer are
+justified. *Its frames on 41baa703*: nothing broken at the eight look stands, at 2x in and out, at 40 degrees more
+inclination or at azimuth 60; edge-on at 72 / 80 / 88 the sparkle's fade leaves only a few faint specks, fewer than
+`main`'s; NGC 4414's close stand lumpy cream rock; the Milky Way's close-stand lanes still a regular chain of brown
+leaf shapes. Its two commits, merged: the slider-stall probe moves this session's new sliders (1ccf05c5), and
+`flocHeap.ts`'s header gives the values as shipped (86300fd7). Not checked: the look-switch flake's cause; the ring's
+cause by a variant capture.
 
 **The gates.**
-PLACEHOLDER - the gates' line (the lead adds it).
+On the final code head 41baa703 (`s116/final/SUMMARY.txt`, 2026-12-11 09:57Z to 10:25Z, the reviewer sharing the
+machine): the model unchanged, typecheck, vitest serial 1023 passed 1 skipped (`illMapJob.test.ts`, whose
+worker-recovery tests had timed out in a different test on each of the lead's runs while two builders loaded the
+machine, passes), build, the eight-frame capture, the picture test 16 passed (the nine committed physical frames byte
+for byte), the documents' fast tests - ALL GREEN. Both physical look frames are the baseline's bytes (9de9b23b...,
+bca52b22...). Outside `frontend/src/galaxy/illustrative/` the session changed `frontend/src/galaxy/GalaxyView.tsx` (one
+line and its dependency: the bloom threshold follows the exposure) and `frontend/e2e/look.spec.ts` (a capture switch).
+The full suite is dispatched to GitHub at the close; S115's (run 48724882756) was read GREEN during the session.
 
 **Not mended, carried in `BRIEF.md` and `BUILD_VIII.md` section 6.** (a) The owner's tuning pass and rulings (#238,
 #239), and now the Milky Way's bloom preset (ruling 137). (b) The Milky Way's pale lens round the bar (the bloom); the

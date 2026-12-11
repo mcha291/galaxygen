@@ -41,7 +41,7 @@ cloudy body frayed outward, fewer dots. 140. its lanes finer; the bar-end pink l
 to 7 kpc, S115's rim kept. 142. the bloom and the brightness follow the exposure (both). 143. the sparkle's edge-on
 fade at 0.4. 144. the tool's "slope" is a texture measure: S115's fall-off defect withdrawn. 145. two independent
 readings a session. 146-148. found and left open: no picture without float buffers; the remount warnings; the
-look-switch probe's blank frame.
+look-switch probe's blank frame. 149-150 (the review): on a REROLL the wrap can close into a ring; the EXPOSURE slider is much weaker now.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it

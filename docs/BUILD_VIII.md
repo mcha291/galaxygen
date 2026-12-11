@@ -287,6 +287,8 @@ restarted on another model rather than resumed into the same overload (D277).
 | 146 | A browser without float colour buffers | gets no picture at all under either look (lane D, by a new capture switch): found, not this build's doing; the register is frozen for this build - for the owner to enter (D287) |
 | 147 | The remount probe's warnings | stay open (ruling 122): 12, 12, 12, 36, 0 on `main`'s build; a trial fix withdrawn; no program is mid-link at any unmount (D287) |
 | 148 | The look-switch probe's dark first sample | a real blank frame of the remounted canvas (lane D, from the code): open, to mend at the remount (D287) |
+| 149 | The wrap on a reroll, on the review's finding | NOT mended: on a rerolled Milky Way the wrapped majors can close into a thin ring round a hollow oval with the bar lying across it (the review's reroll 1 and 2); the wrap (`skelwrap` 0.5, `skelwrapout` 1.6, `skelwrappeak` 0.7) is tuned to the template's own bar and start; the tuned stand is fine; to scale it with the rerolled bar is S117's (D287) |
+| 150 | The exposure slider under the illustrative look | weaker on both templates since ruling 142 (the Milky Way's mean brightness at +3 is 0.355 where `main`'s build gave 0.482, at −2 0.234 against 0.200): no wash and no salmon lanes at +3, and much less brightening - accepted for the close, the strength of the roll-off (`grade.exproll`) is the owner's slider (D287) |
 
 ## 5. What done means
 
@@ -400,7 +402,10 @@ its rim S115's. Exposure +3 holds on both. The owner's eye has still not ruled**
    for the owner to enter in the register when it reopens); the remount probe's `glGetProgramiv` warnings (ruling
    147; unproven guess: the browser's own bookkeeping of the programs deleted by the forced context loss); the
    look-switch probe's blank first frame of the remounted canvas (ruling 148); rerolls of the Milky Way have patchier
-   ribbons and fewer lanes, two of NGC 4414's a browner rim; the S115 review's low code items (D286).
+   ribbons and fewer lanes, two of NGC 4414's a browner rim; ON A REROLL THE WRAP CAN CLOSE INTO A RING round a hollow
+   oval with the bar lying across it (the review; ruling 149); the exposure slider is much weaker under the
+   illustrative look (ruling 150); the head slightly dearer at the close stands (+4 % and +7 %) and in the lanes' job
+   (+20 %); the S115 and S116 reviews' low code items (D286, D287).
 9. **Cost and the rest**: lane B's cloud measured free on the quiet machine, lane C's heaps within scatter; lane A's
    wrap and bar, the second pass's outer-cloud branch (two noise reads and one radius read per ray) and lane D's grade
    not timed; the march's cost against `main`'s build in S115's review (the Milky Way's close stand about 19 % dearer)
