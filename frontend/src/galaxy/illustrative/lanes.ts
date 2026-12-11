@@ -159,6 +159,11 @@ const CONTROLS: readonly IllControl[] = [
   { key: "floorWarm", label: "ink floor: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The floor's tint from grey (0) to a fixed brown (1: red passed whole, green under two thirds, blue two fifths). Colour for appearance (S115)." },
   { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.1 }, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
   { key: "paintScale", label: "ink paint: scale length", min: 0, max: 20, step: 0.1, unit: "kpc", default: 4, about: "The paint's fall with radius, an exponential of this scale length, kpc (as the disc's own light falls); 0 the same everywhere. Colour for appearance (S115)." },
+  // S118 (A): the dust mottled at a fine grain in the shader - ragged, broken, uneven - not a smooth opaque stroke.
+  { key: "tatter", label: "tatter", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "How far a fine noise breaks the lanes' strokes: their margins eaten raggedly, holes in them, pools and thin places along and across each piece (the tatter's grain, below); 0 a smooth stroke. Illustrative (S118)." },
+  { key: "tatterGrain", label: "tatter: grain", min: 5, max: 300, step: 1, unit: "pc", default: 40, about: "The tatter's largest patches, parsecs (finer ones at a half and a fifth of it ride on them). Illustrative (S118)." },
+  { key: "tatterBite", label: "tatter: bite", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, about: "How much of a stroke the tatter eats where its noise is low: more at the stroke's thin margins than its core; 0 none eaten (only swelled and thinned). Illustrative (S118)." },
+  { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 
@@ -319,6 +324,7 @@ export const lanes: IllFeature = {
   uniform vec3 illLanesFollow;
   uniform vec4 illLanesFollowBar;
   uniform vec2 illLanesFollowDisc;
+  uniform vec4 illLanesTatter;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
@@ -370,6 +376,18 @@ export const lanes: IllFeature = {
       vec2 xy = rp.x * vec2(cos(rp.y), sin(rp.y)) / max(illLanesGrain, 1e-3);
       float m = 0.6 * illLanesNoise(xy) + 0.4 * illLanesNoise(xy * 3.1 + vec2(17.3, 5.9));
       shape *= max(1.0 + illLanesMottle * (2.0 * m - 1.0) * 1.6, 0.0);
+    }
+    // S118 (A): the tatter - a fine noise (three octaves from the tatter's grain down) eats the stroke where it is low,
+    // more at the stroke's margins than at its core, and swells and thins what is left: ragged, broken edges, the
+    // ground showing through, pools and thin places along and across every piece; 0 the stroke as before.
+    if (illLanesTatter.x > 0.0) {
+      vec2 q = rp.x * vec2(cos(rp.y), sin(rp.y)) / max(illLanesTatter.y, 1e-4);
+      float n = 0.5 * illLanesNoise(q + vec2(41.7, 13.1)) + 0.3 * illLanesNoise(q * 2.3 + vec2(7.9, 29.3)) + 0.2 * illLanesNoise(q * 5.3 + vec2(3.1, 61.7));
+      float u = clamp(0.5 + 3.0 * (n - 0.5), 0.0, 1.0);
+      float thr = illLanesTatter.z * (1.2 - min(shape, 1.0));
+      float tat = shape * smoothstep(thr - 0.12, thr + 0.12, u) * (1.0 - illLanesTatter.w + 2.0 * illLanesTatter.w * u);
+      shape = mix(shape, tat, illLanesTatter.x);
+      if (shape <= 0.0) return 0.0;
     }
     float inked = smoothstep(0.25, 0.6, shape) * (1.0 + 0.5 * max(shape - 1.0, 0.0));
     return min(mix(shape, inked, illLanesHard), 1.6);
@@ -445,6 +463,12 @@ export const lanes: IllFeature = {
       illLanesFollow: [follow, from, Math.max(from + 0.01, p.followTo ?? DEFAULTS.followTo)] as [number, number, number],
       illLanesFollowBar: bar,
       illLanesFollowDisc: [p.followAt ?? DEFAULTS.followAt, p.followScale ?? DEFAULTS.followScale] as [number, number],
+      illLanesTatter: [
+        Math.min(1, Math.max(0, p.tatter ?? DEFAULTS.tatter)),
+        Math.max(1, p.tatterGrain ?? DEFAULTS.tatterGrain) * 1e-3,
+        Math.min(1, Math.max(0, p.tatterBite ?? DEFAULTS.tatterBite)),
+        Math.min(1, Math.max(0, p.tatterSwell ?? DEFAULTS.tatterSwell)),
+      ] as [number, number, number, number],
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
