@@ -36,7 +36,8 @@ describe("the grazing handover (S108)", () => {
     const glsl = illGlsl(true);
     expect(glsl).toContain("float illGraze = 1.0;");
     expect(glsl).toContain("uniform vec2 illGrazeAt;");
-    expect(glsl).toMatch(/vec3 illVeil\(vec2 rp\) \{ return illGrazeMul3\(illFlocVeil\(rp\)\) \* illGrazeMul3\(illLanesVeil\(rp\)\)|vec3 illVeil\(vec2 rp\) \{ return illGrazeMul3\(illLanesVeil\(rp\)\) \* illGrazeMul3\(illFlocVeil\(rp\)\)/);
+    // (S116: the arms' cloudlets are a veil too, between the lanes' and the floc's in the registry's order.)
+    expect(glsl).toMatch(/vec3 illVeil\(vec2 rp\) \{ return illGrazeMul3\(illLanesVeil\(rp\)\) \* illGrazeMul3\(illArmsCloudMul\(rp\)\) \* illGrazeMul3\(illFlocVeil\(rp\)\)/);
     // The edge's light is the bulge dimming's give-back, kept (its share is handed over inside edge.ts).
     expect(glsl).toContain("illLight(vec2 rp) { return illEdgeDisc(rp) *");
     // 3-D structure (the dust's own layer, the young light, the taper) is kept.
