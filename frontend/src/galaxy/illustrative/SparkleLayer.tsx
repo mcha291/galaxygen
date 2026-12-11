@@ -95,6 +95,16 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     setSparkleDrawnFor(owner, shownFor === null ? null : () => (showNow() ? shownFor : null));
     return () => setSparkleDrawnFor(owner, null);
   }, [owner, shownFor, showNow]);
+  // S117 (B): the per-point edge-on fade (points.ts illPointsGraze): a runtime of this layer's own with the uniform
+  // added beside the shared ones (as CloudsLayer's lift), made once per runtime.
+  const grazed = useMemo(() => {
+    const r = runtime as unknown as { glsl: string; uniforms: Record<string, { value: unknown }>; version: number };
+    return r && r.uniforms ? { ...r, uniforms: { ...r.uniforms, illPointsGraze: { value: [0, 0, 0, 0] as number[] } } } : r;
+  }, [runtime]);
+  if (grazed && grazed.uniforms) {
+    const gr = Math.max(0.1, params.sparklegrazer ?? 4);
+    grazed.uniforms.illPointsGraze.value = [Math.min(1, Math.max(0, params.sparklegrazein ?? 0)), Math.min(1, Math.max(0, params.sparklegrazeout ?? 0)), 0.6 * gr, gr];
+  }
   const blue = params.sparkleblue ?? 0.7;
   const cyan = Math.min(1, Math.max(0, params.cyan ?? 0));
   const base = params.sparklegain ?? 2e4;
@@ -123,6 +133,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
   // tier - the clumps' cores - keeps the blue-white.
   const lav = Math.min(1, Math.max(0, params.sparklelav ?? 0));
   const teal = Math.min(1, Math.max(0, params.sparkleteal ?? 0));
+  const fieldBig = Math.min(0.5, Math.max(0, params.sparklefieldbig ?? 0));
   const hugeShare = Math.min(0.5, Math.max(0, params.sparklehuge ?? 0));
   const hugeGain = Math.max(0, params.sparklehugegain ?? 1);
   const tealSize = (params.sparkletealsize ?? 400) / 1000;
@@ -133,6 +144,13 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     const nField = points.field ?? 0;
     const t = nField > 0 ? new Uint8Array(points.weight.length) : sparkleTiers(points.weight, bigShare);
     if (nField > 0) t.set(sparkleTiers(points.weight.subarray(0, points.weight.length - nField), bigShare));
+    // S117 (B, arms.sparklefieldbig): the brightest share of the field stars on the bright sprite (a few larger stars
+    // among the fine ones); 0 every field star on the fine sprite, as before.
+    if (nField > 0 && fieldBig > 0) {
+      const ft = sparkleTiers(points.weight.subarray(points.weight.length - nField), fieldBig);
+      const at = points.weight.length - nField;
+      for (let i = 0; i < nField; i++) if (ft[i]) t[at + i] = 1;
+    }
     // S115 (A): the very brightest share of the arms' points a third tier (white, its own sprite, gain and cap).
     topTier(t, points.weight, points.weight.length - nField, hugeShare);
     return [0, 1, 2].map((tier) => {
@@ -161,7 +179,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
       if (teal > 0) tealTint(f, pos, teal, tealSize, context.frame?.header.illReroll ?? 0);
       return { positions: pos, flux: f };
     });
-  }, [points, flux, bigShare, hugeShare, hugeGain, lav, blue, cyan, teal, tealSize]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
+  }, [points, flux, bigShare, fieldBig, hugeShare, hugeGain, lav, blue, cyan, teal, tealSize]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
   if (!tiers) return null;
   const sizes = [params.sparklesize ?? 1.5, params.sparklebigsize ?? 3, params.sparklehugesize ?? 4];
   const caps = [params.sparklecap ?? 0, params.sparklecap ?? 0, (params.sparklehugecap ?? 0) > 0 ? (params.sparklehugecap as number) : (params.sparklecap ?? 0)];
@@ -178,7 +196,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
             spriteSize={sizes[i]}
             illCap={caps[i]}
             dust={(dust as PointDust | null) ?? null}
-            ill={runtime as never}
+            ill={grazed as never}
           />
         ) : null,
       )}

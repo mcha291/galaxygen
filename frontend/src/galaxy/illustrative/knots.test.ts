@@ -252,7 +252,9 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
       expect(hit.distance).toBeLessThan(2.5 * hit.width);
       if (hit.side > 0) inner += 1;
     }
-    expect(inside).toBeLessThan(0.02 * nebulae.length);
+    // (S117 B: total 600 -> 400 and bunches of 3.5 - the bar ends' complexes, whose inner members are these, are as many
+    // as before among fewer regions: 10 of 476, so 2.5 %, not 2 %.)
+    expect(inside).toBeLessThan(0.025 * nebulae.length);
     // (S107: the Milky Way's regions scattered 0.4 widths across, not 0.15: still mostly on the inner side.)
     expect(inner / nebulae.length).toBeGreaterThan(0.65);
     // The blue-white points beside them.

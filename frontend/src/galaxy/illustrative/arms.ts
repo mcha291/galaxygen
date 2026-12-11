@@ -268,7 +268,7 @@ export const arms: IllFeature = {
       about: "0 the model's own arm amplitude at each radius; 1 every ring's arm contrast evened to one level, so the outer arms read as strongly as the inner. Illustrative.",
     },
     {
-      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.45, ngc_4414: 0.5 },
+      key: "floor", label: "inter-arm light", min: 0, max: 1, step: 0.01, unit: "", default: 0.45, perTemplate: { milky_way: 0.55, ngc_4414: 0.5 },
       about: "The disc's light between the arms as a share of a full ridge's (each ring's mean light is then kept): lower darkens the gaps; 1 no arm contrast. Illustrative.",
     },
     {
@@ -336,9 +336,13 @@ export const arms: IllFeature = {
       about: "How many small bright young-star points are scattered along the arms' ridges; 0 none. Illustrative.",
     },
     {
-      key: "sparklegraze", label: "sparkle's edge-on fade", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.4 },
+      key: "sparklegraze", label: "sparkle's edge-on fade", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0 },
       about: "The sparkle's light handed over toward edge-on with the field's veils (base.grazeFrom to base.grazeTo, the camera's sight line to the centre): 1 gone edge-on, as the arms' clouds and lanes are, so no gold specks stand in the midplane; 0 kept. Face-on nothing moves. Illustrative (S116).",
     },
+    // S117 (B): the same handover per point (points.ts illPointsGraze), by each point's own sight line, its share by radius.
+    { key: "sparklegrazein", label: "sparkle's per-point fade: inner", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "Each sparkle point's light handed over toward edge-on by its own sight line (the veils' grazing weight), by this share inside 0.6 of the radius below (the bar's piled grain): 1 gone edge-on; 0 kept. On top of the camera-level fade above. Face-on nothing moves. Illustrative (S117)." },
+    { key: "sparklegrazeout", label: "sparkle's per-point fade: outer", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 }, about: "The same per-point fade's share from the radius below outward (the disc's grain): below 1 a thin scatter of stars stays in the edge-on midplane. Illustrative (S117)." },
+    { key: "sparklegrazer", label: "sparkle's per-point fade: radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 5 }, about: "Where the per-point fade's share passes from the inner to the outer one (over 0.6 of it to it), kpc. Illustrative (S117)." },
     {
       key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 70000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
@@ -475,6 +479,10 @@ export const arms: IllFeature = {
       key: "sparklefielddim", label: "field stars' brightness", min: 0.01, max: 2, step: 0.01, unit: "×", default: 0.3, perTemplate: { milky_way: 0.6 },
       about: "A field star's brightness against the arms' faintest grain point's: below 1 a dimmer tier. Illustrative (S110).",
     },
+    // S117 (B): the field stars' own brightness law and a share of them on the bright sprite - stars that vary.
+    { key: "sparklefieldslope", label: "field stars' slope", min: 0, max: 4, step: 0.05, unit: "", default: 0, about: "The field stars' brightness law's index (L ~ u^(-1/slope)): smaller, more bright stars among many faint; 0 the arms' sparkle slope, as before. Illustrative (S117)." },
+    { key: "sparklefieldrange", label: "field stars' range", min: 0, max: 2000, step: 1, unit: "×", default: 0, about: "The field stars' brightest against their faintest; 0 the arms' sparkle range at most 20, as before. Illustrative (S117)." },
+    { key: "sparklefieldbig", label: "field stars on the bright sprite", min: 0, max: 0.5, step: 0.001, unit: "", default: 0, about: "The brightest share of the field stars drawn on the bright sparkle's larger sprite; 0 every field star on the fine sprite, as before. Illustrative (S117)." },
     {
       key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2, ngc_4414: 3 },
       about: "The sparkle's brightness falls outward as exp(-R / (this times the published thin-disc scale length)) from the arms' start, as the disc's own light does; 0 no falloff. Illustrative.",
@@ -664,7 +672,7 @@ export const arms: IllFeature = {
       about: "Above 0, a spur's pitch as about this multiple of its arm's (near 1.3 it runs on beside the arm, a fork; high it stands off as a spike); 0 two to three times, as before. Illustrative (S113).",
     },
     {
-      key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.25},
+      key: "skelwing", label: "glow wing", min: 0, max: 0.6, step: 0.01, unit: "", default: 0.15, perTemplate: { milky_way: 0.35},
       about: "A faint wing three ridge widths wide under each ridge's glow, this share of it. Illustrative (S106).",
     },
     {
@@ -676,7 +684,7 @@ export const arms: IllFeature = {
       about: "The wing on an arm's inner (the centre's) side this share as wide as on its outer side: below 1 the disc is lit outward from each ribbon and falls quickly to a darker zone inside it, as the goal's; 1 both sides alike. Illustrative (S115).",
     },
     {
-      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.65 },
+      key: "skelglow", label: "glow band width", min: 0.3, max: 4, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.8 },
       about: "The arms' glow drawn this many times the skeleton's ridge width (the lanes and the pink regions keep the ridge's own): above 1 a broad soft band under the grain. Illustrative (S112).",
     },
     {

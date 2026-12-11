@@ -42,6 +42,9 @@ export function sparkleShape(params: IllParams) {
     fieldScale: params.sparklefieldscale ?? 4,
     fieldEdge: params.sparklefieldedge ?? 16,
     fieldDim: params.sparklefielddim ?? 0.3,
+    // S117 (B): the field stars' own brightness law (0: as before).
+    fieldSlope: params.sparklefieldslope ?? 0,
+    fieldRange: params.sparklefieldrange ?? 0,
   };
 }
 
