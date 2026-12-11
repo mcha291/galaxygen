@@ -27,7 +27,7 @@ import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
   {
-    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 0.9, ngc_4414: 0.5 },
+    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 1.0, ngc_4414: 0.5 },
     about: "The depth at the centre of one full strand of a lane, magnitudes of A_V; 0 no lanes. Illustrative.",
   },
   {
@@ -52,7 +52,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "How far to the inner (concave) side of an arm's ridge the lane's centre line lies, parsecs; below 0 the outer side. Illustrative.",
   },
   {
-    key: "width", label: "strand width", min: 30, max: 500, step: 5, unit: "pc", default: 110, perTemplate: { milky_way: 45, ngc_4414: 100 },
+    key: "width", label: "strand width", min: 30, max: 500, step: 5, unit: "pc", default: 110, perTemplate: { milky_way: 70, ngc_4414: 100 },
     about: "One strand's full width at half depth, parsecs (it swells and thins along its length by the clumping). Illustrative.",
   },
   { key: "strands", label: "strands", min: 1, max: 6, step: 1, unit: "", default: 2, perTemplate: { milky_way: 1, ngc_4414: 4 }, about: "How many braided strands make a lane. Illustrative." },
@@ -67,10 +67,10 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "wiggleLength", label: "wiggle length", min: 0.2, max: 6, step: 0.05, unit: "kpc", default: 0.6, perTemplate: { milky_way: 0.7 }, about: "The meander's length along the arm, kpc. Illustrative." },
   {
-    key: "gaps", label: "gaps", min: 0, max: 0.9, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.4, ngc_4414: 0.25 },
+    key: "gaps", label: "gaps", min: 0, max: 0.9, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.35, ngc_4414: 0.25 },
     about: "The share of a lane's length that is broken away, so it reads as pieces: 0 unbroken. Illustrative.",
   },
-  { key: "gapLength", label: "gap length", min: 0.3, max: 8, step: 0.1, unit: "kpc", default: 0.9, perTemplate: { milky_way: 1.2 }, about: "The length of a lane's pieces and of the breaks between them, kpc. Illustrative." },
+  { key: "gapLength", label: "gap length", min: 0.3, max: 8, step: 0.1, unit: "kpc", default: 0.9, perTemplate: { milky_way: 0.5 }, about: "The length of a lane's pieces and of the breaks between them, kpc. Illustrative." },
   { key: "clump", label: "clumping", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, perTemplate: { milky_way: 0.7 }, about: "How much a strand swells into dark knots and thins to threads along its length. Illustrative." },
   {
     key: "envelope", label: "envelope", min: 0, max: 1, step: 0.01, unit: "×", default: 0.05, perTemplate: { milky_way: 0.05, ngc_4414: 0.12 },
@@ -86,7 +86,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "The arms' lanes fade to nothing inside this radius, kpc. Illustrative.",
   },
   {
-    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 14, ngc_4414: 9 },
+    key: "outerRadius", label: "outer radius", min: 2, max: 30, step: 0.5, unit: "kpc", default: 14, perTemplate: { milky_way: 19, ngc_4414: 9 },
     about: "The lanes fade from 0.55 of this radius to nothing at it, kpc: no dark line where the disc's own light has faded. Illustrative.",
   },
   {
@@ -137,21 +137,21 @@ const CONTROLS: readonly IllControl[] = [
   { key: "skelTaper", label: "skeleton lanes: tapered ends", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "1: on the skeleton, a lane fades over the end taper at both ends of its ridge; 0 none (as before). Illustrative (S113)." },
   // S114 (B): the ink following the arm's drawn light in the shader (the arms' band share, the shared map's B), so no
   // lane stands bare of its arm; the drawn bar's lanes exempt.
-  { key: "follow", label: "lanes follow the arm's light", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.85 }, about: "A lane's depth scaled by the light the arms draw at its place (their band's share, grain included) by this share: full where its arm is bright, fading with it, gone where no arm is drawn; the drawn bar's own lanes exempt; 0 none. Illustrative (S114)." },
+  { key: "follow", label: "lanes follow the arm's light", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "A lane's depth scaled by the light the arms draw at its place (their band's share, grain included) by this share: full where its arm is bright, fading with it, gone where no arm is drawn; the drawn bar's own lanes exempt; 0 none. Illustrative (S114)." },
   { key: "followLight", label: "follow: the arms' drawn light", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "1: the following reads the arms' drawn light multiplier at the lane's place (the band against its ring, the fades, the core's dimming); 0: the band's share alone. Illustrative (S114)." },
   { key: "followScale", label: "follow: the disc's light scale", min: 0, max: 10, step: 0.05, unit: "kpc", default: 0, perTemplate: { milky_way: 3.5 }, about: "The light read by the following times the disc's own fall with radius, an exponential of this scale length, kpc (1 at the radius below); 0 none. Illustrative (S114)." },
   { key: "followAt", label: "follow: the disc's light at 1", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8, about: "The radius at which that exponential is 1, kpc. Illustrative (S114)." },
-  { key: "followFrom", label: "follow: no ink below", min: 0, max: 3, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.3 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
-  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 0.75 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
+  { key: "followFrom", label: "follow: no ink below", min: 0, max: 3, step: 0.01, unit: "share", default: 0.05, perTemplate: { milky_way: 0.45 }, about: "Under this share of the arms' band at its place a following lane has no ink. Illustrative (S114)." },
+  { key: "followTo", label: "follow: full ink from", min: 0.01, max: 3, step: 0.01, unit: "share", default: 0.4, perTemplate: { milky_way: 1.0 }, about: "From this share of the arms' band at its place a following lane has its full ink. Illustrative (S114)." },
   { key: "followBar", label: "follow: bar exempt to", min: 0, max: 2, step: 0.01, unit: "× bar", default: 1.1, about: "The drawn bar's lanes are exempt from the following inside this many times the drawn bar's outline (fading over a third more); 0 no exemption. Illustrative (S114)." },
   { key: "barBreaks", label: "bar lanes' breaks", min: 0, max: 0.9, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.25 }, about: "About this share of each bar lane's length broken away, its pieces tapering into the breaks; 0 unbroken. Illustrative (S114)." },
   // S117 (B): the weave - short filaments of uneven width beside the main strand: branches with a dark knot at the root, second strands for a stretch.
-  { key: "weave", label: "weave", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.6 }, about: "Short dust filaments of uneven width beside a lane's main strand - branches leaving it (a dark knot at the root) and second strands running beside it for a stretch - their depth as a share of a strand's: a ragged weave, not one thread; 0 none. Illustrative (S117)." },
+  { key: "weave", label: "weave", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.25 }, about: "Short dust filaments of uneven width beside a lane's main strand - branches leaving it (a dark knot at the root) and second strands running beside it for a stretch - their depth as a share of a strand's: a ragged weave, not one thread; 0 none. Illustrative (S117)." },
   { key: "weaveSpacing", label: "weave: spacing", min: 0.05, max: 4, step: 0.01, unit: "kpc", default: 0.5, perTemplate: { milky_way: 0.1 }, about: "About one filament every this many kpc along a lane (where the stretches allow). Illustrative (S117)." },
   { key: "weaveLength", label: "weave: length", min: 0.05, max: 4, step: 0.01, unit: "kpc", default: 0.7, perTemplate: { milky_way: 0.25 }, about: "A filament's length, kpc (each 0.4-1.6 of it); the bare stretches between runs scale with it. Illustrative (S117)." },
   { key: "weaveSpread", label: "weave: spread", min: 0, max: 800, step: 5, unit: "pc", default: 120, perTemplate: { milky_way: 300 }, about: "How far from the main strand a filament lies, pc (each 0.35-1 of it). Illustrative (S117)." },
   { key: "weaveInner", label: "weave: inner share", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, about: "The share of the filaments on the inner side of the strand (the rest outside). Illustrative (S117)." },
-  { key: "weaveCover", label: "weave: cover", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0.3 }, about: "How much of a lane's length has filaments beside it; the rest bare stretches. Illustrative (S117)." },
+  { key: "weaveCover", label: "weave: cover", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0.5 }, about: "How much of a lane's length has filaments beside it; the rest bare stretches. Illustrative (S117)." },
   { key: "weaveKnot", label: "weave: root knots", min: 0, max: 3, step: 0.01, unit: "×", default: 0.6, perTemplate: { milky_way: 1 }, about: "A dark knot where a branch leaves the strand, its depth as a share of the filament's; 0 none. Illustrative (S117)." },
   { key: "weaveBranch", label: "weave: branches", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { milky_way: 0 }, about: "The share of the filaments that branch from the main strand (a knot at the root); the rest lie free across the belt at a slant. Illustrative (S117)." },
   // S115 (B): the ink a brown wash, never black - the veil's floor and the ink's own body colour.
@@ -160,12 +160,12 @@ const CONTROLS: readonly IllControl[] = [
   { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.1 }, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
   { key: "paintScale", label: "ink paint: scale length", min: 0, max: 20, step: 0.1, unit: "kpc", default: 4, about: "The paint's fall with radius, an exponential of this scale length, kpc (as the disc's own light falls); 0 the same everywhere. Colour for appearance (S115)." },
   // S118 (A): the dust mottled at a fine grain in the shader - ragged, broken, uneven - not a smooth opaque stroke.
-  { key: "tatter", label: "tatter", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "How far a fine noise breaks the lanes' strokes: their margins eaten raggedly, holes in them, pools and thin places along and across each piece (the tatter's grain, below); 0 a smooth stroke. Illustrative (S118)." },
-  { key: "tatterGrain", label: "tatter: grain", min: 5, max: 300, step: 1, unit: "pc", default: 40, about: "The tatter's largest patches, parsecs (finer ones at a half and a fifth of it ride on them). Illustrative (S118)." },
-  { key: "tatterBite", label: "tatter: bite", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, about: "How much of a stroke the tatter eats where its noise is low: more at the stroke's thin margins than its core; 0 none eaten (only swelled and thinned). Illustrative (S118)." },
-  { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
+  { key: "tatter", label: "tatter", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "How far a fine noise breaks the lanes' strokes: their margins eaten raggedly, holes in them, pools and thin places along and across each piece (the tatter's grain, below); 0 a smooth stroke. Illustrative (S118)." },
+  { key: "tatterGrain", label: "tatter: grain", min: 5, max: 300, step: 1, unit: "pc", default: 20, about: "The tatter's largest patches, parsecs (finer ones at a half and a fifth of it ride on them). Illustrative (S118)." },
+  { key: "tatterBite", label: "tatter: bite", min: 0, max: 1, step: 0.01, unit: "", default: 0.55, about: "How much of a stroke the tatter eats where its noise is low: more at the stroke's thin margins than its core; 0 none eaten (only swelled and thinned). Illustrative (S118)." },
+  { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.9, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
   { key: "tatterStretch", label: "tatter: drawn out", min: 1, max: 8, step: 0.1, unit: "x", default: 1, about: "The tatter's patches this many times longer along the arc than across it (the arms run nearly round): wisps along the lane, not round spots; 1 round. Illustrative (S118)." },
-  { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.12, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
+  { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.25, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
 

@@ -9,7 +9,7 @@ import { ILL_MAP, type IllFrame } from "./feature";
 import { features, illArrays, illContextFor, illDefaults, illEffective, illGlsl, illMapPlanes, illStale, illUniformValues, illustrativeFragment, paramsOf } from "./index";
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
 import { lanes, shapeOf } from "./lanes";
-import { LANE_ARRAYS, LANE_MAP, type LaneGeometry, type LaneShape, type Piece, barAngle, barRidges, buildLaneMap, chainRidge, geometryOf, laneLateral, pieceLength, piecePoint, shapeAt } from "./lanesMap";
+import { LANE_ARRAYS, LANE_MAP, SHAPE_KEYS, type LaneGeometry, type LaneShape, type Piece, barAngle, barRidges, buildLaneMap, chainRidge, geometryOf, laneLateral, pieceLength, piecePoint, shapeAt } from "./lanesMap";
 
 const DEG = Math.PI / 180;
 const piece = (over: Partial<Piece>): Piece => ({ chain: 0, order: 0, r0: 4, phi0: 1, pitchDeg: 15, extent: 1.2, join: 0, ...over });
@@ -327,7 +327,7 @@ describe("the lanes following the arm's drawn light (S114, B)", () => {
     expect(ngc.illLanesFollow[0]).toBe(0);
     expect(ngc.illLanesFollowBar[0]).toBe(0);
     const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
-    expect(mw.illLanesFollow[0]).toBe(0.85); // S115 (B): a faint thread kept through the ribbon's gaps
+    expect(mw.illLanesFollow[0]).toBe(1); // S118 (A): no lane past its ribbon's light (S115 0.85: a faint thread kept through the gaps)
     expect(mw.illLanesFollow[2]).toBeGreaterThan(mw.illLanesFollow[1]);
     expect(mw.illLanesFollowBar[0]).toBe(0);
   });
@@ -391,4 +391,46 @@ describe("the ink's floor and paint (S115, B)", () => {
     expect(Math.max(...vals) - Math.min(...vals)).toBeGreaterThan(0.02);
     for (const v of vals) expect(Math.abs(v - 0.12)).toBeLessThanOrEqual(0.1 * 1.35 + 1e-12);
   });
+});
+
+describe("the lanes' tatter (S118, A)", () => {
+  const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+  it("is a uniform: on by default on the Milky Way, off on NGC 4414, and no key of the map's", () => {
+    const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(mw.illLanesTatter[0]).toBe(1);
+    expect(mw.illLanesTatter[1]).toBeCloseTo(0.02, 12);
+    expect(mw.illLanesTatter2[0]).toBe(1);
+    const ngc = lanes.uniforms!(on("ngc_4414"), { template: "ngc_4414", frame: null }) as Record<string, number[]>;
+    expect(ngc.illLanesTatter[0]).toBe(0);
+    for (const k of ["tatter", "tatterGrain", "tatterBite", "tatterSwell", "tatterStretch", "tatterSoft"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
+  });
+
+  it("breaks the stroke in the GLSL after the mottle and before the edge, and only when on", () => {
+    const g = lanes.glsl ?? "";
+    expect(g).toContain("uniform vec4 illLanesTatter;");
+    expect(g).toContain("if (illLanesTatter.x > 0.0) {");
+    expect(g.indexOf("if (illLanesMottle > 0.0)")).toBeLessThan(g.indexOf("if (illLanesTatter.x > 0.0)"));
+    expect(g.indexOf("if (illLanesTatter.x > 0.0)")).toBeLessThan(g.indexOf("float inked ="));
+  });
+});
+
+describe("the band mask on its coarse lattice (S118, A)", () => {
+  const one = piece({ r0: 5, extent: 2.5 });
+  it("keeps the lane where the mask is 1 and cuts it where 0, smoothly between, reading the mask far fewer times than texels", () => {
+    const a = buildLaneMap(geometry([one]), PLAIN, 300, 600);
+    let reads = 0;
+    const ramp = buildLaneMap({ ...geometry([one]), bandMask: (r) => { reads += 1; return Math.min(1, Math.max(0, (r - 5.5) / 1)); } }, PLAIN, 300, 600);
+    let inked = 0;
+    for (let o = 0; o < a.data.length; o++) if (a.data[o] > 0) inked += 1;
+    expect(reads).toBeLessThan(inked / 4);
+    const dR = 30 / 300;
+    for (let j = 0; j < 600; j += 5) {
+      for (let i = 0; i < 300; i += 1) {
+        const r = (i + 0.5) * dR;
+        const o = j * 300 + i;
+        if (r < 5.1) expect(ramp.data[o]).toBe(0);
+        if (r > 7 && r < 29) expect(Math.abs(ramp.data[o] - a.data[o])).toBeLessThanOrEqual(1);
+      }
+    }
+  }, 30_000);
 });
