@@ -25,8 +25,9 @@
 // A level is drawn only where its blobs are larger than a few pixels (the view's limit, as flocShine.ts's), and no
 // shoulder or gap is thinner than a pixel. Everything is off with `heap` 0 and `heapDust` 0: the veil is then
 // S115's, bit for bit (the Milky Way's is never touched).
-// AS SHIPPED AT S116 (NGC 4414): `heap` 1.3, `heapDust` 0.15, the gatherings 300 pc (heaps 150 pc, lumps 75, 37 and 19),
-// the cover 0.42. What the variants showed (galaxygen-lead/s116/c/sheets): at the cover the offline sheet liked
+// AS SHIPPED AT S116 (NGC 4414): `heap` 1.0, `heapDust` 0.04, `heapFrom` 3, `heapTo` 7, `heapLevel` 0.12 (the lead's
+// picks; the builder's own were `heap` 1.3, `heapDust` 0.15), the gatherings 300 pc (heaps 150 pc, lumps 75, 37 and
+// 19), the cover 0.42. What the variants showed (galaxygen-lead/s116/c/sheets): at the cover the offline sheet liked
 // (0.75) every blob merges between the bands and nothing is seen; deep dust with a weak light (`heapDust` 0.4,
 // `heap` 0.4) is dark torn flakes - the gaps become the figure; a soft wide gap with strong lumps (`heapGap` 150,
 // `heapLump` 2) is pale spots on stone; the heaps must be the brighter thing (`heap` about 1 or more, the level
