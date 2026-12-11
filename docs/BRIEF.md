@@ -30,7 +30,7 @@ The Milky Way: `arms.skelpitch`, `arms.skelwrapfloor` (the arm pattern; reroll i
 
 ## The state (2026-12-12)
 On your "continue until i say to stop" S117 opened from S116's close and closes into `main`; S118 follows unless you
-say stop. Four Opus builders, two early readers. Final code head 533ceeea. **No byte under `model/galaxy` moved**
+say stop. Four Opus builders, two early readers. Final code head 8bf022a0. **No byte under `model/galaxy` moved**
 (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged. GitHub: S116's run 48788990849 read in the
 session; S117's dispatched. Next: #240, D289.
 

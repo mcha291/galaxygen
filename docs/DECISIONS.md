@@ -21878,7 +21878,11 @@ contrast (now the photograph's) and the outer colour, and further on the inner c
 PLACEHOLDER: the lead adds the review's paragraph when the reviewer hands back.
 
 **The gates.**
-On the final code head 533ceeea (`s117/final/SUMMARY.txt`, 2026-12-11 16:18Z to 16:48Z, the reviewer sharing the
+After the writer's reading one more pick was taken (8bf022a0, ruling 163: `lanes.outerRadius` 12.5 -> 14, `gaps` 0.5 ->
+0.4 - more of the Milky Way's dust kept on its outer arcs; the close stand's fourth arc still nearly bare) and the
+gates run again on that closing head, all green (`s117/final2/SUMMARY.txt`, 2026-12-11 17:16Z to 17:45Z: vitest
+serial 1039 passed 1 skipped, the picture test 16 passed, both physical look frames the baseline's bytes; the Milky
+Way by the tool: arm contrast 1.71, dark fraction 0.035). Before it, on the code head 533ceeea (`s117/final/SUMMARY.txt`, 2026-12-11 16:18Z to 16:48Z, the reviewer sharing the
 machine): the model unchanged, typecheck, vitest serial 1039 passed 1 skipped, build, the eight-frame capture, the
 picture test 16 passed (the nine committed physical frames byte for byte), the documents' fast tests - ALL GREEN. Both
 physical look frames are the baseline's bytes (9de9b23b..., bca52b22...). Outside `frontend/src/galaxy/illustrative/`
@@ -21901,11 +21905,11 @@ committed frame, `frames.json` or thumbnail; the two physical frames byte for by
 bca52b22..., checked by the documents' writer); the register (117 open = 50 + 67, 104 discharged; nothing entered or
 discharged; #238 and #239 still the owner's); `batch-r`, `batch-q-lanes`, `q-231` untouched and unmerged. GitHub's full
 suite on S116's head (run 48788990849) read by the lead during the session; on S117's head: dispatched at the close.
-Next: #240, D289. The four frames of this close, the final head 533ceeea's capture:
+Next: #240, D289. The four frames of this close, the closing head 8bf022a0's capture (the two NGC 4414 frames unchanged from 533ceeea):
 `docs/pictures/s117/milky_way-illustrative.png` (sha256
-c958389c9c8c19e150ee815f0dd7151c4e5607821d8d7b1fbed1d065eac24cbf), `docs/pictures/s117/ngc_4414-illustrative.png`
+447399ef603b268dcf600942fb78f23ee9818bb781df5f035ae3f4ac494eba84), `docs/pictures/s117/ngc_4414-illustrative.png`
 (sha256 5b499806869944a1f351980ae62a7dc18a43727e17e97e3555e4349ba5a1d2f8),
 `docs/pictures/s117/milky_way-illustrative-edge.png` (sha256
-e71b693238417524ca7832fab0bd53d3b712e1fcbe3d7e5db22d88f2e2758c78) and
+b79f40a903248b1ac7e112f40babf31da7424efd58140ffcc3cbde919f063027) and
 `docs/pictures/s117/ngc_4414-illustrative-edge.png` (sha256
 d4e691d61fd121b32586fbcb6b0efb168780b922a470e148ad6a2689eb17f839).

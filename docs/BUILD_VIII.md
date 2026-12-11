@@ -310,6 +310,7 @@ restarted on another model rather than resumed into the same overload (D277).
 | 160 | NGC 4414's points, whorl and outer disc | the points placed off the dust by a JavaScript twin of the bands (`sparkOffBands` 0.6, `sparkCount` 340): 22 by the tool against the photograph's 97 - NOT achieved (600 even sparks read as salt); the inner whorl built and off (`sweepWhorl` 0: tiger stripes at the close stand); the dim blue outer disc not achieved (D288) |
 | 161 | Star sizes on the Milky Way | not achieved again: the field-star law (`sparklefield*`, off) blooms soft discs at the close stand; the brightest stars after the bloom, or a per-point size in FluxPoints, is next (D288) |
 | 162 | Independent readings | after the merge AND after the lead's picks, every session; the lead's last picks may go unread to the writer only when they answer the last reading by values (as at S117) (D288) |
+| 163 | The last pick, on the writer's reading | `lanes.outerRadius` 12.5 -> 14, `gaps` 0.5 -> 0.4 (8bf022a0): the flecks of ruling 155 had fixed the vine and the branches mainly by being much less dust - the close stand's fourth arc and the full frame's outer arcs had none; at these values the inner arcs carry more flecks and the bottom arc a few; the fourth arc still has almost none (its ribbon's light gates the ink): S118's (D288) |
 
 ## 5. What done means
 

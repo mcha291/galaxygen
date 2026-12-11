@@ -2033,7 +2033,7 @@ smaller in the frame; the bloom's widest blur nearly off, so the bar no longer s
 brown flecks several abreast in the cloud; the pink ragged blots in clusters, no large complexes; the ribbons broader;
 the sparkle faded toward edge-on point by point. **NGC 4414**: the dust warm brown instead of near-black, its bands
 long and unbroken; the bright points placed off the dust. **Both**: a held copy of the last frame covers the canvas
-at a look switch. The four of the final head 533ceeea are committed as plain pictures in `docs/pictures/s117/` (sha256
+at a look switch. The four of the closing head 8bf022a0 (533ceeea with a little more dust kept on the Milky Way's outer arcs, ruling 163) are committed as plain pictures in `docs/pictures/s117/` (sha256
 in D288).
 
 ## 78. The yardstick on S117's frames
