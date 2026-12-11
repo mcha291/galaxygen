@@ -211,7 +211,7 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
   const sk = buildSkeleton({ pieces, bar: { halfLength: 4, angle: 0.6 } }, { lesser: 2, spurs: 2 });
   const p = { ...illDefaults("milky_way") } as Record<string, number>;
   // (S116 B2: the structure is checked with the bar ends as S106 laid them; barEndLoose has its own test below.)
-  const local = { ...Object.fromEntries(knots.controls.map((c) => [c.key, p[illKey(knots, c)]])), barEndLoose: 1 };
+  const local: Record<string, number> = { ...Object.fromEntries(knots.controls.map((c) => [c.key, p[illKey(knots, c)]])), barEndLoose: 1 };
 
   it("is the Milky Way's default and not NGC 4414's", () => {
     expect(illDefaults("milky_way")["knots.place"]).toBe(1);
