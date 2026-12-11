@@ -576,15 +576,15 @@ export const arms: IllFeature = {
       about: "...and gone from this many bar half-lengths on, smoothly between. Illustrative (S109).",
     },
     {
-      key: "skelwrap", label: "arms wrap the bar", min: 0, max: 0.6, step: 0.005, unit: "turn", default: 0,
+      key: "skelwrap", label: "arms wrap the bar", min: 0, max: 0.6, step: 0.005, unit: "turn", default: 0, perTemplate: { milky_way: 0.5 },
       about: "Each major arm wound up to this many EXTRA turns near the bar: it leaves the bar's tip where it did, runs close round the bar at a low pitch, then opens more steeply and is back on its own winding by the radius below - the arms beyond it, and the lesser arms' places between the majors, as without it (the lessers near the bar follow the majors). Held so no arm opens past about 50 degrees. 0 none. Illustrative (S116).",
     },
     {
-      key: "skelwrapout", label: "wrap gone at", min: 1.3, max: 6, step: 0.05, unit: "× start", default: 3,
+      key: "skelwrapout", label: "wrap gone at", min: 1.3, max: 6, step: 0.05, unit: "× start", default: 3, perTemplate: { milky_way: 1.6 },
       about: "The radius, times the major arms' start, by which the wrap above is undone (the arm back on its own winding): nearer, a sharper opening after the wrap. Illustrative (S116).",
     },
     {
-      key: "skelwrappeak", label: "wrap's peak", min: 0.1, max: 0.7, step: 0.01, unit: "", default: 0.3,
+      key: "skelwrappeak", label: "wrap's peak", min: 0.1, max: 0.7, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.7 },
       about: "Where, as a share of the way out (in ln R) from the arms' start to the radius above, the extra winding peaks: low, the arm turns round the bar at once and opens early; high, it hugs longer. Illustrative (S116).",
     },
     {
@@ -592,7 +592,7 @@ export const arms: IllFeature = {
       about: "The share of the wrap above that the lesser arms (laid evenly between the majors, skeleven) follow: 1 they wind with the majors (the inner pattern twisted whole, the lessers crowded against the majors round the bar and spread where they open); 0 they keep their places and only the majors wrap. Illustrative (S116).",
     },
     {
-      key: "skelwrapkeep", label: "wrap kept outward", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      key: "skelwrapkeep", label: "wrap kept outward", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
       about: "The share of the wrap's extra winding NOT undone beyond its radius: 0 the arms beyond as without it; 1 the whole pattern beyond turned by the wrap (no steep opening after it) - at half a turn a two-armed skeleton falls back on itself, the two majors' places swapped. Illustrative (S116).",
     },
     {
@@ -688,7 +688,7 @@ export const arms: IllFeature = {
       about: "The radius, bar half-lengths, where the lift above is gone (smoothly from the majors' start). Illustrative (S112).",
     },
     {
-      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.3 },
+      key: "skelfan", label: "fans at the bar's tips", min: 0, max: 10, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
       about: "A broad white fan of ADDED light along the first stretch of each major arm from the bar's tip (weighted along the arm by the winding turned from its start, across it a gaussian of the width below), this many times the model's starlight at the innermost ring: the arms leave the bar as the picture's brightest light; 0 none. Illustrative (S112).",
     },
     {
@@ -784,11 +784,11 @@ export const arms: IllFeature = {
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
-      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.95 },
+      key: "baraddlen", label: "added bar's length", min: 0.3, max: 3, step: 0.01, unit: "× start", default: 1, perTemplate: { milky_way: 0.85 },
       about: "The added bar's half-length as a multiple of where the major arms start (the arms' start times the published bar half-length; the half-length itself off the skeleton), so its ends reach the arms' starts whatever the bar's length. Illustrative (S112).",
     },
     {
-      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.62 },
+      key: "baraddq", label: "added bar's slimness", min: 0.2, max: 3, step: 0.01, unit: "× q", default: 1, perTemplate: { milky_way: 0.7 },
       about: "The added bar's axis ratio as a multiple of the published bar_axis_ratio. Illustrative (S112).",
     },
     {
@@ -808,7 +808,7 @@ export const arms: IllFeature = {
       about: "With the flanks above, the least width of the added bar's pointed ends, as a share of its body's: lower a finer point. Illustrative (S113).",
     },
     {
-      key: "baraddround", label: "added bar as an ellipse", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      key: "baraddround", label: "added bar as an ellipse", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 },
       about: "The added bar's body drawn by this share as a true (super)ellipse: a flat-topped body whose light falls smoothly over its own soft edge (the width below) at its outline (the exponent below, the bar's length and slimness), the same at its ends as along its flanks - rounded ends, no points; the total light kept as the softness changes. 0 the S112/S113 body (the flanks and tips above). Illustrative (S116).",
     },
     {
@@ -816,7 +816,7 @@ export const arms: IllFeature = {
       about: "The rounded body's outline as a superellipse of this exponent: 2 an ellipse, higher a fuller, boxier oval, lower a lens. Illustrative (S116).",
     },
     {
-      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2,
+      key: "baraddroundsoft", label: "ellipse's soft edge", min: 0.03, max: 0.6, step: 0.01, unit: "", default: 0.2, perTemplate: { milky_way: 0.1 },
       about: "The rounded body's edge: its light falls from the flat top to nothing over about four times this share of the outline's radius about the outline (a logistic fall): low a crisp edge, high a soft glow. Illustrative (S116).",
     },
     {
@@ -824,7 +824,7 @@ export const arms: IllFeature = {
       about: "The added bar's light from white toward cream by this share. Colour for appearance (S112).",
     },
     {
-      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 0.6 },
+      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 1.2 },
       about: "A brighter white-yellow core at the added bar's centre, this many times its body's light, falling as a gaussian of the outline's radius (the size below); 0 none. Illustrative (S112).",
     },
     {
