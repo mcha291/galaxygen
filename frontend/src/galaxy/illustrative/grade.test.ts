@@ -271,3 +271,36 @@ describe("the framing's roll (S105)", () => {
     expect(paramsOf(framing, illDefaults("milky_way")).turn).toBe(0);
   });
 });
+
+describe("the exposure's roll-off and the bloom's threshold (S116)", () => {
+  const ngc = paramsOf(grade, illDefaults("ngc_4414"));
+  const mw = paramsOf(grade, illDefaults("milky_way"));
+  // S116 (B2): on the Milky Way too (its lanes at +3 salmon lines in a cream wash without it; b2/cr_exp3.png).
+  it("is on for both templates, and moves nothing at exposure 0", () => {
+    expect(ngc.exproll).toBe(1);
+    expect(ngc.expbloom).toBe(1);
+    expect(mw.exproll).toBe(1);
+    expect(mw.expbloom).toBe(1);
+    const off = { ...ngc, exproll: 0, expbloom: 0 };
+    for (const L of [1e-4, 0.01, 0.3, 3]) expect(gradeTone(L, ngc, 0)).toBe(gradeTone(L, off, 0));
+    expect(gradeUniforms(ngc, 0).uExpBloom).toBe(1);
+  });
+  it("lifts the faint light as the plain scale does and keeps the bright light under full scale, in order", () => {
+    const off = { ...ngc, exproll: 0 };
+    expect(gradeTone(1e-5, ngc, 3) / gradeTone(1e-5, off, 3)).toBeGreaterThan(0.97);
+    let last = 0;
+    for (const L of [0.01, 0.03, 0.1, 0.3, 1, 3]) {
+      const y = gradeTone(L, ngc, 3);
+      expect(y).toBeGreaterThan(last);
+      expect(y).toBeLessThanOrEqual(gradeTone(L, off, 3) + 1e-12);
+      last = y;
+    }
+    // below 0 the plain scale
+    for (const L of [0.01, 0.3]) expect(gradeTone(L, ngc, -2)).toBe(gradeTone(L, off, -2));
+  });
+  it("raises the bloom's threshold with the exposure handed over", () => {
+    expect(gradeUniforms(ngc, 3).uExpBloom).toBeCloseTo(1 / 8, 12);
+    expect(gradeUniforms(mw, 3).uExpBloom).toBeCloseTo(1 / 8, 12);
+    expect(gradeUniforms({ ...mw, expbloom: 0 }, 3).uExpBloom).toBe(1);
+  });
+});

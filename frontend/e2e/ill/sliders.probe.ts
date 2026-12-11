@@ -53,6 +53,16 @@ const MOVES: Move[] = [
         { template: "ngc_4414", label: "flocculent network: heaps: contrast", filter: "heaps: contrast", values: [0.6, 0.2, 0.4] },
       ].map((m) => ({ ...m, extra: true })) as Move[])
     : []),
+  // R116 (reviewer): S116's new controls - the wrap (the skeleton, so every arm plane), the cloudlets and the rounded
+  // bar (uniforms), NGC 4414's heaps (a uniform). Skipped where the build has no such slider.
+  ...(process.env.R116_EXTRA === "1"
+    ? ([
+        { template: "milky_way", label: "arms: arms wrap the bar", filter: "arms wrap the bar", values: [0.4, 0.45, 0.5] },
+        { template: "milky_way", label: "arms: arm cloudlets", filter: "arm cloudlets", values: [2, 4, 3] },
+        { template: "milky_way", label: "arms: added bar as an ellipse", filter: "added bar as an ellipse", values: [0.5, 0.8, 1] },
+        { template: "ngc_4414", label: "flocculent network: heaps: light", filter: "heaps: light", values: [1, 1.6, 1.3] },
+      ].map((m) => ({ ...m, extra: true })) as Move[])
+    : []),
 ];
 
 const BOUND = Number(process.env.GALAXYGEN_ILL_STALL_MS ?? "Infinity");
@@ -98,6 +108,8 @@ const rebuilding = (page: Page) => page.getByRole("status").filter({ hasText: "r
 
 for (const template of ["milky_way", "ngc_4414"] as const) {
   test(`the illustrative sliders' stall on ${template}`, async ({ page }) => {
+    // R116: the extra moves lengthen the Milky Way's run past the config's 600 s.
+    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1") test.setTimeout(1_500_000);
     await page.addInitScript(
       ([lookKey, tuningKey]) => {
         localStorage.setItem(lookKey, "illustrative");

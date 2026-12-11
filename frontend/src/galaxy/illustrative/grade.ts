@@ -85,6 +85,18 @@ const CONTROLS: readonly IllControl[] = [
     key: "expblack", label: "black level follows", min: 0, max: 1, step: 0.01, unit: "", default: 1,
     about: "How far the black level follows the brightness so scaled (its level times the scale to this power, at most 0.45): 1, what was dark at exposure 0 stays dark brighter, so the faint smooth glow and the bloom round the disc do not rise into a pale veil; 0 the black level kept. Illustrative (S114).",
   },
+  // S116 (D): NGC 4414's inner disc sits near the knee at exposure 0, so the brightness scale above (2x at +3) put the
+  // whole inner disc, its dust lanes too, into the shoulder - one flat cream wash. Rolled, a brighter exposure lifts
+  // the faint light by the full scale and the bright light less, approaching full scale without passing it (y s / (1 +
+  // (s - 1) y)), so the dust keeps its contrast; a darker exposure stays the plain scale. At exposure 0 nothing moves.
+  {
+    key: "exproll", label: "brightness roll-off", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
+    about: "Above 0 exposure the brightness scale (the previous controls) rolled off toward full scale: 1 the faint light lifted by the whole scale and the bright light less, never past full scale, so a bright disc keeps its dust and does not wash cream; 0 the plain scale. At exposure 0 and below nothing moves. Illustrative (S116).",
+  },
+  {
+    key: "expbloom", label: "bloom follows exposure", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1, ngc_4414: 1 },
+    about: "1: the bloom's threshold raised (and lowered) with the share of the exposure handed over, so the bloom blooms the same light at any exposure (scaled with it) instead of spreading from far more of the disc at +3 into a pale halo; 0 the threshold kept. At exposure 0 nothing moves. Illustrative (S116).",
+  },
 ];
 
 export const grade: IllFeature = {
@@ -100,6 +112,9 @@ export function gradeUniforms(p: IllParams, exposure = 0): Record<string, number
   return {
     uExpIn: 2 ** -handed,
     uExpOut: 2 ** (handed * (p.explift ?? 0.35)),
+    uExpRoll: p.exproll ?? 0,
+    // Not a uniform of the pass: HdrOutput's bloom threshold is divided by this (1 where the bloom does not follow).
+    uExpBloom: (p.expbloom ?? 0) >= 0.5 ? 2 ** -handed : 1,
     uGain: 2 ** (p.gain ?? 0),
     uStretch: p.stretch ?? 30,
     uWhite: p.white ?? 1,
@@ -156,6 +171,8 @@ export const GRADE_FRAGMENT = /* glsl */ `
   uniform float uHighlight;
   uniform float uExpIn;
   uniform float uExpOut;
+  uniform float uExpRoll;
+  uniform float uExpBloom; // read by the bloom's threshold (GalaxyView), not here
   varying vec2 vUv;
   float gradeLum(vec3 c) { return dot(c, vec3(${LUMA.join(", ")})); }
   float gradeAsinh(float x) { return log(x + sqrt(x * x + 1.0)); }
@@ -178,7 +195,11 @@ export const GRADE_FRAGMENT = /* glsl */ `
     float L = gradeLum(c);
     float y = gradeAsinh(uStretch * uGain * L) / gradeAsinh(uStretch * uWhite);
     y = pow(max(y, 0.0), uContrast);
-    if (uExpOut != 1.0) y *= uExpOut;
+    if (uExpOut != 1.0) {
+      // S116: above exposure 0, the scale rolled off toward full scale by uExpRoll.
+      float lin = y * uExpOut;
+      y = uExpOut > 1.0 && uExpRoll > 0.0 ? mix(lin, lin / (1.0 + (uExpOut - 1.0) * y), uExpRoll) : lin;
+    }
     y = gradeToe(gradeShoulder(y, uKnee), uBlack);
     vec3 c2 = c * (y / max(L, 1e-8));
     c2.g = mix(c2.g, min(c2.g, 0.5 * (c2.r + c2.b)), uGreen);
@@ -242,7 +263,10 @@ export function gradeTone(L: number, p: IllParams, exposure = 0): number {
   const u = gradeUniforms(p, exposure);
   let y = Math.asinh(u.uStretch * u.uGain * L) / Math.asinh(u.uStretch * u.uWhite);
   y = Math.max(y, 0) ** u.uContrast;
-  if (u.uExpOut !== 1) y *= u.uExpOut;
+  if (u.uExpOut !== 1) {
+    const lin = y * u.uExpOut;
+    y = u.uExpOut > 1 && u.uExpRoll > 0 ? lin + (lin / (1 + (u.uExpOut - 1) * y) - lin) * u.uExpRoll : lin;
+  }
   return toe(shoulder(y, u.uKnee), u.uBlack);
 }
 

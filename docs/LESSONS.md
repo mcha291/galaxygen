@@ -2654,3 +2654,27 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   agent by message (it writes its notes, commits nothing and stops), swap the recurring watchdog for a one-shot resume
   after the reset, and run only token-free scripts meanwhile. S115 paused at 84 % and resumed cleanly about two and a
   half hours later. (S115, D286, ruling 134)
+
+## From S116 (BUILD_VIII rows 152-156: three Opus lanes and one Fable, two early readers, a second pass, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [close] **A pick that answers one reader's finding must be read against the reader's WHOLE list.** The lead's fatter
+  bar answered "slim and pale" and re-created "a plug in a lens", which the second pass had just removed. (S116, D287)
+- [viewer] **Ask for the cause before the cure.** Three causes this session were found by switching terms off in
+  captures, and none was where the briefs guessed: the pale plate round the bar was the bloom, the cut-out puffs the
+  crest mask read through a coarse grid, the exposure wash the bloom's fixed threshold. (S116, D287)
+- [viewer] **A camera-level fix overshoots where a per-point one is wanted.** The sparkle's edge-on fade, one weight on
+  the camera's sight line, took out the gold clump and every star clump in the lane with it; 0.4 is a compromise, not
+  a cure. (S116, D287)
+- [close] **A statistic's name is not its meaning.** The tool's "slope" is the power-spectrum slope of the unsharp
+  texture; it was read for a session as the light falling too fast outward, and a builder was briefed on it. Read what
+  the tool computes before writing a defect from its number. (S116, D287, ruling 144)
+- [viewer] **A texture that fails as a drawn thing may work as the complement of the light.** NGC 4414's heaps worked
+  on the fifth attempt, built as light with the dust as what is left between, prototyped offline first - and were then
+  nearly lost to colour and rim changes made in the same pass. One pass, one change of kind. (S116, D287)
+- [close] **Run the independent reader after EVERY merge of substance, not once.** It costs minutes; S116 ran it twice,
+  and the documents' writer still found the lens unanswered and a new emptiness edge-on. (S116, D287, ruling 145)
+- [infra] **vitest's worker-recovery tests time out when two builders load the machine.** Commit a values pick on the
+  touched files' tests and let the gates rerun everything on a quiet machine. (S116, D287)
+- [viewer] **A gain in one form can read as a new form of the old defect.** The first arm now wraps the bar as the goal's
+  does, but with the wrap the inner windings close as three or four nested near-circles - a target, where S111 had
+  taken an oval away. Look at the whole centre, not the one arm the brief named. (S116, D287; the documents' writer's reading)

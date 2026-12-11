@@ -225,18 +225,23 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | nu
   const satellites = Math.max(0, Math.round(p.satellites ?? 0));
   const halo = Math.max(0, p.halo ?? 0);
   const haloSize = Math.max(0.5, p.haloSize ?? 3);
+  // S116 (B2): a bar end's complex loosened - its members spread `barEndLoose` times as far along and across the arm
+  // and its first member no longer the ceiling's ball at the centre (a loose cluster of separate nodes); 1 as before.
+  let loose = 1;
   const members = (f: NonNullable<ReturnType<typeof frameAt>>, count: number, scale: number, big: boolean, onCrest = 0) => {
-    const spread = big ? complexSpread : 1;
+    const spread = big ? complexSpread * loose : 1;
     for (let m = 0; m < count; m++) {
+      // (The first member keeps its place along the arm - no draw, so every later region's draws are as before.)
+      const centre = m === 0 && big && loose === 1;
       const along = (m === 0 && big ? 0 : gaussOf(next)) * bunchLen * spread;
-      const g = gaussOf(next);
+      const g = gaussOf(next) * (big ? loose : 1);
       let off = (inner + across * g) * f.width * (1 - onCrest);
       if (laneAt && at && onCrest < 1) {
         const l = laneAt(at.a, at.R, along);
         if (l !== null) off += onLane * (1 - onCrest) * (l + laneScatter * g - off);
       }
       const u = next();
-      const radius = big && m === 0 ? ceiling : paretoRadius(big ? 0.15 + 0.6 * u : u, floor, ceiling, slope);
+      const radius = centre ? ceiling : paretoRadius(big ? 0.15 + 0.6 * u : u, floor, ceiling, slope);
       add(f, along, off, radius, scale * Math.pow(radius / floor, lightSize));
     }
   };
@@ -263,7 +268,9 @@ export function placeOnSkeleton(sk: Skeleton, p: IllParams, lane: LaneShape | nu
       const f = frameAt(sk, a, tipR);
       if (!f) continue;
       at = { a, R: tipR };
+      loose = Math.max(1, p.barEndLoose ?? 1);
       complex(f, barEnds);
+      loose = 1;
       centres.push(f.x, f.y);
       // S112 (B): the bar tip's cluster of blue-white knots about its complex (the goal's tips), `tipPoints` of them
       // spread over the complex's reach along the arm and across it, each `tipGain` times a floor region's light.

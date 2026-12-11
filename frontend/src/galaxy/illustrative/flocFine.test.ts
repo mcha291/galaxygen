@@ -15,16 +15,17 @@ const v = (over: Record<string, number>) => (k: string) => over[k] ?? FINE_CONTR
 const UNIFORMS = ["illFlocFnA", "illFlocFnB", "illFlocFnC", "illFlocFnD", "illFlocFnE", "illFlocFnF", "illFlocFnG"];
 
 describe("the fine net (S115, lane C)", () => {
-  it("draws none on the Milky Way, none in another style, and on NGC 4414 the heaps (the net off as shipped, on by its slider)", () => {
+  it("draws none on the Milky Way, none in another style, and none on NGC 4414 as shipped (S116: flocHeap.ts's heaps took its heaps' place), each on by its slider", () => {
     for (const t of ["milky_way", null]) {
       expect(values(t).illFlocFnA[0]).toBe(0);
       expect(values(t).illFlocFnC[0]).toBe(0);
     }
     expect(values("ngc_4414").illFlocFnA[0]).toBe(0);
-    expect(values("ngc_4414").illFlocFnC[0]).toBeGreaterThan(0);
+    expect(values("ngc_4414").illFlocFnC[0]).toBe(0);
+    expect(values("ngc_4414", { fineLight: 0.4 }).illFlocFnC[0]).toBe(0.4);
     expect(values("ngc_4414", { fine: 0.3 }).illFlocFnA[0]).toBe(0.3);
     expect(values("ngc_4414", { fine: 0.3, style: 0 }).illFlocFnA[0]).toBe(0);
-    expect(values("ngc_4414", { style: 0 }).illFlocFnC[0]).toBe(0);
+    expect(values("ngc_4414", { fineLight: 0.4, style: 0 }).illFlocFnC[0]).toBe(0);
     // The Milky Way's value of every control is the control's own default: a per-template value is NGC 4414's only.
     for (const c of FINE_CONTROLS) expect(Object.keys(c.perTemplate ?? {}).filter((t) => t !== "ngc_4414"), c.key).toEqual([]);
     // The two switches are off by default: a template without a preset draws no net.

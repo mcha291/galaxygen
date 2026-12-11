@@ -27,6 +27,8 @@
 // ranges) and the NET IS OFF (`fine` 0). No setting of the net tried was a gain at the close stand: thin gaps read
 // as hairlines and cracked glaze, wide ones as brown mortar between angular flagstones, bent ones as scribbles; the
 // controls are left at the least bad values found (gaps of 0.3, nothing thinner than 3 px) for whoever goes on.
+// S116: the heaps are off too (`fineLight` 0.4 -> 0): flocHeap.ts's round heaps took their place, and the dust is
+// drawn there as what the heaps leave. This file's field is kept as built, behind its two sliders.
 
 import type { IllControl } from "./feature";
 
@@ -39,7 +41,7 @@ export const FINE_CONTROLS: IllControl[] = [
   { key: "fineStretch", label: "fine net: heap stretch", min: 1, max: 2.5, step: 0.01, unit: "×", default: 1.3, about: "How many times longer along the spiral than across a heap is (1 round heaps). S115. Illustrative." },
   { key: "fineRatio", label: "fine net: finer level size", min: 0.2, max: 0.8, step: 0.01, unit: "×", default: 0.42, about: "Each finer level's heap size as a share of the last's. S115. Illustrative." },
   { key: "fineShare", label: "fine net: finer level depth", min: 0, max: 1.5, step: 0.01, unit: "×", default: 0.8, about: "Each finer level's filament depth as a share of the last's. S115. Illustrative." },
-  { key: "fineLight", label: "heaps: contrast", min: 0, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.4 }, about: "How far the light is gathered into the net's heaps: rounded, each its own brightness, darker creases between (0 off). S115. Illustrative." },
+  { key: "fineLight", label: "heaps: contrast", min: 0, max: 1.5, step: 0.01, default: 0, perTemplate: { ngc_4414: 0 }, about: "How far the light is gathered into the net's heaps: rounded, each its own brightness, darker creases between (0 off). S115. Illustrative." },
   { key: "fineCrease", label: "heaps: crease width", min: 0.02, max: 0.6, step: 0.01, default: 0.4, about: "How far from its border a heap reaches its full light, as a share of its size: low flat-topped tiles with thin creases, high soft domes. S115. Illustrative." },
   { key: "fineSpread", label: "heaps: brightness spread", min: 0, max: 2, step: 0.01, default: 0.4, about: "How far the heaps differ in brightness (0 all alike; high a few brilliant heaps among faint ones). S115. Illustrative." },
   { key: "fineWarp", label: "fine net: bend", min: 0, max: 1.5, step: 0.01, default: 0.5, about: "How far the plane is pushed about under the net, in heap sizes: the filaments bend and the heaps differ in size. S115. Illustrative." },

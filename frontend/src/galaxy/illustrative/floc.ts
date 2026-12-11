@@ -39,6 +39,7 @@ import { FLOC_ARRAYS, FLOC_MAP, type FlocShape, SHAPE_KEYS, buildFlocChannel, ge
 import { buildNetChannel } from "./flocNet";
 import { ARC_CONTROLS, ARC_GLSL, arcUniforms } from "./flocArcs";
 import { FINE_CONTROLS, FINE_GLSL, fineUniforms } from "./flocFine";
+import { HEAP_CONTROLS, HEAP_GLSL, heapUniforms } from "./flocHeap";
 import { SHINE_CONTROLS, SHINE_GLSL, shineUniforms } from "./flocShine";
 
 const CONTROLS: readonly IllControl[] = [
@@ -66,7 +67,7 @@ const CONTROLS: readonly IllControl[] = [
   },
   { key: "blue", label: "clump tint", min: 0, max: 1, step: 0.01, unit: "", default: 0.5, perTemplate: { ngc_4414: 0.6 }, about: "The clump glow's colour: 0 the light's own, 1 a blue-white. Colour for appearance." },
   {
-    key: "warmth", label: "inner warmth", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.7},
+    key: "warmth", label: "inner warmth", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.65},
     about: "A cream tint over the inner disc's light, fading outward: the old disc of the photograph. Colour for appearance.",
   },
   { key: "warmYellow", label: "warmth yellow", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 1 }, about: "The inner warmth's hue: 0 the S106 cream-orange, 1 a yellow-tan (more green kept, less red added), S110. Colour for appearance." },
@@ -314,6 +315,7 @@ const CONTROLS: readonly IllControl[] = [
   ...ARC_CONTROLS,
   // S115 (C): the fine net (flocFine.ts).
   ...FINE_CONTROLS,
+  ...HEAP_CONTROLS,
   { key: "lumpVary", label: "cloud strength spread", min: 0, max: 1, step: 0.01, unit: "", default: 0.7, perTemplate: { ngc_4414: 0.7 }, about: "How far the clouds differ in brightness one from the next; 0 all alike. (S111) Illustrative." },
   // S110 (B2): the disc's hue - red taken off the disc's light outside the nucleus, so a salmon-orange reads yellow-tan.
   { key: "tanHue", label: "disc yellow", min: 0, max: 0.3, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.12}, about: "The share of red taken off the disc's light (green given half of it, blue a tenth), from the yellow's radius outward: a salmon disc toward a yellow-tan; 0 none. (S110) Colour for appearance." },
@@ -1027,6 +1029,7 @@ export const floc: IllFeature = {
 ${SHINE_GLSL}
 ${ARC_GLSL}
 ${FINE_GLSL}
+${HEAP_GLSL}
   vec3 illFlocVeil(vec2 rp) {
     vec3 veil = vec3(1.0);
     vec3 map = illFlocRead(rp);
@@ -1105,6 +1108,14 @@ ${FINE_GLSL}
     if (illFlocStyle > 0.5 && (illFlocFnA.x > 0.0 || illFlocFnC.x > 0.0)) {
       fine = illFlocFine(rp, dense);
       av += illFlocDepth * illFlocInk * fine.x;
+    }
+    // S116 (C): the heaps (flocHeap.ts) - round heaps of light, dense between the bands and sparse inside them; the
+    // dust is what they leave (faint in a narrow gap, deep in a pool), their light multiplies the veil below.
+    vec3 heaps = vec3(0.0, 1.0, 0.0);
+    bool heapsOn = illFlocStyle > 0.5 && (illFlocHpA.x > 0.0 || illFlocHpD.x > 0.0);
+    if (heapsOn) {
+      heaps = illFlocHeaps(rp, dense);
+      av += illFlocDepth * illFlocInk * heaps.x;
     }
     // S112 (C): the dust's clouds (flocShine.ts), in the ink, over the lanes and the mesh.
     if (illFlocStyle > 0.5 && illFlocMkA.x > 0.0) av += illFlocDepth * illFlocInk * illFlocMurk(rp, band);
@@ -1196,6 +1207,8 @@ ${FINE_GLSL}
       if (illFlocBwA.x > 0.0 || illFlocShA.x > 0.0) veil *= illFlocShine(rp, band, dustT);
       // S115 (C): the heaps of the fine net.
       veil *= fine.y;
+      // S116 (C): the heaps' light, their lit tops toward a blue-white.
+      if (heapsOn) veil *= heaps.y * mix(vec3(1.0), vec3(0.9, 1.0, 1.16), illFlocHpF.z * heaps.z);
       // S106 (C3): the outer disc's light toward a blue-white, the inner left cream.
       if (illFlocCool > 0.0) veil *= mix(vec3(1.0), vec3(0.84, 0.97, 1.24), illFlocCool * smoothstep(0.7 * illFlocCoolR, 1.5 * illFlocCoolR, rp.x));
     }
@@ -1289,6 +1302,7 @@ ${FINE_GLSL}
       ...arcUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
       // S115 (C): the fine net.
       ...fineUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
+      ...heapUniforms((k) => p[k] ?? DEFAULTS[k], (p.style ?? DEFAULTS.style) >= 0.5),
     };
   },
 };
