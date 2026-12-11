@@ -895,19 +895,19 @@ export const arms: IllFeature = {
     },
     // S116 (B2): the outer cloudlets' edges frayed into wisps and their strength let down, from the radius below.
     {
-      key: "cloudfray", label: "cloudlet fray", min: 0, max: 1.5, step: 0.01, unit: "", default: 0,
+      key: "cloudfray", label: "cloudlet fray", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.6 },
       about: "The cloudlets' outline broken by two fine noises (their threshold moved up and down by this much), so a puff's edge thins into loose wisps and specks instead of a crisp cut-out; full from the radius below outward, none inside its 0.6. 0 none. Illustrative (S116).",
     },
     {
-      key: "cloudsoft", label: "cloudlet soft edge", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      key: "cloudsoft", label: "cloudlet soft edge", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.8 },
       about: "The cloudlets' rise widened: the puff starts this share of the cover lower and comes up as the square of its smooth rise, so its edge is a long faint fade, not a step; with the radius below. 0 none. Illustrative (S116).",
     },
     {
-      key: "cloudfall", label: "outer cloudlets' fall", min: 0, max: 1, step: 0.01, unit: "", default: 0,
+      key: "cloudfall", label: "outer cloudlets' fall", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.4 },
       about: "The cloudlets' gain let down by this share from the radius below outward (none inside its 0.6), so an outer puff is no brighter than its faint ribbon. 0 none. Illustrative (S116).",
     },
     {
-      key: "cloudout", label: "outer cloudlets from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 0,
+      key: "cloudout", label: "outer cloudlets from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 0, perTemplate: { milky_way: 9 },
       about: "The radius, kpc, from which the fray, the soft edge and the fall above are full (ramping in from 0.6 of it); 0 everywhere. Illustrative (S116).",
     },
     {
