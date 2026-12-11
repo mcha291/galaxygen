@@ -1906,6 +1906,10 @@ lead's run of the tool the arm contrast is 1.77 again, the dark fraction 0.0188,
 `docs/pictures/s115/` are that last head's; the reading below holds, the hollow as dark as c32497e8's but for
 `bardim` 0.35.*
 
+*And one more after the review: the third sprite tier's cap halved (`arms.sparklehugecap` 40; 84c9e8c3, ruling 136) -
+the soft bloomed discs the reviewer found at a zoom-in are fainter; arm contrast 1.83, dark fraction 0.028, slope −2.68.
+The frames in `docs/pictures/s115/` are this closing head's.*
+
 After the reading above, the lead picked once more on its findings 1 to 3 (`arms.baraddsharp` 5, `baraddtip` 0.6,
 `arms.floor` 0.52, `bardim` 0.35, `lanes.outerRadius` 11.5; D286, ruling 133); only the Milky Way's frames moved. The
 writer of these amendments read them at full size beside c32497e8's and the goal, with 2x crops of the centre and the

@@ -21213,7 +21213,9 @@ took the weekly Fable quota from 4 % to about 21 % (ruling 124).
    1.76 -> 1.66 for a hollow that had barely changed) was acted on: three variants on the head (`s115/lead/m6`)
    showed that 0.45 with `bardim` 0.35 kept gives the same picture round the bar at the crop and, by the lead's run of
    the tool, arm contrast 1.67 -> 1.77, dark fraction 0.0157 -> 0.0188, slope −2.69 -> −2.72, inner colour −0.390 ->
-   −0.385. The numbers given for 9a5958d2 in this decision are that head's, not the last one's. Lane D (the remount warnings, rerolls, exposure +3 on NGC 4414, costs; `s115/D.md`) was briefed and
+   −0.385. The numbers given for 9a5958d2 in this decision are that head's, not the last one's. After the
+   review one more value moved (84c9e8c3, ruling 136, in the review's paragraph below): the closing head's numbers are
+   arm contrast 1.83, dark fraction 0.0281, slope −2.68, inner colour −0.368, outer −0.864. Lane D (the remount warnings, rerolls, exposure +3 on NGC 4414, costs; `s115/D.md`) was briefed and
    not run: it moves to S116 (ruling 132).
 
 **The rulings taken on recommendation** (`BUILD_VIII.md` section 4, rulings 123 to 134). (123) "Open S115 and continue
@@ -21277,13 +21279,48 @@ points inside 831 - nearer than c32497e8 on the inner colour, the colour step an
 goal's), further on A₂, A₄, the arm contrast (now below S114's 1.75) and the points; the slope as before.
 
 **The review.**
-PLACEHOLDER: the review's paragraph (the lead fills this in).
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer from `git archive` and
+compared the two builds. **No blocker.** *The physical look is `main`'s byte for byte*: on c32497e8 thirty stands
+and the warm-up (both templates, inclination 0 to 88, several azimuths, zoom in and out, star-first, exposure −2, +2
+and +3, a tuned combination, the layer's keys present under the physical look) - 31 of 31 identical - and thirteen
+swap paths (illustrative to physical twice, A-B-A, A to B, three rerolls, physics only on both templates) - 13 of 13;
+on 9a5958d2 a reduced list, 7 of 7 stands and 7 of 7 swap frames. *The probes, on 9a5958d2 and on `main`'s build back
+to back*: the slider-stall probe passes on both (no map plane built on the main thread; the longest frame gaps 117 to
+150 ms on the lane and sparkle moves against `main`'s 100 to 133; a lane-offset move now also rebuilds the regions on
+the main thread, 20 to 28 ms, so the head's long tasks are about 100 ms against 74 to 84); the program probe 0 of 3
+runs with a warning on both; the remount probe's warnings 36, 12, 36 on the head against 0, 12, 12 - higher, and not
+proven a difference (ruling 122); the look-switch probe FAILED on the head in 2 of 3 runs - one hung for ten minutes
+under the lead's own gate capture (load), one on the quiet machine took a dark sample 264 ms after a switch from the
+illustrative look with every later sample lit (a timing race at the first sample: low, to watch; `main` 3 of 3); the
+four S108 probes pass on both. *Cost, quiet machine, three runs a side (one march's GPU ms, head / `main`)*: the Milky
+Way's full frame 241, 225, 177 / 230, 208, 191 (no rise it could resolve), its close stand 58.3, 61.9, 50.6 / 49.0,
+49.0, 49.1 (about 19 % dearer; the reviewer's guess, not measured: the lanes' paint read at every sub-step); NGC
+4414's full frame too noisy to read, its close stand 155, 163, 154 / 146, 148, 148 (about 5 %: the heaps' GLSL, which
+runs with the net off). The Milky Way's worker jobs are CHEAPER on the head: arms 0.9 to 1.1 s against 1.1 to 1.5,
+lanes 131 to 181 ms against 303 to 414, sparkle 0.57 to 0.87 s against 0.77 to 1.18. *Two should-mends, both default
+values*: (1) at a 2x zoom-in of the Milky Way's close stand, many soft round bloomed discs - the third sprite tier,
+whose own cap (80) stood above the bloom; the lead's nine variants (`s115/lead/m7`, `m8`) confirmed the cause (its
+earlier reading from small tiles that the tier did not draw them was wrong) and halved the cap (`arms.sparklehugecap`
+80 -> 40, the plain tier's cap; 84c9e8c3, ruling 136): the discs are fainter, not gone (gone at 20, where the lanes read
+darker than S114's), the arm contrast by the tool is the goal's (1.83; 1.77 at 80) and the dark fraction 0.028 (0.019
+at 80; S114 0.031; the goal 0.0066) - the tier's bloom had been filling the lanes with light; (2) at exposure +3 the
+Milky Way's lanes read as salmon-pink lines, the paint being added light that rises with the exposure: NOT mended, it
+needs code (S116). *Low*: at the close stand the lanes are a regular chain of brown leaf-blades (taste); `skelwing`'s
+slider text still says three ridge widths; two unused uniform slots in `flocFine.ts`; `LANE_NEAR` duplicates a
+constant in `lanesMap.ts`; `knotsLayer.ts` places the regions twice on the main thread when `sharp` is on. *Checked
+and sound*: the lanes' GLSL shape memo is keyed on the point, so the hooks' order and a compiled-out hook are safe; no
+GLSL divide that can reach zero; every default inside its range; the count test the lead changed is still two-sided;
+`skelPlanes` still a named memo built in the worker; nothing changed outside the layer's directory. No seam, swimming
+or floating lane at 60 to 88 degrees, at azimuth 60, on the rerolls or on the orbit. Its one mend, merged: the
+slider-stall probe moves this session's new sliders (5e40a0d1). Not checked: the last two heads' own frames (values
+only; the lead's gates cover them); which term draws the close stand's cost; more than three remount runs a side.
 
 **The gates.**
 On c32497e8 (`s115/final/SUMMARY.txt`, 2026-12-10 23:02Z) and again on the final head 9a5958d2
 (`s115/final2/SUMMARY.txt`, 23:39Z), the machine quiet: the model unchanged, typecheck, vitest serial 1002 passed 1
 skipped (102 files), build, the eight-frame capture, the picture test 16 passed (the nine committed physical frames byte
-for byte), the documents' fast tests - ALL GREEN both times, and a third time on the last head 7d67ca73 (`s115/final3/SUMMARY.txt`, 2026-12-11 02:27Z). Both physical look frames are the baseline's bytes
+for byte), the documents' fast tests - ALL GREEN both times, a third time on 7d67ca73 (`s115/final3/SUMMARY.txt`, 2026-12-11 02:27Z) and a fourth on the closing head 84c9e8c3
+(`s115/final4/SUMMARY.txt`, 05:40Z). Both physical look frames are the baseline's bytes
 (9de9b23b..., bca52b22...). No file outside `frontend/src/galaxy/illustrative/` changed in the session. The full suite
 is dispatched to GitHub at the close.
 
@@ -21306,11 +21343,11 @@ committed frame, `frames.json` or thumbnail; the two physical frames byte for by
 bca52b22..., checked by the documents' writer); the register (117 open = 50 + 67, 104 discharged; nothing entered or
 discharged; #238 and #239 still the owner's); `batch-r`, `batch-q-lanes`, `q-231` untouched and unmerged. GitHub's full
 suite on `main` at S114's close (run 48218690988) GREEN and the nightly of 2026-12-10 green, read at the open; on S115's
-head: dispatched at the close. Next: #240, D287. The four frames of this close, the last head 7d67ca73's capture:
+head: dispatched at the close. Next: #240, D287. The four frames of this close, the closing head 84c9e8c3's capture:
 `docs/pictures/s115/milky_way-illustrative.png` (sha256
-9fa9ff685c847fdb2feca2cefdc608c2f5ec11a42fdfd68fadbf2c84d28ee75b), `docs/pictures/s115/ngc_4414-illustrative.png`
+b0360c498b195d1d75fb80a85564c9fd919e90980d30afc258a0e5dd511bdc86), `docs/pictures/s115/ngc_4414-illustrative.png`
 (sha256 0fcbe0cb1aec1bc9cc433d90866810369c67efaf94d44ab36a1a163973164fad),
 `docs/pictures/s115/milky_way-illustrative-edge.png` (sha256
-546a845972781f3c6f5dafbe4da6647e8bdd567b976a5be3caef459b4c5f8dfe) and
+f5bfa3ae61cc65f3dcd9e56ccd7c4804b43760bd927db49beeb425de21a8920c) and
 `docs/pictures/s115/ngc_4414-illustrative-edge.png` (sha256
 3028cfae47c1da80a4428a339894ebf6b14e18fbe1e1fecea776cdfe47fc66e3).

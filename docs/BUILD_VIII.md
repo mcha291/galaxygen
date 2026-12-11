@@ -265,6 +265,7 @@ restarted on another model rather than resumed into the same overload (D277).
 | 133 | The last picks, on the second reader's findings 1 to 3 | the bar's edge softer and its ends blunter (`arms.baraddsharp` 8 -> 5, `baraddtip` 0.3 -> 0.6), the hollow round it lighter (`arms.floor` 0.45 -> 0.52, `bardim` 0.5 -> 0.35), the lane ended before the dim outer arm (`lanes.outerRadius` 14 -> 11.5): the lozenge chain answered, the bar half (still a tapering lens: its outline needs code, S116), the hollow barely (still a wide oval: the skeleton's geometry, S116); the pink off its ribbon, the soft discs, the colder close-stand ground and NGC 4414's findings not answered (D286) |
 | 134 | Pausing for the 5-hour window | on the owner's word (2026-12-10, 23:40Z): at about 85 % of the 5-hour window the lead starts nothing, pauses running agents and resumes them after the reset (D286) |
 | 135 | The ground's floor put back | `arms.floor` 0.52 -> 0.45 (7d67ca73): ruling 133's lighter ground had barely changed the hollow round the bar and had cost the arm contrast (1.76 -> 1.66 by the amender's measurement, below S114's); with `bardim` 0.35 kept the picture round the bar is the same at the crop and the contrast is back (1.67 -> 1.77 by the lead's run of the tool); the bar's softer edge and the lanes' outer radius stay. A number guarded the eye here: nothing had looked worse (D286) |
+| 136 | The third sprite tier's cap, on the review's finding | `arms.sparklehugecap` 80 -> 40 (84c9e8c3): the soft round bloomed discs at a zoom-in of the close stand are that tier above the bloom; fainter at 40, gone at 20 where the lanes read darker than S114's; at 40 the arm contrast is the goal's (1.83) and the dark fraction 0.028 - the tier's bloom had been filling the lanes with light. The lanes' salmon-pink at exposure +3 (the review's second finding) is not mended: code, S116 (D286) |
 
 ## 5. What done means
 
@@ -322,7 +323,7 @@ ribbon (the second reader). Both edge-on frames have a bulge. The owner's eye ha
 round the disc, a broken brown lane on each, the pink as small nodes on the lanes, and by the tool nearer on both
 colours and the dark fraction - but its bar, softened by the last picks, is still a tapering lens in a wide grey oval
 hollow where the goal's is a soft ellipse with the first arm close round it, its ribbons whiter and beadier than the
-goal's, its arm contrast about S114's (1.77 on the last head, ruling 135), and its light falls too fast outward (slope −2.72
+goal's, its arm contrast the goal's by the tool (1.83 on the closing head, rulings 135 and 136), and its light falls too fast outward (slope −2.68
 against −1.99); its close stand is about S114's, with a
 colder grey ground and pink dots off their ribbon. NGC 4414 is about S114's picture - a golden ground and fewer points,
 its rim kept between two readers' views - and its fine dust net, the fourth attempt, failed and is off. The owner's
@@ -344,15 +345,15 @@ eye has still not ruled** (Part S115).
 3. **The Milky Way's ribbons and their light outward**: the ribbons read as white bead strings where the goal's arms
    are soft blue-white cloudlets (lane A's next step: cloudlets in the march tinted teal on the crest); point-size
    variety not achieved (lane A's guess, untested: the grade saturates every point to white, so only a sprite's size
-   can vary; per-point sizes need `FluxPoints`, outside the layer); the slope −2.72 against the goal's −1.99 (the light
+   can vary; per-point sizes need `FluxPoints`, outside the layer); the slope −2.68 against the goal's −1.99 (the light
    falls too fast outward; S114 −2.06); the ground between the ribbons at the close stand slate grey-blue where the
    goal's is bright lavender-white.
 4. **The Milky Way's lanes and pink**: the lanes are broken brown pieces on the ribbons now (the right outer arm's
    chain of dark lozenges cut back to a faint trace by `lanes.outerRadius` 11.5); at the close stand
    the long lane at the upper right runs its lower-left tail (x 575 to 650, y 240 to 285) onto bare haze, and the pink
    dots at the top right (x 760 to 880, y 0 to 170) float in two rows beside the ribbon; soft blurred pale discs between
-   the arms (about five; neither `brights` nor the `sparklehuge` tier draws them: cause unknown); fewer pink specks
-   than the goal's; the dark fraction 0.0188 (2.8 times the goal's 0.0066).
+   the arms (the `sparklehuge` tier above the bloom, the reviewer's finding: fainter at its cap of 40, gone at 20, ruling 136); fewer pink specks
+   than the goal's; the dark fraction 0.0281 (4.3 times the goal's 0.0066; 0.019 while the huge sprite tier's bloom filled the lanes, ruling 136).
 5. **NGC 4414's fine dust**: four attempts have failed (S113's mesh, the `murk` clouds, a ridged-noise prototype, S115's
    cellular net - cracked mud, hair scratches, flagstones and mortar, scribbles). The net is built and off
    (`flocFine.ts`, `floc.fine` 0). Lane C's untested guess: the heaps round blobs about their points, not cell polygons,
@@ -364,7 +365,12 @@ eye has still not ruled** (Part S115).
    answer is a variant row beside the photograph's own crop, not a third opinion.
 7. **Lane D's items** (`s115/D.md`, moved to S116): the remount probe's `glGetProgramiv` warnings (open since D285,
    read over several runs on both builds); a reroll of each template with this session's ribbons, lanes and ground;
-   exposure +3 still turns NGC 4414's inner disc to a flat cream; the costs below.
+   exposure +3 still turns NGC 4414's inner disc to a flat cream; the costs below. From S115's review: at exposure +3 the
+   Milky Way's lanes read as salmon-pink lines (the paint is added light that rises with the exposure); the look-switch
+   probe's first sample after a switch from the illustrative look was dark once, at 264 ms, on the head (a timing race, to
+   watch); the remount warnings 36, 12, 36 on the head against 0, 12, 12 on `main`'s build (not proven, ruling 122); the
+   Milky Way's close stand about 19 % dearer on the GPU than `main`'s (58 against 49 ms a march), NGC 4414's about 5 %; a
+   lane-offset move rebuilds the regions on the main thread (20 to 28 ms); the review's low code items (D286).
 8. **Edge-on**: the Milky Way's midplane sparkle now carries gold-orange specks at both ends (the pink nodes seen
    edge-on: not wrong, to watch); the HII knots along NGC 4414's lane (`knots.edgefade` 1 had no effect at that stand).
 9. **Cost and the rest**: lane A's skeleton planes and sparkle build faster on a synthetic geometry; lane B's lanes' map

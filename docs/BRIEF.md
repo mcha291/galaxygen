@@ -29,7 +29,7 @@ a third tier, off on NGC 4414); `lanes.offset` 0, `lanes.floor` / `paint` (the b
 
 ## The state (2026-12-11)
 On your "continue until i say to stop" (2026-12-10) S115 opened from S114's close and closed into `main`; S116 follows
-unless you say stop. Three Fable builders, an early second reader before the final picks. Final code head 7d67ca73.
+unless you say stop. Three Fable builders, an early second reader before the final picks. Final code head 84c9e8c3.
 **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged.
 GitHub: `main` at S114's close (48218690988) and the nightly of 2026-12-10 green; S115's dispatched. Next: #240, D287.
 
