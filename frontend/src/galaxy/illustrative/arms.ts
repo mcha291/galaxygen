@@ -890,11 +890,11 @@ export const arms: IllFeature = {
       about: "A fine grain over the cloudlets' light (a fifth of the smallest puffs' size), this deep: 0 smooth puffs, 1 a granular body. Illustrative (S116).",
     },
     {
-      key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0,
+      key: "reach", label: "disc light reach", min: 0, max: 2, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "The disc's starlight outside the radius below raised as (R / that radius) to this power, so the haze between the arms and the arms alike fall slower outward (the arm contrast kept); 0 none. Illustrative (S116).",
     },
     {
-      key: "reachfrom", label: "reach from", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4,
+      key: "reachfrom", label: "reach from", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 6 },
       about: "The radius the reach (above) starts at, kpc. Illustrative (S116).",
     },
   ],
