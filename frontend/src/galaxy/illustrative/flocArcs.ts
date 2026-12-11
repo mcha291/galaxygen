@@ -52,6 +52,8 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepForkPitch", label: "dust bands: fork pitch", min: 0.3, max: 3, step: 0.01, unit: "×", default: 1.8, about: "The forks' pitch as a multiple of the bands'. S114. Illustrative." },
   { key: "sweepForkCount", label: "dust bands: fork count", min: 0.2, max: 2, step: 0.01, unit: "×", default: 0.6, about: "The forks' windings a turn as a multiple of the bands'. S114. Illustrative." },
   { key: "sweepGather", label: "dust bands: finer dust gathered", min: 0, max: 1, step: 0.01, default: 0.6, about: "How far the finer dust (the lanes, the mesh) keeps to the bands' flanks and is cleared from the zones between them. S114. Illustrative." },
+  { key: "sweepBreak", label: "dust bands: broken", min: 0, max: 1, step: 0.01, default: 0, about: "The share of a band's length and breadth opened into lit gaps: ragged holes of the size below cut through the band, the disc's light showing between the pieces (0 none). S117. Illustrative." },
+  { key: "sweepBreakSize", label: "dust bands: gap size", min: 50, max: 3000, step: 10, unit: "pc", default: 450, about: "The size of the noise that opens the bands' gaps (a gap is about half of it across). S117. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
 ];
 
@@ -66,7 +68,7 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcC: [v("sweepRag"), Math.max(v("sweepRagSize"), 10) * 1e-3, v("sweepKnots"), Math.max(v("sweepKnotSize"), 10) * 1e-3],
     illFlocAcD: [v("sweepBody"), Math.max(0, v("sweepSoft")), v("sweepNear"), Math.max(v("sweepEdge"), 0.02)],
     illFlocAcE: [Math.max(v("sweepFrom"), 0.01), Math.max(v("sweepTo"), 0.1), v("sweepSpread"), v("sweepVary")],
-    illFlocAcF: [v("sweepGather"), v("sweepClouds"), 0, 0],
+    illFlocAcF: [v("sweepGather"), v("sweepClouds"), Math.min(1, Math.max(0, v("sweepBreak"))), Math.max(v("sweepBreakSize"), 10) * 1e-3],
     illFlocAcG: [0, v("sweepFeather"), Math.tan(Math.min(60, Math.max(-60, v("sweepFeatherAngle"))) * rad), Math.max(v("sweepFeatherWidth"), 5) * 1e-3],
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
     illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), 0, 0, 0],
@@ -83,7 +85,7 @@ export const ARC_GLSL = /* glsl */ `
   // C: x the ragged edge (half-widths), y its largest size (kpc), z the knots' contrast, w their largest size (kpc);
   // D: x the body's share, y the softening radius (kpc), z the near side's bias, w the edge's softness (half-widths);
   // E: x from (kpc), y to (kpc), z the widths' spread, w the pieces' strength spread; F: x how far the finer dust
-  // gathers on the bands, y how far the star clouds keep off them; G: y the feathers' share of the ragged edge, z tan(their angle to the band), w a feather's width (kpc); H: x a
+  // gathers on the bands, y how far the star clouds keep off them, z the share broken into gaps, w the gaps' noise size (kpc); G: y the feathers' share of the ragged edge, z tan(their angle to the band), w a feather's width (kpc); H: x a
   // feather's length over its width, y the fibres inside a band, z the forks' share (0 none), w their windings a turn;
   // I: x tan(the forks' pitch).
   uniform vec4 illFlocAcA;
@@ -186,6 +188,14 @@ export const ARC_GLSL = /* glsl */ `
       float se = s + illFlocAcC.x * 0.5 * mix(rg, 2.2 * fe, illFlocAcG.y);
       float e = max(illFlocAcD.w, 1.5 * px / max(wk, 1e-3));
       float body = (1.0 - smoothstep(1.0 - e, 1.0 + e, se)) * piece * cellEnd;
+      // S117 (C): the gaps - ragged holes through the band where a noise of the gaps' size (its edge roughened by the
+      // ragged edge's own noise) is over a level set by the share: the band broken into pieces with lit disc between.
+      if (illFlocAcF.z > 0.0 && body > 0.0) {
+        vec2 bq = xy / illFlocAcF.w;
+        float bn = 0.65 * illFlocGN(bq + vec2(23.1, 61.7)) + 0.35 * illFlocGN(2.3 * rot * bq + vec2(5.9, 17.3)) + 0.06 * rg;
+        float t0 = 0.32 - 0.7 * illFlocAcF.z;
+        body *= 1.0 - smoothstep(t0, t0 + 0.1, bn);
+      }
       if (body > 0.0) {
         // The inside: the even body, and the knots (a lognormal of the clumps' field, its mean kept, rounded off at
         // four times the mean), deeper toward the band's middle.
