@@ -46,7 +46,7 @@ const BUFFER = new Vector2();
 export default function BrightsLayer({ params, runtime, context, knotsGain, dust }: IllLayerProps) {
   const frame = context.frame;
   const skelSeed = context.paramsOf?.("arms").skelseed ?? 0;
-  const key = JSON.stringify([skeletonKey(context), params.count, params.spread, params.from, params.to, params.slope, params.range, params.seed, params.gain, params.warm, params.heart, params.lean, (params.cross ?? 0) > 0, skelSeed]);
+  const key = JSON.stringify([skeletonKey(context), params.count, params.spread, params.from, params.to, params.slope, params.range, params.seed, params.gain, params.warm, params.heart, params.lean, params.field, params.fieldScale, params.fieldDim, (params.cross ?? 0) > 0, skelSeed]);
   const points = useMemo(() => {
     if (!frame || (params.count ?? 0) <= 0) return null;
     const s = placeBrights(currentSkeleton(context), params, skelSeed);

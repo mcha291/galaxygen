@@ -38,6 +38,23 @@ export function placeBrights(sk: Skeleton | null, p: IllParams, skelSeed: number
   const hearts = heart > 0 || lean > 0;
   const keyH = flocKey(Math.round(skelSeed), 25, Math.round(p.seed ?? 1), 0);
   let k = 0;
+  // S118 (C): the share `field` of the stars laid over the whole disc between `from` and `to` (area density
+  // exp(-R / fieldScale), its own stream), not on the ridges: the field's varied points between the arms; 0 none.
+  const nField = Math.min(count, Math.round(count * Math.min(1, Math.max(0, p.field ?? 0))));
+  if (nField > 0) {
+    const keyF = flocKey(Math.round(skelSeed), 26, Math.round(p.seed ?? 1), 0);
+    const scale = Math.max(0.1, p.fieldScale ?? 6);
+    let draw = 0;
+    for (let tries = 0; k < nField && tries < nField * 200; tries += 1) {
+      const r = Math.sqrt(from * from + (to * to - from * from) * flocRandom(keyF, draw++));
+      const phi = 2 * Math.PI * flocRandom(keyF, draw++);
+      if (flocRandom(keyF, draw++) > Math.exp(-(r - from) / scale)) continue;
+      radius[k] = r;
+      azimuth[k] = phi;
+      weight[k] = Math.max(0, p.fieldDim ?? 1) * Math.min(range, Math.max(1e-6, 1 - flocRandom(keyF, draw++)) ** (-1 / slope));
+      k += 1;
+    }
+  }
   for (let i = 0; i < cand.radius.length && k < count; i += 1) {
     const r = cand.radius[i];
     if (r < from || r > to) continue;
@@ -51,8 +68,7 @@ export function placeBrights(sk: Skeleton | null, p: IllParams, skelSeed: number
     const u = flocRandom(key, k);
     // The lean: the draw's tail raised (1 - u)^(1 + lean clump^2), so a heart's star is more often a bright one.
     const tail = lean > 0 ? (1 - u) ** (1 + lean * clump * clump) : 1 - u;
-    weight[k] = Math.min(range, Math.max(1e-6, tail) ** (-1 / slope));
-    k += 1;
+    weight[k] = Math.min(range, Math.max(1e-6, tail) ** (-1 / slope));    k += 1;
   }
   return { radius: radius.subarray(0, k), azimuth: azimuth.subarray(0, k), weight: weight.subarray(0, k) };
 }
@@ -83,6 +99,9 @@ export const brights: IllFeature = {
     { key: "fade", label: "bright stars edge-on fade", min: 1, max: 8, step: 0.1, unit: "", default: 4, about: "The grazing handover's weight on them taken to this power: gone well before edge-on. (S113) Illustrative." },
     { key: "heart", label: "bright stars in the hearts", min: 0, max: 8, step: 0.1, unit: "power", default: 0, about: "Each star kept with the ribbon's clumps at its place (the arm's clump and mottle, 1 in a bright heart) to this power: the stars gather in the ribbons' bright hearts; 0 anywhere along the ridge, as before. (S118) Illustrative." },
     { key: "lean", label: "brightest in the hearts", min: 0, max: 20, step: 0.1, unit: "", default: 0, about: "A star's brightness draw leaned to the clump at its place: the brightest sit in the hearts; 0 none, as before. (S118) Illustrative." },
+    { key: "field", label: "bright stars over the disc", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The share of the stars laid over the whole disc between from and to (area density falling as exp(-R / scale)), not on the ridges: varied sharp points between the arms; 0 all on the ridges, as before. (S118) Illustrative." },
+    { key: "fieldScale", label: "disc stars' scale", min: 0.5, max: 30, step: 0.1, unit: "kpc", default: 6, about: "The disc stars' radial scale, kpc. (S118) Illustrative." },
+    { key: "fieldDim", label: "disc stars' brightness", min: 0.01, max: 2, step: 0.01, unit: "×", default: 1, about: "The disc stars' light against the ridges' stars of the same draw. (S118) Illustrative." },
     { key: "cross", label: "bright stars' glint", min: 0, max: 4, step: 0.01, unit: "", default: 0, about: "A four-point glint on each star, its light this share (it scales with the star's own, so only the bright ones show one); 0 none, as before. (S118) Illustrative." },
     { key: "ray", label: "glint length", min: 0.5, max: 8, step: 0.1, unit: "px", default: 1.2, about: "The glint's rays' fall-off length, pixels of a 1024 px frame (the sprite grows to hold them). (S118) Illustrative." },
     { key: "seed", label: "bright star seed", min: 1, max: 9999, step: 1, unit: "", default: 1, about: "Another sprinkle (mixed with the arm skeleton's seed, so a reroll of the galaxy moves them too). (S113) Illustrative." },
