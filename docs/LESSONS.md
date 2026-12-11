@@ -2650,3 +2650,7 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
 - [viewer] **A regular texture in a new medium is the old defect again.** The lanes broken into pieces of one size at
   one spacing read, on a faint arm, as a chain of dark lozenges - the "necklace" the pink was cured of, now in brown.
   Vary the size and the spacing of anything strung along a line. (S115, D286; the documents' writer's reading)
+- [infra] **Pause before the 5-hour window runs out, not when it does.** At about 85 % start nothing; pause a running
+  agent by message (it writes its notes, commits nothing and stops), swap the recurring watchdog for a one-shot resume
+  after the reset, and run only token-free scripts meanwhile. S115 paused at 84 % and resumed cleanly about two and a
+  half hours later. (S115, D286, ruling 134)

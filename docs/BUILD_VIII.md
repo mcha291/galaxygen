@@ -112,7 +112,7 @@ goals is drawn here by the viewer, as a declared layer of its own, and the model
 | 148 | S115 | **the Milky Way's arms as narrow clumped ribbons** on a lit lavender disc: the glow wing's width and inner side (`arms.skelwingwidth` 6, `skelwingin` 0.3; new), a third white sprite tier (`sparklehuge*`; new), the skeleton patchier and raggeder (`skelpatch` 0.85, `skelragged` 0.6, `skeltipswell` 0.2), the glow, blue and cyan down, the sparkle fewer and brighter (`sparklecap` 40), the fans cut back; point-size variety NOT achieved; the skeleton's planes and the sparkle build faster | Fable (A, one pass) | S115 |
 | 149 | S115 | **the Milky Way's lanes and regions on lane A's ribbons**: the lane a thin thread on each ribbon's ridge (`lanes.offset` 0), its ink floored at a brown wash (`floor`, `floorWarm`; new) and painted with ADDED red-brown light (`paint`, `paintScale`; new, a `glow` hook `illLanesGlow`); the pink set on the lane's own line as small nodes (`knots.onLane`, `laneScatter`, `laneKnots`; new), the bar-tip complexes' blue points drawn after the bloom (`knots.sharp`, `sharpGain`; new); re-fitted mid-run on lane A's merged head | Fable (B, one pass) | S115 |
 | 150 | S115 | **NGC 4414**: a golden-cream ground (`warmth` 0.7, `tanHue` 0.12, `discGlow` 0.2 from 1.5 kpc), fewer, fainter, steeper points (`sparkCount` 260, `sparkSlope` 1.6), a softer rim; the fine dust net (`flocFine.ts`, 26 `floc.fine*` controls) built and OFF - the fourth failed attempt at fine dust (cracked mud, hair scratches, flagstones and mortar, scribbles); its quiet grain on (`fineLight` 0.4) | Fable (C, one pass) | S115 |
-| 151 | S115 | **the gate and the close**: the lists written from FORM; each lane merged into `session-115` (A, C, the lead's NGC 4414 pick, B); the lead's picks on the merged head (09f860af); an early second reader on 09f860af before the final picks, and the lead's picks on its findings (661fdf5c, c32497e8: the outer arms, the bar's body, darker broken lanes, varied pink, NGC 4414's rim); lane D not run (moves to S116); the documents' writer the second reader of the final frames; the gates and the review in D286 | Opus (the early reader, the reviewer, the documents' writer); the Fable lead | S115 |
+| 151 | S115 | **the gate and the close**: the lists written from FORM; each lane merged into `session-115` (A, C, the lead's NGC 4414 pick, B); the lead's picks on the merged head (09f860af); an early second reader on 09f860af before the final picks, and the lead's picks on its findings (661fdf5c, c32497e8: the outer arms, the bar's body, darker broken lanes, varied pink, NGC 4414's rim); lane D not run (moves to S116); the documents' writer the second reader of c32497e8's frames, and the lead's last picks on its findings 1 to 3 (9a5958d2, the final head: the bar's edge softer, the hollow lighter, the lane off the dim outer arm); a pause for the 5-hour window (ruling 134); the gates and the review in D286 | Opus (the early reader, the reviewer, the documents' writer); the Fable lead | S115 |
 
 ## 3. Parallelism and pacing
 
@@ -262,6 +262,8 @@ restarted on another model rather than resumed into the same overload (D277).
 | 130 | NGC 4414's fine dust net | built and OFF (`floc.fine` 0, `flocFine.ts`), the fourth failed attempt at fine dust; its quiet grain on (`fineLight` 0.4) (D286) |
 | 131 | An early second reader | goes over the merged head before the final picks, at every session from here (D286) |
 | 132 | Lane D | the remount warnings, rerolls, exposure +3 on NGC 4414 and the costs (`s115/D.md`) briefed and not run: moved to S116 (D286) |
+| 133 | The last picks, on the second reader's findings 1 to 3 | the bar's edge softer and its ends blunter (`arms.baraddsharp` 8 -> 5, `baraddtip` 0.3 -> 0.6), the hollow round it lighter (`arms.floor` 0.45 -> 0.52, `bardim` 0.5 -> 0.35), the lane ended before the dim outer arm (`lanes.outerRadius` 14 -> 11.5): the lozenge chain answered, the bar half (still a tapering lens: its outline needs code, S116), the hollow barely (still a wide oval: the skeleton's geometry, S116); the pink off its ribbon, the soft discs, the colder close-stand ground and NGC 4414's findings not answered (D286) |
+| 134 | Pausing for the 5-hour window | on the owner's word (2026-12-10, 23:40Z): at about 85 % of the 5-hour window the lead starts nothing, pauses running agents and resumes them after the reset (D286) |
 
 ## 5. What done means
 
@@ -317,9 +319,10 @@ goal has long fine ones, and at the close stand one lane lies partly on bare haz
 ribbon (the second reader). Both edge-on frames have a bulge. The owner's eye has still not ruled** (Part S114).
 **S115's gate: the Milky Way's full frame is nearer - its arms narrow clumped ribbons on a lavender ground, winding
 round the disc, a broken brown lane on each, the pink as small nodes on the lanes, and by the tool nearer on both
-colours, the arm contrast and the dark fraction - but its bar is a pointed spindle in a slate-grey hollow where S114's
-was a soft ellipse, its ribbons whiter and beadier than the goal's, the lane on its right outer arm a chain of dark
-lozenges, and its light falls too fast outward (slope −2.71 against −1.99); its close stand is about S114's, with a
+colours and the dark fraction - but its bar, softened by the last picks, is still a tapering lens in a wide grey oval
+hollow where the goal's is a soft ellipse with the first arm close round it, its ribbons whiter and beadier than the
+goal's, its arm contrast below S114's (1.66) since the last picks, and its light falls too fast outward (slope −2.69
+against −1.99); its close stand is about S114's, with a
 colder grey ground and pink dots off their ribbon. NGC 4414 is about S114's picture - a golden ground and fewer points,
 its rim kept between two readers' views - and its fine dust net, the fourth attempt, failed and is off. The owner's
 eye has still not ruled** (Part S115).
@@ -330,22 +333,25 @@ eye has still not ruled** (Part S115).
    filter; no slider freezes the view) **and the owner's rulings**: #238 (the dust transmission's float32 underflow:
    the physical fix and the re-capture of the four NGC 4414 committed frames) and #239 (the model's central extinction
    on NGC 4414). Both are entered in the register on the owner's word (ruling 48); the rulings are still open.
-2. **The Milky Way's centre**: the bar a pointed spindle with crisp long sides (about x 420 to 610, y 440 to 590 of the
-   1024-px frame) where S114's and the goal's are a soft ellipse with blurred ends - `baraddsharp` 8 and `baraddside` 3
-   restored its width, not its softness; a thin straight dark streak along its upper half (the bar's lane); the hollow
-   round it (x 350 to 680, y 370 to 640) a slate-grey hole, darker and colder than S114's, the first arm closing round
-   it almost as a ring - the goal's dark oval is smaller and warmer. Not checked at azimuth 60 or on a reroll.
+2. **The Milky Way's centre**: the bar (about x 420 to 610, y 440 to 590 of the 1024-px frame), its edge softened by
+   the last picks (`baraddsharp` 5, `baraddtip` 0.6), is still a lens with tapering ends where the goal's is a soft
+   ellipse with rounded ends - its outline needs code; a faint dark streak along its upper half (the bar's lane); the
+   hollow round it (x 350 to 680, y 370 to 640), a shade lighter since the last picks (`arms.floor` 0.52, `bardim`
+   0.35), is still a wide grey-blue oval ring with the first arm far from the bar, where the goal has a narrow dark
+   crescent either side of the bar and the first arm close round it - the skeleton's oval, geometry. Not checked at
+   azimuth 60 or on a reroll.
 3. **The Milky Way's ribbons and their light outward**: the ribbons read as white bead strings where the goal's arms
    are soft blue-white cloudlets (lane A's next step: cloudlets in the march tinted teal on the crest); point-size
    variety not achieved (lane A's guess, untested: the grade saturates every point to white, so only a sprite's size
-   can vary; per-point sizes need `FluxPoints`, outside the layer); the slope −2.71 against the goal's −1.99 (the light
+   can vary; per-point sizes need `FluxPoints`, outside the layer); the slope −2.69 against the goal's −1.99 (the light
    falls too fast outward; S114 −2.06); the ground between the ribbons at the close stand slate grey-blue where the
    goal's is bright lavender-white.
-4. **The Milky Way's lanes and pink**: the lanes are broken brown pieces on the ribbons now, but the lane on the right
-   outer arm (x 815 to 860, y 230 to 500) is a chain of evenly spaced dark lozenges on a dim ribbon; at the close stand
+4. **The Milky Way's lanes and pink**: the lanes are broken brown pieces on the ribbons now (the right outer arm's
+   chain of dark lozenges cut back to a faint trace by `lanes.outerRadius` 11.5); at the close stand
    the long lane at the upper right runs its lower-left tail (x 575 to 650, y 240 to 285) onto bare haze, and the pink
    dots at the top right (x 760 to 880, y 0 to 170) float in two rows beside the ribbon; soft blurred pale discs between
-   the arms (about five); fewer pink specks than the goal's; the dark fraction 0.0206 (3.1 times the goal's 0.0066).
+   the arms (about five; neither `brights` nor the `sparklehuge` tier draws them: cause unknown); fewer pink specks
+   than the goal's; the dark fraction 0.0152 (2.3 times the goal's 0.0066).
 5. **NGC 4414's fine dust**: four attempts have failed (S113's mesh, the `murk` clouds, a ridged-noise prototype, S115's
    cellular net - cracked mud, hair scratches, flagstones and mortar, scribbles). The net is built and off
    (`flocFine.ts`, `floc.fine` 0). Lane C's untested guess: the heaps round blobs about their points, not cell polygons,

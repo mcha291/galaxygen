@@ -2,14 +2,13 @@
 
 **First, plainly: the Milky Way moved nearer its goal; NGC 4414 stayed about where S114 left it.** **The Milky Way**:
 its arms are now narrow clumped ribbons, as narrow as the goal's, on its lavender ground, winding round the disc, each
-with a broken brown lane and small pink nodes along it; by the tool both colours, the arm contrast and the dark
-fraction are nearer. **Still unlike:** the ribbons are strings of white beads where the goal's are soft blue-white
-clouds; the bar is a sharp-tipped spindle in a slate-grey hole where the goal's is a soft ellipse; one outer lane is a
-chain of dark lozenges; the light falls too fast outward; at the close stand the ground is colder and greyer than the
-goal's and a few pink dots float off their ribbon. **NGC 4414**: a golden-cream ground and fewer bright points; the
-dust bands still carry the picture. **Still unlike:** the photograph's fine dust net is missing (a fourth attempt
-failed and is off), the light between the bands at the close stand is flat grey stone, redder inside and bluer outside
-than the photograph. The frames: `docs/pictures/s115/` (beside `docs/pictures/s114/`).
+with a broken brown lane and small pink nodes along it; by the tool both colours and the dark fraction are nearer.
+**Still unlike:** the ribbons are strings of white beads where the goal's are soft blue-white clouds; the bar, softened
+at the last pick, is still a tapering lens in a wide grey oval hollow where the goal's is a soft ellipse with the
+first arm close round it (both need code); the light falls too fast outward; at the close stand the ground is colder
+and greyer than the goal's and a few pink dots float off their ribbon. **NGC 4414**: a golden-cream ground, fewer
+bright points; the dust bands still carry it. **Still unlike:** no fine dust net (a fourth attempt failed and is off),
+flat grey light between the bands at the close stand, redder inside, bluer outside. Frames: `docs/pictures/s115/`.
 
 ## TWO THINGS ONLY YOU CAN RULE (#238, #239: entered in the register on your word; nothing waits on them)
 - **#238 - a defect in the PHYSICAL look.** At NGC 4414's centre the dust is so thick (optical depth about 97 / 122 /
@@ -30,7 +29,7 @@ a third tier, off on NGC 4414); `lanes.offset` 0, `lanes.floor` / `paint` (the b
 
 ## The state (2026-12-11)
 On your "continue until i say to stop" (2026-12-10) S115 opened from S114's close and closed into `main`; S116 follows
-unless you say stop. Three Fable builders, an early second reader before the final picks. Final code head c32497e8.
+unless you say stop. Three Fable builders, an early second reader before the final picks. Final code head 9a5958d2.
 **No byte under `model/galaxy` moved** (hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged.
 GitHub: `main` at S114's close (48218690988) and the nightly of 2026-12-10 green; S115's dispatched. Next: #240, D287.
 
@@ -41,7 +40,8 @@ back, each closed into `main`, paced to the weekly quota. 124. builders Opus fro
 ridge, a brown wash, broken (ruling 110's offset replaced). 127. its pink small nodes of varied size on the lane.
 128. the bar keeps S114's body; sharp blue points at its tips. 129. NGC 4414's rim between a bright fringe and a soft
 haze (two readers disagreed); a warm ground. 130. NGC 4414's fine dust net built and off. 131. an early second reader
-before the final picks. 132. lane D (warnings, rerolls, exposure +3, costs) moves to S116.
+before the final picks. 132. lane D (warnings, rerolls, exposure +3, costs) moves to S116. 133-134. the last picks
+(bar softer, hollow lighter, outer lane cut; bar and hollow partly answered); pause near 85 % of the 5-hour window.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it
