@@ -500,7 +500,7 @@ export const arms: IllFeature = {
       about: "The lesser arms laid evenly through the gaps between the two major arms on every ring (one gap takes half of them rounded up, the other the rest, each at an even share of its gap, read off the majors' own crests), by this share; 0 each lesser on its own winding (they may bunch on one side). Illustrative (S107).",
     },
     {
-      key: "skelnudge", label: "lesser nudge", min: 0, max: 60, step: 1, unit: "°", default: 35, perTemplate: { milky_way: 10 },
+      key: "skelnudge", label: "lesser nudge", min: 0, max: 60, step: 1, unit: "°", default: 35, perTemplate: { milky_way: 0 },
       about: "How far a lesser arm may be moved from its place between the majors toward the arm pieces' strongest phase, degrees of the spiral's phase. Illustrative (S107).",
     },
     {
@@ -508,7 +508,7 @@ export const arms: IllFeature = {
       about: "How many short spurs leave the skeleton's arms on their outer sides, more open than the arm. Illustrative (S106).",
     },
     {
-      key: "skelpitch", label: "skeleton pitch", min: 0.3, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 0.85 },
+      key: "skelpitch", label: "skeleton pitch", min: 0.3, max: 2, step: 0.01, unit: "×", default: 1, perTemplate: { milky_way: 1.0 },
       about: "A multiplier on the arm pieces' pitch (their length-weighted median) for the skeleton's winding: below 1 more turns before the edge. Illustrative (S106).",
     },
     {
@@ -540,7 +540,7 @@ export const arms: IllFeature = {
       about: "Where the major arms leave the bar, times its published half-length (kpc without a bar). Illustrative (S106).",
     },
     {
-      key: "skellesserstart", label: "lesser start", min: 1, max: 3, step: 0.01, unit: "×", default: 1.25, perTemplate: { milky_way: 1.25},
+      key: "skellesserstart", label: "lesser start", min: 1, max: 3, step: 0.01, unit: "×", default: 1.25, perTemplate: { milky_way: 1.0},
       about: "Where the lesser arms start, times the majors' start. Illustrative (S106).",
     },
     {
@@ -556,7 +556,7 @@ export const arms: IllFeature = {
       about: "Where the lesser arms end, as a share of the majors' reach: shorter lessers leave the outer disc to the two major arms. Illustrative (S107).",
     },
     {
-      key: "skelpitchgrow", label: "pitch opening", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.1},
+      key: "skelpitchgrow", label: "pitch opening", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0},
       about: "The skeleton's pitch grows outward as (R / the arms' start) to this power, so successive windings separate instead of running round as rings; 0 a constant pitch. Illustrative (S107).",
     },
     {
@@ -572,15 +572,15 @@ export const arms: IllFeature = {
       about: "Near the bar the whole skeleton (glow, grain, lanes, regions) squashed across the bar's axis to this share: the arms round the bar become an oval along it, through its ends and closer to its long sides; 1 none. The viewer's own drawing. Illustrative (S109).",
     },
     {
-      key: "skelovalin", label: "oval out to", min: 0, max: 4, step: 0.05, unit: "× bar", default: 1.2, perTemplate: { milky_way: 1.1},
+      key: "skelovalin", label: "oval out to", min: 0, max: 4, step: 0.05, unit: "× bar", default: 1.2, perTemplate: { milky_way: 0.7},
       about: "The squash above is full out to this many bar half-lengths (of the skeleton's radius)... Illustrative (S109).",
     },
     {
-      key: "skelovalout", label: "oval gone at", min: 0.5, max: 6, step: 0.05, unit: "× bar", default: 2.5, perTemplate: { milky_way: 2.0},
+      key: "skelovalout", label: "oval gone at", min: 0.5, max: 6, step: 0.05, unit: "× bar", default: 2.5, perTemplate: { milky_way: 1.3},
       about: "...and gone from this many bar half-lengths on, smoothly between. Illustrative (S109).",
     },
     {
-      key: "skelwrap", label: "arms wrap the bar", min: 0, max: 0.6, step: 0.005, unit: "turn", default: 0, perTemplate: { milky_way: 0.5 },
+      key: "skelwrap", label: "arms wrap the bar", min: 0, max: 0.6, step: 0.005, unit: "turn", default: 0, perTemplate: { milky_way: 0.15 },
       about: "Each major arm wound up to this many EXTRA turns near the bar: it leaves the bar's tip where it did, runs close round the bar at a low pitch, then opens more steeply and is back on its own winding by the radius below - the arms beyond it, and the lesser arms' places between the majors, as without it (the lessers near the bar follow the majors). Held so no arm opens past about 50 degrees. 0 none. Illustrative (S116).",
     },
     {
@@ -600,7 +600,7 @@ export const arms: IllFeature = {
       about: "The share of the wrap's extra winding NOT undone beyond its radius: 0 the arms beyond as without it; 1 the whole pattern beyond turned by the wrap (no steep opening after it) - at half a turn a two-armed skeleton falls back on itself, the two majors' places swapped. Illustrative (S116).",
     },
     {
-      key: "skelwrapfloor", label: "wrap's least pitch", min: 0, max: 20, step: 0.1, unit: "deg", default: 0,
+      key: "skelwrapfloor", label: "wrap's least pitch", min: 0, max: 20, step: 0.1, unit: "deg", default: 0, perTemplate: { milky_way: 6 },
       about: "The least pitch a major keeps while it winds round the bar: the wrap above is cut to what this allows, so a rerolled galaxy's majors run along the bar's flanks and never close into a ring round it. 0 no floor (the wrap as asked). Illustrative (S117).",
     },
     {
