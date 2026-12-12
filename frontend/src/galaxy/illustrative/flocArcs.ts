@@ -34,13 +34,13 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepRun", label: "dust bands: pieces a turn", min: 1, max: 16, step: 0.5, default: 4.5, about: "How many pieces a turn of one winding is cut into: fewer, longer bands. S114. Illustrative." },
   { key: "sweepGaps", label: "dust bands: gaps", min: 0, max: 1, step: 0.01, default: 0.42, about: "The level of the pieces' noise under which a band is broken: higher, shorter bands and wider gaps. S114. Illustrative." },
   { key: "sweepVary", label: "dust bands: strength spread", min: 0, max: 1, step: 0.01, default: 0.5, about: "How far the pieces differ in depth (0 all alike). S114. Illustrative." },
-  { key: "sweepRag", label: "dust bands: ragged edge", min: 0, max: 3, step: 0.01, default: 1.1, about: "How far a band's edge is pushed in and out, in half-widths: bays, lobes and islets (0 a smooth stripe). S114. Illustrative." },
+  { key: "sweepRag", label: "dust bands: ragged edge", min: 0, max: 3, step: 0.01, default: 1.1, perTemplate: { ngc_4414: 0.5 }, about: "How far a band's edge is pushed in and out, in half-widths: bays, lobes and islets (0 a smooth stripe). S114. Illustrative." },
   { key: "sweepRagSize", label: "dust bands: ragged size", min: 30, max: 2000, step: 10, unit: "pc", default: 320, about: "The largest bays' size; finer ones at a half and a quarter ride on them where the view resolves them. S114. Illustrative." },
-  { key: "sweepFeather", label: "dust bands: feathered edge", min: 0, max: 1, step: 0.01, default: 0.5, about: "The share of the ragged edge drawn as feathers - long narrow tongues leaving the band at the angle below, all trailing one way - in place of round bays. S114. Illustrative." },
+  { key: "sweepFeather", label: "dust bands: feathered edge", min: 0, max: 1, step: 0.01, default: 0.5, perTemplate: { ngc_4414: 0 }, about: "The share of the ragged edge drawn as feathers - long narrow tongues leaving the band at the angle below, all trailing one way - in place of round bays. S114. Illustrative." },
   { key: "sweepFeatherAngle", label: "dust bands: feather angle", min: -60, max: 60, step: 1, unit: "°", default: 24, about: "The feathers' angle to their band, degrees (its sign: which way they trail). S114. Illustrative." },
   { key: "sweepFeatherWidth", label: "dust bands: feather width", min: 20, max: 600, step: 5, unit: "pc", default: 110, about: "A feather's width (a coarser set at twice it rides under them); a fibre's inside the band. S114. Illustrative." },
   { key: "sweepFeatherRun", label: "dust bands: feather length", min: 1, max: 12, step: 0.1, unit: "×", default: 4.5, about: "How many times longer than wide a feather is. S114. Illustrative." },
-  { key: "sweepFibre", label: "dust bands: fibres", min: 0, max: 2, step: 0.01, default: 0.4, about: "How far a band's inside is drawn out into darker and paler fibres along the feathers' heading. S114. Illustrative." },
+  { key: "sweepFibre", label: "dust bands: fibres", min: 0, max: 2, step: 0.01, default: 0.4, perTemplate: { ngc_4414: 0 }, about: "How far a band's inside is drawn out into darker and paler fibres along the feathers' heading. S114. Illustrative." },
   { key: "sweepEdge", label: "dust bands: soft edge", min: 0.02, max: 1.5, step: 0.01, default: 0.7, about: "The softness of a band's edge, in half-widths (never crisper than the view's own limit). S114. Illustrative." },
   { key: "sweepBody", label: "dust bands: body", min: 0, max: 1, step: 0.01, default: 0.28, perTemplate: { ngc_4414: 0.3 }, about: "The share of the depth a band's even brown body carries under its knots. S114. Illustrative." },
   { key: "sweepKnotSize", label: "dust bands: knot size", min: 30, max: 1500, step: 10, unit: "pc", default: 160, about: "The largest knots' size; finer ones ride on them where the view resolves them. S114. Illustrative." },
@@ -63,6 +63,11 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepWhorlRun", label: "inner whorl: pieces", min: 0.5, max: 8, step: 0.1, unit: "×", default: 1, perTemplate: { ngc_4414: 3 }, about: "The inner whorl's pieces a turn as a multiple of the bands' (more: its windings broken every fraction of a turn). S118. Illustrative." },
   { key: "sweepWhorlBreak", label: "inner whorl: gaps", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.3 }, about: "The share of the inner whorl opened into lit gaps (its own; the bands' gaps stay as set). S118. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
+  // S119 (C): the bands as the web's DENSITY, not as ink - small puffs of light punched through a band's depth.
+  { key: "sweepClot", label: "dust bands: puffs through", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 1 }, about: "How far small round puffs of light open a band's depth (1 a puff's middle clear of the band): the band read as a dense brown web with the disc's puffs in its meshes, not a solid ribbon; 0 an unbroken band. S119. Illustrative." },
+  { key: "sweepClotSize", label: "dust bands: puff size", min: 40, max: 600, step: 5, unit: "pc", default: 170, perTemplate: { ngc_4414: 250 }, about: "A puff's spacing, parsecs (a finer set at half and a quarter of it rides on it where the view resolves them). S119. Illustrative." },
+  { key: "sweepClotStretch", label: "dust bands: puff stretch", min: 1, max: 3, step: 0.05, unit: "×", default: 1.6, perTemplate: { ngc_4414: 1 }, about: "A puff's length along the spiral over its width. S119. Illustrative." },
+  { key: "sweepPuffLight", label: "dust bands: puffs lit", min: 0, max: 2, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.5 }, about: "The same puffs as light over the bands' reach (a multiplier of 1 plus this times the puff's level less a quarter): the disc's ground as small soft puffs, lighter than the dust between them; 0 none. S119. Illustrative." },
 ];
 
 /** The uniforms of the GLSL below, from the feature's values (v): `on` the plane style; nearAz in degrees. */
@@ -81,6 +86,7 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
     illFlocAcJ: [on ? v("sweepWhorl") : 0, Math.max(2, Math.round(v("sweepWhorlCount"))), Math.tan(Math.min(45, Math.max(3, v("sweepWhorlPitch"))) * rad), Math.max(v("sweepWhorlTo"), 0.1)],
     illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), Math.max(v("sweepBreakSoft"), 0.02), Math.max(v("sweepWhorlFine"), 0.02), Math.min(1, Math.max(0, v("sweepWhorlBreak")))],
+    illFlocAcK: [Math.min(1, Math.max(0, v("sweepClot"))), Math.max(v("sweepClotSize"), 10) * 1e-3, Math.max(v("sweepClotStretch"), 1), v("sweepPuffLight")],
   };
 }
 
@@ -208,6 +214,47 @@ export const ARC_GLSL = /* glsl */ `
   // S117 (C): J - the inner whorl: x its depth as a share of the bands' (0 none), y its windings a turn, z tan(its
   // pitch), w its outer radius (kpc).
   uniform vec4 illFlocAcJ;
+  // S119 (C): K - the puffs through the bands: x how far a puff's middle is cleared (0 none), y their spacing (kpc),
+  // z their stretch along the band.
+  uniform vec4 illFlocAcK;
+  // The puffs' level at xy (face-on, kpc; t the spiral's unit tangent there, a puff drawn out along it by K.z): the
+  // largest of three sizes of round soft blobs about jittered points (spacing c, c / 2, c / 4), each size only where
+  // the view resolves it (px kpc a pixel), each blob its own radius. 0 between puffs, near 1 in a puff's middle.
+  float illFlocArcPuffs(vec2 xy, vec2 t, float px) {
+    float isl = 0.0;
+    float c = illFlocAcK.y;
+    float a = 1.0;
+    for (int l = 0; l < 3; l++) {
+      float vis = smoothstep(1.5, 3.0, c / px);
+      if (vis > 0.0) {
+        vec2 p = xy / c + vec2(5.3 * float(l), 11.7);
+        vec2 b = floor(p);
+        float best = 0.0;
+        for (int i = -1; i <= 1; i++) {
+          for (int j = -1; j <= 1; j++) {
+            vec2 cc = b + vec2(float(i), float(j));
+            float h = illFlocHash(cc + vec2(3.1, 7.9));
+            vec2 dv = cc + vec2(illFlocHash(cc), illFlocHash(cc + vec2(17.3, 1.1))) - p;
+            vec2 d = vec2(dot(dv, t) / illFlocAcK.z, dv.y * t.x - dv.x * t.y);
+            float rr = 0.32 + 0.25 * h;
+            best = max(best, exp(-dot(d, d) / (rr * rr)));
+          }
+        }
+        isl = max(isl, a * vis * best);
+      }
+      c *= 0.5;
+      a *= 0.8;
+    }
+    return isl;
+  }
+  // The puffs at rp in the disc's own frame: the same blobs open the bands and light the ground (S119).
+  float illFlocArcPuffsAt(vec2 rp, float px) {
+    float r = max(rp.x, 0.05);
+    float tp = illFlocAcA.z;
+    vec2 t = vec2(tp * cos(rp.y) - sin(rp.y), tp * sin(rp.y) + cos(rp.y)) / sqrt(1.0 + tp * tp);
+    float sk = illFlocScC.z;
+    return illFlocArcPuffs(r * vec2(cos(rp.y), sin(rp.y)) + vec2(0.29 * sk, 0.83 * sk), t, px);
+  }
   // Value noise along a line, in [0, 1] (row: which line).
   float illFlocArcN1(float t, float row) {
     float i = floor(t);
@@ -325,6 +372,8 @@ export const ARC_GLSL = /* glsl */ `
         }
         if (illFlocAcH.y > 0.0) kn *= max(1.0 + 1.6 * illFlocAcH.y * fe, 0.15);
         o.x = illFlocAcA.x * amt * strength * body * mix(kn, 1.0, illFlocAcD.x);
+        // S119 (C): the puffs of light through the band (its depth only: its level, for the star clouds, is whole).
+        if (illFlocAcK.x > 0.0) o.x *= 1.0 - illFlocAcK.x * illFlocArcPuffsAt(rp, px);
         o.y = body * strength * min(amt, 1.0);
       }
     }
