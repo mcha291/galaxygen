@@ -400,11 +400,11 @@ export const arms: IllFeature = {
       about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
     },
     {
-      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 5 },
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 11 },
       about: "The brightest tier's sprite, pixels. Illustrative (S115).",
     },
     {
-      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 2000, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 2 },
+      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 2000, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 3 },
       about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
     },
     {
@@ -412,7 +412,7 @@ export const arms: IllFeature = {
       about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
     },
     {
-      key: "sparklehugehalo", label: "brightest sparkle glow", min: 0, max: 1, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.05 },
+      key: "sparklehugehalo", label: "brightest sparkle glow", min: 0, max: 1, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.3 },
       about: "Above 0 the brightest tier is drawn as standout stars: a sharp white core with a soft white glow round it (this share of the centre's light at the glow's own width), on sprites that grow with the star's light (the steps below); 0 the tier's plain sprite, as since S115. Illustrative (S120).",
     },
     {
@@ -420,8 +420,20 @@ export const arms: IllFeature = {
       about: "With the glow on, the brightest tier split by brightness into this many sizes - each step half as many stars as the one below, on a larger sprite - up to the tier's size above. Illustrative (S120).",
     },
     {
-      key: "sparklehugegrow", label: "brightest sparkle smallest", min: 0.1, max: 1, step: 0.01, unit: "×", default: 0.5,
+      key: "sparklehugegrow", label: "brightest sparkle smallest", min: 0.1, max: 1, step: 0.01, unit: "×", default: 0.5, perTemplate: { milky_way: 0.6 },
       about: "With the glow on, the faintest step's sprite as this share of the tier's size (the steps between evenly); 1 one size. Illustrative (S120).",
+    },
+    {
+      key: "sparklehugecore", label: "brightest sparkle core", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.22 },
+      about: "With the glow on, the core's gaussian sigma as this share of the sprite's half side, so the core grows with the step's sprite; 0 a fixed 0.6 px. Illustrative (S120, second pass).",
+    },
+    {
+      key: "sparklehugeafter", label: "brightest sparkle unbloomed", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "1: the glowing stars drawn after the bloom (afterBloom.ts), so the bloom does not spread a bright core into a wide faint skirt - the glow is the sprite's alone; 0 drawn with the rest. Illustrative (S120, second pass).",
+    },
+    {
+      key: "sparklehugespace", label: "brightest sparkle spacing", min: 0, max: 1, step: 0.005, unit: "kpc", default: 0, perTemplate: { milky_way: 0.25 },
+      about: "Above 0 the brightest tier chosen by the brightness before the bunches' lift and spread: no two within this distance in the plane, so the large stars run along the arms rather than knot in the bunches; 0 the brightest as drawn (S115). Illustrative (S120, second pass).",
     },
     {
       key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40, ngc_4414: 0 },
