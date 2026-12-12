@@ -180,6 +180,8 @@ const CONTROLS: readonly IllControl[] = [
   { key: "smudgeGreen", label: "smudge: filter green", min: 0.02, max: 1, step: 0.01, unit: "", default: 0.4, about: "Under the filter law, the green's pass at full opacity (the red's is 1): higher a lighter smudge for the same brown. Colour for appearance (S120)." },
   { key: "smudgeBlue", label: "smudge: filter blue", min: 0.01, max: 1, step: 0.01, unit: "", default: 0.15, about: "Under the filter law, the blue's pass at full opacity (the red's is 1): lower a browner smudge against the Milky Way's cool grade. Colour for appearance (S120)." },
   { key: "smudgeWidth", label: "smudge: width taps", min: 0, max: 150, step: 1, unit: "pc", default: 0, about: "The smudge widened across its stroke in the shader: the lanes' map read at five points along the radius this far apart and blurred, once per ray (the map, its line and what else reads it unmoved); 0 the stroke's own width. Illustrative (S120)." },
+  { key: "smudgeScatter", label: "smudge: scatter", min: 0, max: 200, step: 1, unit: "pc", default: 0, about: "The smudge read from the lanes' map this far off its line, either way along the radius, by a noise over the plane (its grain below): the stroke broken into pieces that wander across the arm, once per ray (the map and what else reads it unmoved); 0 on its line. Illustrative (S120)." },
+  { key: "smudgeScatterGrain", label: "smudge: scatter grain", min: 10, max: 600, step: 1, unit: "pc", default: 80, about: "The size of the scatter's patches, parsecs: small, the stroke torn into blotches scattered across the arm; large, a slow wander. Illustrative (S120)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -364,6 +366,8 @@ export const lanes: IllFeature = {
   uniform vec4 illLanesSmudge;
   // S120 (B): x the smudge's filter law (0 the mix), y its width taps' spacing, kpc (0 none), z, w the filter's green and blue passes.
   uniform vec4 illLanesSmudge2;
+  // S120 (B): x the smudge's scatter off its line, kpc (0 none), y the scatter's grain, kpc.
+  uniform vec2 illLanesSmudge3;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
@@ -476,6 +480,13 @@ export const lanes: IllFeature = {
     // green and blue taken to their passes: brown over the blue cloud, never black (at most 0.95 opaque).
     if (illLanesSmudge.x > 0.0) {
       float sh;
+      // S120 (B): the scatter - the smudge's read point moved along the radius by a noise over the plane (two octaves),
+      // so its stroke breaks into pieces strewn across the arm; the following, mottle and tatter read the moved point.
+      if (illLanesSmudge3.x > 0.0) {
+        vec2 xy = rp.x * vec2(cos(rp.y), sin(rp.y)) / max(illLanesSmudge3.y, 1e-3);
+        float w = 0.65 * illLanesNoise(xy + vec2(71.3, 23.9)) + 0.35 * illLanesNoise(xy * 2.7 + vec2(5.3, 87.1));
+        rp.x += illLanesSmudge3.x * (2.0 * w - 1.0) * 2.0;
+      }
       if (illLanesSmudge2.y > 0.0) {
         // S120 (B): the smudge widened across the stroke in the shader (the map's keys - its line, the pink's and the
         // sparkle's - unmoved): the map's R read at five points along the radius (the arms run nearly round, so
@@ -486,7 +497,7 @@ export const lanes: IllFeature = {
           + 0.1 * (illMap(rp + vec2(2.0 * d, 0.0)).r + illMap(rp - vec2(2.0 * d, 0.0)).r);
         sh = illLanesShapeOf(rp, s);
       } else {
-        sh = illLanesShape(rp);
+        sh = illLanesSmudge3.x > 0.0 ? illLanesShapeRaw(rp) : illLanesShape(rp);
       }
       if (sh <= 0.0) return vec3(1.0);
       float a = min(0.95, illLanesSmudge.x * (1.0 - exp(-illLanesSmudge.z * sh)) / (1.0 - exp(-illLanesSmudge.z)));
@@ -559,6 +570,7 @@ export const lanes: IllFeature = {
       illLanesTatter2: [Math.max(1, p.tatterStretch ?? DEFAULTS.tatterStretch), Math.max(0.02, p.tatterSoft ?? DEFAULTS.tatterSoft)] as [number, number],
       illLanesSmudge: smudgeUniform(p),
       illLanesSmudge2: smudge2Uniform(p),
+      illLanesSmudge3: [Math.max(0, p.smudgeScatter ?? DEFAULTS.smudgeScatter) * 1e-3, Math.max(10, p.smudgeScatterGrain ?? DEFAULTS.smudgeScatterGrain) * 1e-3] as [number, number],
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
