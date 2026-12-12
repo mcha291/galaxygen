@@ -41,7 +41,7 @@ say stop. Three Opus builders, two early readers. Final code head 263e857c. **No
 bright-stars layer off: no star stands out yet. 181. the pink ragged scraps without a white ball: the bead column open.
 182. the Milky Way dust's kind NOT achieved; the see-through brown built and off. 183. NGC 4414's bands broken into
 clotted puffs: the web of threads NOT achieved. 184. the method: an END per brief, the least strength, a prototype
-first, a reading before any pick. 185. a pick between two read states may go to the writer's reading alone.
+first, a reading before any pick. 185. a pick between two read states may go to the writer's reading alone. 186. the shaders link slowly cold (minutes to a first frame in a fresh browser; turning the bright stars on freezes the page once): named, not mended.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it needs

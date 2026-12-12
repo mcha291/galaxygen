@@ -2765,3 +2765,11 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   frosting is the arms' own sparkle packed on the brightest ribbons, which the field-star controls do not reach. Name
   the control behind each word before picking. (S119, D290; the documents' writer's reading - the cause a guess from
   the values, not tested)
+- [viewer] [close] **A timing is compared only between runs that start from the same state.** NGC 4414's first frame
+  read "ten times slower" (3.1 min against 19 s in two gate logs; 2.7 to 4 min against 57 s in the review) and was
+  taken for a new shader's compile cost. It was the ORDER of work in one browser: at S118 the Milky Way's first frame
+  had already linked the programs NGC 4414 shares, and at S119 one of them (the sharp points', dropped from the
+  Milky Way with its bright-stars layer) was linked on NGC 4414's side instead. `main`'s own build, timed from a
+  fresh browser, was as slow. Run the baseline again from the same start; do not quote it from an old log. (S119,
+  D290, ruling 186)
+

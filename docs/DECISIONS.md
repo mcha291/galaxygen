@@ -22409,10 +22409,62 @@ outer colour, the colour step, the slope, the dark fraction and the points, a li
 contrast, a little further on the inner colour. The numbers rank nothing by themselves (ruling 168).**
 
 **The review.**
-PLACEHOLDER - the review's paragraph (the lead fills it in).
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer (5cae88a8) from `git
+archive` and compared the two builds on the final code head 263e857c, on lists REDUCED on purpose (S118's review
+took nine hours; this one about four against the two asked - each probe took about ten minutes on a shared GPU).
+**No blocker.** *The physical look is `main`'s byte for byte*: 22 of 22 stands (S118's reduced 19 and three with
+this session's new keys set under the physical look) and 9 of 9 swap-path frames (illustrative to physical twice a
+template, physics only, three rerolls). *The contract holds*: no sampler and no new map plane; no map plane built on
+the main thread on either build; every S119 slider move 17 to 33 ms (the smudge, the tatter's contrast, the pink's
+core, the bright stars' white and glow, the three puff controls); the smudge cannot divide by zero (its spread is
+held at 0.2 or more) or go negative (its opacity at most 0.95); the puffs' light can raise the veil to at most 1 +
+0.75 x its strength and takes the edge-on handover (no blow-out at 80 and 88 degrees or at exposure +2 with the
+light at 2); the puffs follow a reroll. *The probes*: the slider probe and the program probe pass on both builds;
+the reroll probe passes on the head (both templates, no ring); the look-switch probe was not run (no file of the
+switch changed) and the reroll probe not on `main`'s build. *Its frames, 36 on the head*: nothing broken - no seam,
+banding or pop at 72, 80 and 88 degrees, at 2x in and out, at inclination 40, azimuth 60, exposure +2 or on the
+rerolls. *Two should-mends, both about load and not the picture, and what became of them.* (1) NGC 4414's first
+illustrative frame took 2.7 to 4.0 min on the head against 57 s on `main`'s build (the lead's gate logs agreed:
+3.1 min against 18.8 s at S118), and (2) on the Milky Way the first move of `brights.count` from 0 froze the page
+for one main-thread task of 147.5 s. The reviewer read (1) as the puffs' loop compiled several times over and (2)
+as a lazy layer suspending the canvas. Lane C's builder, resumed, measured both with a probe of its own (a fresh
+browser on a quiet machine, every program's link timed: `galaxygen-lead/s119/c/compile.mjs`): neither reading
+held. `main`'s own build links as slowly as the head's - 348 s in all against 368 to 374 s, the march's fragment
+program 151 s against 165 to 171 s, each sharp-points vertex program about 90 to 105 s - because EVERY PROGRAM OF
+ABOUT 155 THOUSAND CHARACTERS TAKES 90 TO 170 S TO LINK COLD on this machine, at S118 as now; the puffs cost about
+13 % of the march's link; evaluating them once per sample instead of four times (merged, 6344d366: all eight look
+frames byte for byte) changed nothing measurable; and the bright-stars layer already has a Suspense boundary of its
+own. THE TWO FINDINGS ARE ONE STANDING COST THAT MOVED: the sharp points' vertex shader carries the whole layer's
+GLSL (it calls the veil), and with the Milky Way's bright-stars layer now off that program is first linked when NGC
+4414's sparks mount, or when the bright stars are turned on, instead of during the Milky Way's first frame. A
+browser that keeps its shader cache pays it once per change of the shader's text. NOT mended; ruling 186. The
+stutter on NGC 4414's uniform slider moves (83 to 370 ms on the head in the review) was not reproduced: 17 ms on
+every move on the mended head and on `main`'s build. *Low*: the Milky Way's edge-on midplane sparkle reads as a
+pale clump with the larger sprites (a value); `brights.halo` does nothing on glinted stars (both off); puffs at 40
+pc with the light at 2 are a sandy speckle (the defaults are fine). *Notes*: the new GLSL is tested only by
+searching its text; the bands' feathers and fibres are dead by value on both templates; a stale comment in
+`knots.test.ts` (corrected by the lead); still open from S118 - the tatter's noise takes no seed, `sparkRank` can
+pass `sparkRange`, the pale seam. *Cost on a loaded machine*: the march's GPU time unchanged within noise (the
+Milky Way 188 / 62 ms at the full / close stands against 229 / 64 on `main`'s build; NGC 4414 365 / 190 and, an
+earlier run, 197 / 148 against 288 / 192); the Milky Way's worker jobs as S118's (arms 999, lanes 210, sparkle 749
+ms); lane B's larger sprites showed no cost in the march's numbers. vitest serial 1055 passed 1 skipped. Its one
+commit (the slider probe's new moves) is merged. Its API servers on ports 8033 and 8035 were left running (its
+attempt to stop them was denied by the permission check; the lead did not stop them for it).
 
 **The gates.**
-PLACEHOLDER - the gates' paragraph (the lead fills it in).
+The lead's fast gates ran twice (D245: the local full suite does not run unprompted). On the final code head of the
+lanes and picks, 263e857c (`galaxygen-lead/s119/final/SUMMARY.txt`, 10:48Z to about 11:20Z on 2026-12-12): no byte
+under `model/` moved against `main`, typecheck, vitest serial 1055 passed 1 skipped, build, the eight-frame look
+capture, the picture test 16 passed (the nine committed physical frames byte for byte), the documents' fast tests -
+ALL GREEN; nothing outside `frontend/src/galaxy/illustrative/` had changed. Again on 7a1cdb8e, the head with these
+documents, the review's probe commit, the builder's once-per-sample mend and a comment fix merged
+(`s119/final2/`, 15:11Z to 15:35Z): ALL GREEN, vitest serial 1055 passed 1 skipped, the picture test 16 passed, and
+all eight look frames the same bytes as the first run's - the mend moves no pixel. Both physical look frames are the
+baseline's bytes (9de9b23b..., bca52b22...). Outside the illustrative layer the session changed one file, the probe
+`frontend/e2e/ill/sliders.probe.ts`. The look capture's first-frame times in the two runs (ruling 186): the Milky
+Way's first illustrative frame 7.0 and 4.4 min, NGC 4414's 3.1 and 2.0 min (S118: 8.9 and 6.5 min; 15 and 19 s -
+see the review for why NGC 4414's moved). The GitHub full suite on `main` at S118's close (run 48946000662) is
+GREEN, 1860 passed, 35 skipped, 10 xfailed; S119's is dispatched at the close.
 
 **Not mended, carried in `BRIEF.md` and `BUILD_VIII.md` section 6.** (a) The owner's tuning pass and rulings (#238,
 #239), the Milky Way's bloom (ruling 152), every slider left at low strength or off (S118's and this session's: lane A's
@@ -22421,8 +22473,11 @@ the inner arms frosted whitish where the goal's are cyan; the pink's bead column
 the outer colour; the banded outer haze; A₂. (c) NGC 4414: a web of threads on a ground of puffs (the ground still
 streaks; mud blotches at a second look, rust pepper on a crop); the inner whorl softer than S118's; the gold-orange of
 the inner disc; the knots (a blue-white patch with a few stars). (d) The edge-on whitish clump (the sparkle's bunching);
-a reroll and another azimuth for lane B's and lane C's values (not checked by the lanes); the cost of lane B's larger
-sprites not measured.
+a reroll and another azimuth for lane B's and lane C's values (not checked by the lanes; the review's rerolls and its
+azimuth-60 frames show nothing broken); lane B's larger sprites show no cost in the march's numbers. (e) Added at the
+close, on the review: ruling 186, the shaders' cold link time - named, not mended (the sharp points' vertex shader
+carries the whole layer's GLSL; a first illustrative frame takes minutes in a fresh browser; turning the bright stars
+on freezes the page once while that program links).
 
 **What did not move.** No byte under `model/galaxy` (the gates' `model_unchanged` check; the hash 5a862a70...); nothing
 outside `frontend/src/galaxy/illustrative/` (`git diff --stat main...263e857c`: 14 files, all inside it); no committed

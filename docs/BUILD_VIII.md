@@ -356,6 +356,7 @@ restarted on another model rather than resumed into the same overload (D277).
 | 183 | NGC 4414's dust | the bands broken into clotted brown puffs with light of their own (`floc.sweepClot` 0.85, `sweepClotSize` 250 pc, `sweepPuffLight` 0.4), their feathers and fibres off (`sweepFeather` 0, `sweepFibre` 0, `sweepRag` 0.5), `redness` 1.8 under `cap` 3, `shine` 2.5 (ruling 159's unbroken bands replaced: this break-up reads as "a gain over the solid bands" at the full frame, where S117's read as camouflage). NOT achieved: the web of fine threads on a ground of puffs; "mud blotches" at the close stand at a second look; rust "pepper" on a crop; the gold-orange of the inner disc (it comes from the dust and warmth terms, not the ground) (D290) |
 | 184 | The method | three lanes; each brief written from a 4x crop of the goal, with an END and the least strength; an offline prototype before shader code for a new kind; the first reading BEFORE any pick; a lane may hand back "not reached" with everything off, and that is a result. Kept for the next sessions (D290) |
 | 185 | A pick between two read states | a pick that sits between two read states (too little at one reading, too much at the next) may go to the documents' writer's reading alone (ruling 162's allowance, restated under ruling 178): 263e857c was read first by the writer (D290) |
+| 186 | The shaders' cold link time, on the review's findings | NOT mended, a standing cost named: every program of about 155 thousand characters (the march's fragment program; each sharp-points vertex program, which carries the whole layer's GLSL because it calls the veil) takes 90 to 170 s to link cold on this machine - about six minutes to a first illustrative frame in a fresh browser, at S118 as now (`galaxygen-lead/s119/c/compile.mjs` measures it). With the Milky Way's bright-stars layer off the sharp-points program is first linked when NGC 4414's sparks mount or when the bright stars are turned on (a page frozen about two and a half minutes), no longer during the Milky Way's first frame; the review read these as two new defects and a builder showed `main`'s build as slow. Next: a sharp-points vertex shader holding only what the veil needs, or `renderer.compileAsync` before a layer is shown; and the look capture's first-frame times are read at every close (D290) |
 
 ## 5. What done means
 
@@ -496,7 +497,9 @@ dust is S118's (this session's attempt built and off). The owner's eye has still
    a browser without float colour buffers draws nothing (ruling 146); the remount probe's warnings (ruling 147); the
    look switch's held frame (rulings 154, 165, 179); `stepScale` 1.5's ripple inside 3 kpc not checked at a close
    inner stand.
-9. **Cost and the rest**: lane B's larger sprites (3 to 5 px against 1.2 and 2.2) not timed; a shader-tap smudge
+9. **Cost and the rest**: THE SHADERS' COLD LINK TIME (ruling 186: about six minutes to a first illustrative frame
+   in a fresh browser; the sharp points' vertex shader carries the whole layer's GLSL; turning the bright stars on
+   freezes the page while it links); lane B's larger sprites show no cost in the march's numbers; a shader-tap smudge
    would add texture reads to the march (time it); the Milky Way's arms job about 6 % dearer than S117's (D289); the
    glint stars replace the sharp sparks' shader text by string match; `bloomwide` mutates three's `bloomTintColors` in
    place; the cross-feature GLSL calls (`illLanesShape` from arms, `illArmsCloudBarE`, `illArmsShaped` from lanes) bind
