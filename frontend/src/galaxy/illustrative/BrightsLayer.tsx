@@ -86,10 +86,9 @@ export default function BrightsLayer({ params, runtime, context, knotsGain, dust
     if (plain) out.push(sharpPoints(plain.pos, plain.fl, runtime));
     const glint = pick(true);
     if (glint) {
-      const object = sharpPoints(glint.pos, glint.fl, runtime);
+      const object = sharpPoints(glint.pos, glint.fl, runtime, glintVertex);
       const material = object.material as ShaderMaterial;
       material.uniforms.brightRay = { value: 1.2 };
-      material.vertexShader = glintVertex(material.vertexShader);
       material.fragmentShader = GLINT_FRAGMENT;
       out.push(object);
     }

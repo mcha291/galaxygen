@@ -32,7 +32,7 @@ export function linkPending(): number {
   return n;
 }
 
-type Properties = { get(m: Material): { currentProgram?: { isReady(): boolean } } };
+type Properties = { get(m: Material): { currentProgram?: { isReady(): boolean }; __version?: number } };
 
 const materialsOf = (o: Object3D): Material[] => {
   const m = (o as unknown as { material?: Material | Material[] }).material;
@@ -67,7 +67,8 @@ export function unlinked(gl: WebGLRenderer, root: Object3D, camera: Camera, scen
     for (const m of materialsOf(o)) {
       if (readyAt.get(m) === m.version) continue;
       let program = props.get(m).currentProgram;
-      if (!program) {
+      // No program yet, or one for an older version of the material (needsUpdate: a new text): ask for this one's.
+      if (!program || props.get(m).__version !== m.version) {
         gl.compile(o, camera, scene as Scene);
         program = props.get(m).currentProgram;
       }

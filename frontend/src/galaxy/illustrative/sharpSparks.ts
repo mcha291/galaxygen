@@ -18,7 +18,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, DataTexture, Points,
 
 import { FLUX_POINTS_SHADER, GAS_SCALARS, GAS_TEXTURES, type PointDust } from "../FluxPoints";
 import { ILL_AFTER_BLOOM } from "./feature";
-import { illustrativePointsVertex } from "./index";
+import { type IllRuntime, illTrack, illustrativePointsVertex } from "./index";
 import { flocKey, flocRandom } from "./flocMap";
 
 /** The spark's own uniforms and its main, after FluxPoints' patched vertex text (its main renamed, never called). */
@@ -80,8 +80,8 @@ const SHARP_MAIN = /* glsl */ `
 `;
 
 /** The sparks' vertex shader: FluxPoints' illustrative vertex text, its own main renamed, this file's main after it. */
-export function sharpVertex(): string {
-  const patched = illustrativePointsVertex(FLUX_POINTS_SHADER.vertex);
+export function sharpVertex(inert: readonly string[] = []): string {
+  const patched = illustrativePointsVertex(FLUX_POINTS_SHADER.vertex, inert);
   const n = patched.split("void main() {").length - 1;
   if (n !== 1) throw new Error(`sharp sparks: FluxPoints' vertex has ${n} mains`);
   return `${patched.replace("void main() {", "void illFluxMainUnused() {")}\n${SHARP_MAIN}`;
@@ -255,7 +255,12 @@ const DUMMY = (() => {
 })();
 
 /** The sparks' Points: `flux` per channel (L_sun over the white point), on the after-bloom bit, the layer's uniforms shared. */
-export function sharpPoints(positions: Float32Array, flux: Float32Array, runtime: { uniforms: Record<string, { value: unknown }> }): Points {
+export function sharpPoints(
+  positions: Float32Array,
+  flux: Float32Array,
+  runtime: { uniforms: Record<string, { value: unknown }>; inert?: readonly string[] },
+  vertexOf: (vertex: string) => string = (v) => v,
+): Points {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(positions, 3));
   geometry.setAttribute("flux", new BufferAttribute(flux, 3));
@@ -303,13 +308,15 @@ export function sharpPoints(positions: Float32Array, flux: Float32Array, runtime
       sparkTint: { value: 1 },
       sparkFade: { value: 1 },
     },
-    vertexShader: sharpVertex(),
+    vertexShader: vertexOf(sharpVertex(runtime.inert)),
     fragmentShader: SHARP_FRAGMENT,
     transparent: true,
     blending: AdditiveBlending,
     depthTest: false,
     depthWrite: false,
   });
+  // S120 (lane D): the text leaves the layer's inert features out; a feature coming back on rebuilds it (one relink).
+  if ("version" in runtime) illTrack(runtime as IllRuntime, material, (inert) => (material.vertexShader = vertexOf(sharpVertex(inert))));
   const object = new Points(geometry, material);
   object.frustumCulled = false;
   object.layers.set(ILL_AFTER_BLOOM);

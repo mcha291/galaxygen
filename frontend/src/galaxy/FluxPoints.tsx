@@ -26,7 +26,7 @@ import {
 
 import { useContextGeneration } from "./contextLoss";
 import { linkAheadReady } from "./linkAhead";
-import { type IllRuntime, illustrativePointsVertex } from "./illustrative";
+import { type IllRuntime, illTrack, illustrativePointsVertex } from "./illustrative";
 import { DUST_SEGMENT_STEPS } from "./flux";
 import { NOISE_GLSL, NOISE_UNIFORMS } from "./noise.glsl";
 import { WING_BLOCK, WING_MAX_HALF, psfClamped } from "./hstPsf";
@@ -672,13 +672,15 @@ export function FluxPoints({ positions, flux, gain, psf, spriteSize, dust, exten
         // S108 (J4): the cap this material's own (0 unless the sparkle's), set each frame below.
         ...(ill ? { illPointsCap: { value: 0 } } : {}),
       },
-      vertexShader: ill ? illustrativePointsVertex(VERTEX) : VERTEX,
+      vertexShader: ill ? illustrativePointsVertex(VERTEX, ill.inert) : VERTEX,
       fragmentShader: FRAGMENT,
       transparent: true,
       blending: AdditiveBlending,
       depthTest: false,
       depthWrite: false,
     });
+    // S120 (lane D): the text leaves the layer's inert features out; a feature coming back on rebuilds it (one relink).
+    if (ill) illTrack(ill, material, (inert) => (material.vertexShader = illustrativePointsVertex(VERTEX, inert)));
     const object = new Points(geometry, material);
     object.frustumCulled = false;
     geometry.computeBoundingSphere();
@@ -702,13 +704,14 @@ export function FluxPoints({ positions, flux, gain, psf, spriteSize, dust, exten
     const main = points.material as ShaderMaterial;
     const material = new ShaderMaterial({
       uniforms: { ...main.uniforms, wingPass: { value: 1 } },
-      vertexShader: ill ? illustrativePointsVertex(VERTEX) : VERTEX,
+      vertexShader: ill ? illustrativePointsVertex(VERTEX, ill.inert) : VERTEX,
       fragmentShader: FRAGMENT,
       transparent: true,
       blending: AdditiveBlending,
       depthTest: false,
       depthWrite: false,
     });
+    if (ill) illTrack(ill, material, (inert) => (material.vertexShader = illustrativePointsVertex(VERTEX, inert)));
     const object = new Points(points.geometry, material);
     object.frustumCulled = false;
     object.matrixAutoUpdate = false;
