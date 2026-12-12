@@ -5,8 +5,8 @@ import { illDefaults } from "./index";
 import { buildSkeleton } from "./skeleton";
 
 describe("the bright stars on the arms (S113, lane D)", () => {
-  it("are four thousand on the Milky Way (S118 C: a steep law, a share over the disc) and off on NGC 4414", () => {
-    expect(illDefaults("milky_way")["brights.count"]).toBe(4000);
+  it("are two thousand on the Milky Way (S118 C: a steep law, a share over the disc; the lead's pick halved them) and off on NGC 4414", () => {
+    expect(illDefaults("milky_way")["brights.count"]).toBe(2000);
     expect(illDefaults("milky_way")["brights.range"]).toBe(1000);
     expect(illDefaults("ngc_4414")["brights.count"]).toBe(0);
     expect(brights.controls.every((c) => c.default >= c.min && c.default <= c.max)).toBe(true);

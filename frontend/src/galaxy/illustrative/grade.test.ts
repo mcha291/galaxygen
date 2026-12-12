@@ -207,13 +207,14 @@ describe("the edge's tapers (S105)", () => {
     expect(d.youngwidth).toBe(0);
   });
 
-  it("hands NGC 4414's taper over to a shorter one toward edge-on only (S110 B1); the Milky Way keeps its own", () => {
+  it("hands each template's taper over to a shorter one toward edge-on only (S110 B1; the Milky Way's since S118, its longer arms kept inside the edge-on frame); none without an edge-on radius", () => {
     const n = paramsOf(edge, illDefaults("ngc_4414"));
     expect(n.grazeRadius).toBeGreaterThan(0);
     expect(n.grazeRadius).toBeLessThan(n.radius);
     const m = paramsOf(edge, illDefaults("milky_way"));
-    expect(m.grazeRadius).toBe(0);
-    expect(edge.uniforms?.(m, { template: "milky_way", frame: null }).illEdgeGraze).toEqual([0, 0]);
+    expect(m.grazeRadius).toBeGreaterThan(0);
+    expect(m.grazeRadius).toBeLessThan(m.radius);
+    expect(edge.uniforms?.({ ...m, grazeRadius: 0, grazeWidth: 0 }, { template: "milky_way", frame: null }).illEdgeGraze).toEqual([0, 0]);
     // Face-on (illGraze 1) or with no edge-on radius, the face-on pair exactly; the uniform declared before its use.
     expect(edge.glsl).toContain("if (illGraze >= 1.0 || illEdgeGraze.x <= 0.0) return face;");
     const g = edge.glsl ?? "";

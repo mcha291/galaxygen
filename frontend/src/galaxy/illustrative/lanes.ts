@@ -27,7 +27,7 @@ import { armContrast, armPeaks, gridOf } from "./armsField";
 
 const CONTROLS: readonly IllControl[] = [
   {
-    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 1.0, ngc_4414: 0.5 },
+    key: "depth", label: "lane depth", min: 0, max: 10, step: 0.05, unit: "mag", default: 0.85, perTemplate: { milky_way: 0.8, ngc_4414: 0.5 },
     about: "The depth at the centre of one full strand of a lane, magnitudes of A_V; 0 no lanes. Illustrative.",
   },
   {
@@ -52,7 +52,7 @@ const CONTROLS: readonly IllControl[] = [
     about: "How far to the inner (concave) side of an arm's ridge the lane's centre line lies, parsecs; below 0 the outer side. Illustrative.",
   },
   {
-    key: "width", label: "strand width", min: 30, max: 500, step: 5, unit: "pc", default: 110, perTemplate: { milky_way: 70, ngc_4414: 100 },
+    key: "width", label: "strand width", min: 30, max: 500, step: 5, unit: "pc", default: 110, perTemplate: { milky_way: 55, ngc_4414: 100 },
     about: "One strand's full width at half depth, parsecs (it swells and thins along its length by the clumping). Illustrative.",
   },
   { key: "strands", label: "strands", min: 1, max: 6, step: 1, unit: "", default: 2, perTemplate: { milky_way: 1, ngc_4414: 4 }, about: "How many braided strands make a lane. Illustrative." },
@@ -160,12 +160,12 @@ const CONTROLS: readonly IllControl[] = [
   { key: "paint", label: "ink paint", min: 0, max: 2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.1 }, about: "The ink's own body colour: a red-brown light added under the veil where a lane is, this bright at 8 kpc (in the glow's unit, the model's starlight at the innermost ring), so a lane over a blue ground reads brown, not dark grey; 0 none. Colour for appearance (S115)." },
   { key: "paintScale", label: "ink paint: scale length", min: 0, max: 20, step: 0.1, unit: "kpc", default: 4, about: "The paint's fall with radius, an exponential of this scale length, kpc (as the disc's own light falls); 0 the same everywhere. Colour for appearance (S115)." },
   // S118 (A): the dust mottled at a fine grain in the shader - ragged, broken, uneven - not a smooth opaque stroke.
-  { key: "tatter", label: "tatter", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "How far a fine noise breaks the lanes' strokes: their margins eaten raggedly, holes in them, pools and thin places along and across each piece (the tatter's grain, below); 0 a smooth stroke. Illustrative (S118)." },
-  { key: "tatterGrain", label: "tatter: grain", min: 5, max: 300, step: 1, unit: "pc", default: 20, about: "The tatter's largest patches, parsecs (finer ones at a half and a fifth of it ride on them). Illustrative (S118)." },
+  { key: "tatter", label: "tatter", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.35 }, about: "How far a fine noise breaks the lanes' strokes: their margins eaten raggedly, holes in them, pools and thin places along and across each piece (the tatter's grain, below); 0 a smooth stroke. Illustrative (S118)." },
+  { key: "tatterGrain", label: "tatter: grain", min: 5, max: 300, step: 1, unit: "pc", default: 20, perTemplate: { milky_way: 40 }, about: "The tatter's largest patches, parsecs (finer ones at a half and a fifth of it ride on them). Illustrative (S118)." },
   { key: "tatterBite", label: "tatter: bite", min: 0, max: 1, step: 0.01, unit: "", default: 0.55, about: "How much of a stroke the tatter eats where its noise is low: more at the stroke's thin margins than its core; 0 none eaten (only swelled and thinned). Illustrative (S118)." },
   { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.9, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
   { key: "tatterStretch", label: "tatter: drawn out", min: 1, max: 8, step: 0.1, unit: "x", default: 1, about: "The tatter's patches this many times longer along the arc than across it (the arms run nearly round): wisps along the lane, not round spots; 1 round. Illustrative (S118)." },
-  { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.25, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
+  { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.25, perTemplate: { milky_way: 0.5 }, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
