@@ -397,8 +397,9 @@ describe("the lanes' tatter (S118, A)", () => {
   const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
   it("is a uniform: on by default on the Milky Way, off on NGC 4414, and no key of the map's", () => {
     const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
-    expect(mw.illLanesTatter[0]).toBe(1);
-    expect(mw.illLanesTatter[1]).toBeCloseTo(0.02, 12);
+    expect(mw.illLanesTatter[0]).toBeGreaterThan(0);
+    expect(mw.illLanesTatter[0]).toBe(illDefaults("milky_way")["lanes.tatter"]);
+    expect(mw.illLanesTatter[1]).toBeCloseTo(illDefaults("milky_way")["lanes.tatterGrain"] / 1000, 12);
     expect(mw.illLanesTatter2[0]).toBe(1);
     const ngc = lanes.uniforms!(on("ngc_4414"), { template: "ngc_4414", frame: null }) as Record<string, number[]>;
     expect(ngc.illLanesTatter[0]).toBe(0);
