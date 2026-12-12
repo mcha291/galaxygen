@@ -496,7 +496,7 @@ export const arms: IllFeature = {
     { key: "sparklefieldrange", label: "field stars' range", min: 0, max: 2000, step: 1, unit: "×", default: 0, perTemplate: { milky_way: 8 }, about: "The field stars' brightest against their faintest; 0 the arms' sparkle range at most 20, as before. Illustrative (S117)." },
     { key: "sparklefieldbig", label: "field stars on the bright sprite", min: 0, max: 0.5, step: 0.001, unit: "", default: 0, about: "The brightest share of the field stars drawn on the bright sparkle's larger sprite; 0 every field star on the fine sprite, as before. Illustrative (S117)." },
     {
-      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2, ngc_4414: 3 },
+      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 3, ngc_4414: 3 },
       about: "The sparkle's brightness falls outward as exp(-R / (this times the published thin-disc scale length)) from the arms' start, as the disc's own light does; 0 no falloff. Illustrative.",
     },
     {
