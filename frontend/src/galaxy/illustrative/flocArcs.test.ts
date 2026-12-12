@@ -14,7 +14,7 @@ import { illDefaults, paramsOf } from "./index";
 const values = (template: string | null, over: Record<string, number> = {}) =>
   floc.uniforms!({ ...paramsOf(floc, illDefaults(template)), ...over }, { template, frame: null }) as Record<string, number[]>;
 const v = (over: Record<string, number>) => (k: string) => over[k] ?? ARC_CONTROLS.find((c) => c.key === k)?.default ?? 0;
-const UNIFORMS = ["illFlocAcA", "illFlocAcB", "illFlocAcC", "illFlocAcD", "illFlocAcE", "illFlocAcF", "illFlocAcG", "illFlocAcH", "illFlocAcI", "illFlocAcJ"];
+const UNIFORMS = ["illFlocAcA", "illFlocAcB", "illFlocAcC", "illFlocAcD", "illFlocAcE", "illFlocAcF", "illFlocAcG", "illFlocAcH", "illFlocAcI", "illFlocAcJ", "illFlocAcK"];
 
 describe("the broad dust bands (S114, lane C)", () => {
   it("draws none on the Milky Way, none in another style, and bands on NGC 4414", () => {
@@ -82,7 +82,7 @@ describe("the broad dust bands (S114, lane C)", () => {
     // In the vertex shaders too (FluxPoints): no sampler, no screen derivative.
     expect(ARC_GLSL).not.toMatch(/sampler|dFdx|dFdy|fwidth|texture\(/);
     // The veil calls the bands only in the plane style and only while they are on.
-    expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp\);/);
+    expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp, puffs\);/);
   });
 
   it("opens the bands' gaps only where the share is set: 0 on both templates as shipped (S117)", () => {

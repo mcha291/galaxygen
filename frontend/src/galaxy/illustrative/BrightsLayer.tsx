@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { type PerspectiveCamera, type Points, type ShaderMaterial, Vector2 } from "three";
 import type { PointDust } from "../FluxPoints";
 import { toScene } from "../positions";
-import { placeBrights } from "./brights";
+import { placeBrights, whiten } from "./brights";
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
 import type { IllLayerProps } from "./feature";
 import { sharpPoints, sparkFlux, updateSharp } from "./sharpSparks";
@@ -46,7 +46,7 @@ const BUFFER = new Vector2();
 export default function BrightsLayer({ params, runtime, context, knotsGain, dust }: IllLayerProps) {
   const frame = context.frame;
   const skelSeed = context.paramsOf?.("arms").skelseed ?? 0;
-  const key = JSON.stringify([skeletonKey(context), params.count, params.spread, params.from, params.to, params.slope, params.range, params.seed, params.gain, params.warm, params.heart, params.lean, params.minStrength, params.field, params.fieldScale, params.fieldDim, (params.cross ?? 0) > 0, params.glintFrom, skelSeed]);
+  const key = JSON.stringify([skeletonKey(context), params.count, params.spread, params.from, params.to, params.slope, params.range, params.seed, params.gain, params.warm, params.heart, params.lean, params.minStrength, params.field, params.fieldScale, params.fieldDim, (params.cross ?? 0) > 0, params.glintFrom, params.white, skelSeed]);
   const objects = useMemo(() => {
     if (!frame || (params.count ?? 0) <= 0) return [];
     const s = placeBrights(currentSkeleton(context), params, skelSeed);
@@ -60,6 +60,7 @@ export default function BrightsLayer({ params, runtime, context, knotsGain, dust
       y[i] = s.radius[i] * Math.sin(s.azimuth[i]);
     }
     const flux = sparkFlux({ x, y, weight: s.weight }, params.gain ?? 3e7, params.warm ?? 0.1, (params.seed ?? 1) + 7 * skelSeed, () => 1);
+    whiten(flux, params.white ?? 0);
     const scene = toScene(s.radius, s.azimuth, new Float32Array(n));
     const cross = (params.cross ?? 0) > 0;
     // S118 (C): with a glint, only the stars of at least `glintFrom` times the faintest's weight carry it (their own
@@ -113,7 +114,7 @@ export default function BrightsLayer({ params, runtime, context, knotsGain, dust
       updateSharp(
         points,
         { bufferX: buffer.x, bufferY: buffer.y, fov: (camera as PerspectiveCamera).fov ?? 45, gain: g, dust: (d as PointDust | null) ?? null },
-        { core: p.core ?? 0.6, halo: 0, cross: ray ? p.cross ?? 0 : 0, px: buffer.y / SIZE_AT, veil: p.veil ?? 0.5, tint: 0, fade: p.fade ?? 4 },
+        { core: p.core ?? 0.6, halo: Math.max(0, p.halo ?? 0), cross: ray ? p.cross ?? 0 : 0, px: buffer.y / SIZE_AT, veil: p.veil ?? 0.5, tint: 0, fade: p.fade ?? 4 },
       );
       if (ray) ray.value = Math.max(0.1, (p.ray ?? 1.2) * (buffer.y / SIZE_AT));
     }

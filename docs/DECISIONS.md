@@ -22232,3 +22232,264 @@ close, the final head 47fc96e8's capture by the gates (`s118/final/pics/`; the s
 3f7a7d738066907fd21bab6b2de4c30d1014b9097d9172aff70c62ac0546dc71) and
 `docs/pictures/s118/ngc_4414-illustrative-edge.png` (sha256
 bbceb28a1a8687b556ea5970c84a7e2ab272ab63763532c8ddc87e3722ffcf42).
+
+### D290. S119, BUILD_VIII rows 167 to 170: three lanes run on S118's lessons, each briefed from a 4x crop of the goal with an END to stop at and defaults at the least strength - the Milky Way's dust as a see-through brown, built and left OFF; its stars one population of soft white points and its pink ragged scraps without a white ball; NGC 4414's solid dark bands broken into clotted brown puffs; two of the three lanes said their END was not reached; the first reading BEFORE any pick, one round of picks read again, a smaller step back read by the documents' writer; no stand further than S118's close, two nearer; nothing merged had to be taken out; the physical look byte for byte; no model byte moved; six more rulings taken on the lead's recommendation (2026-12-12)
+
+**The session, plainly.** S119 was run on S118's lessons: three lanes, each briefed from a 4x crop of the goal with an
+END to stop at, defaults at the least strength, an offline prototype before shader code where a new kind was wanted,
+and the first independent reading BEFORE any pick. Two of the three lanes said plainly that their END was not reached
+and one left everything off - and the first reading agreed with them. That is the method working, not a failure to
+hide: each lane came back with what it LEARNT, and the next session starts from those findings. The first reading
+found the merged head mixed (NGC 4414's full frame nearer; the Milky Way's full frame and edge-on further on too few,
+too faint stars); one round of picks turned that to no stand further and two nearer (the Milky Way's close stand, NGC
+4414's full frame), with an overshoot into "salt" that a second, smaller step took back. The session cost three
+builders and two early readers, about half of S118's, and nothing it merged had to be taken out.
+
+**What of each lane is left in the defaults.** Lane A (the Milky Way dust's kind): NOTHING in the picture - its
+see-through brown is built and OFF (a reader found it blue-grey with the lanes nearly gone at the full frame). What it
+leaves is KNOWLEDGE: a darkening over our cyan cloud reads grey, only a see-through brown reads as dust; the dust's width
+is a key of the map the pink and the stars read, so a wider dust must come from shader taps; and four controls for the
+next attempt. Lane B (stars, pink): KEPT, retuned by the lead twice - the stars as one population of soft white points
+with a share of larger ones (no hard squares, no blue discs; the bright-stars layer off); the pink as ragged scraps
+without a white ball, more and smaller than the lane's own. NOT achieved: a star that stands out ("still no bright,
+glinting star" at both readings and the writer's); the pink's bead column on one arm. Lane C (NGC 4414): KEPT at a
+slightly lower strength - the solid dark ribbons broken into clotted brown puffs with light of their own, the
+brush-stroke fibres off. NOT achieved, by its own verdict and the readers': a web of threads on a ground of puffs (the
+ground still streaks; "mud blotches" at the close stand at a second look, rust "pepper" on a crop).
+
+**Why a session.** S118 closed into `main` (bc2a5c63, tag `s118`; D289; `main` at 5cae88a8) with section 6 of
+`BUILD_VIII.md` left. S119 opened about 07:20Z on 2026-12-12 from `main` 5cae88a8 on the owner's standing word
+("continue until i say to stop"; "pause when you're near the 5-hour limit, and resume afterwards"), as `session-119`.
+GitHub's full suite on `main` at S118's close (run 48946000662, dispatched 07:16Z) was read by the lead during the
+session: GREEN, 1860 passed, 35 skipped, 10 xfailed (1 h 47 min). The baseline: S118's final frames (`s119/base/`, the
+bytes of `s118/final2/pics`). A Fable lead; three Opus builders launched together about 07:25Z on disjoint files - A
+(the Milky Way's dust: its KIND, prototyped offline first), B (the Milky Way's stars and pink: causes first), C (NGC
+4414: an even warm disc under a fine dust web, prototyped offline first); two early readers, the reviewer and the
+documents' writer Opus. No full suite here (D246). The briefs (`galaxygen-lead/s119/COMMON.md`, `A.md`, `B.md`, `C.md`)
+describe the goal's form from a 4x crop and ask for a captured step up for the lead; the lead's sheets `s119/lead/`.
+
+**What was built** (`BUILD_VIII.md` section 2; all under `frontend/src/galaxy/illustrative/`; 14 files, nothing outside
+that folder). Merged into `session-119` in this order: B (a2a33f06, 08:29Z), C (9e4d9aba, 08:34Z), A (08581636,
+09:39Z); the lead's picks 95775547 (10:28Z) and its step back 263e857c (10:48Z, the final code head).
+
+1. **Row 167, the Milky Way dust's KIND** (lane A, Opus; 7b44b357, 0fd78e1f, cffda669). Files `lanes.ts`,
+   `lanes.test.ts` only; no shared file, no GLSL function renamed, the map and the worker job unchanged. **Its own
+   verdict: the END was not reached; every default left OFF** (its eight final frames the baseline's bytes). **New
+   controls**, all uniforms, off or neutral: `smudge` (0 = off; on, it REPLACES the old veil with a see-through tint -
+   the red passes, green and blue are taken off; the opacity rises softly with the lane's shape, capped at 0.95),
+   `smudgeWarm` (1; the tint from grey to brown), `smudgeSpread` (1.6; how quickly the opacity rises with the shape),
+   `tatterContrast` (3 = S118's hard-coded value, through `illLanesSmudge.w`; about 1.5 gives soft blotches instead of
+   crisp crumbs). **The offline prototype** (`s119/a/proto/p1.png` to `p5.png`): a darkening multiplier over our cyan
+   cloud always reads grey or olive; only a see-through BROWN with a darker heart read as "brown smudges with darker
+   cores", and it needed a smudge about twice as wide as our stroke. **In the viewer** the old controls (`floor`,
+   `paint`, `depth`, `tatter`) gave dark slate-grey or crisp blocky crumbs (the tatter's 3x contrast clamp): code was
+   needed. **The lane's finding:** `lanes.width` and the weave are keys of the MAP, and the pink (`knots.onLane`) and
+   the sparkle read that map - changing them moves the pink and the sparkle along every arm (`s119/a/r7_diff.png`) and
+   doubled the full frame's darkening; so the dust stays on its 40 pc line (width 55 to 70 did read as blotches and is
+   ruled out for that reason). This also explains S118's pink re-placing itself at every dust round. **Its pick if
+   turned on** (k3; `s119/a/q/r8/`): `tatter` 1, `tatterGrain` 40, `tatterBite` 0.3, `tatterContrast` 1.6, `smudge`
+   0.42, `smudgeWarm` 0.85, `smudgeSpread` 3 (a step down `smudge` 0.32, up 0.55). Measured: the dust's heart against its
+   cloud 0.81 (the goal 0.83, the baseline 0.76); the full frame's darkening 1109 against the baseline's 1325. A
+   stranger's words at 3.5x: k3 "a thin, lighter, see-through brown wavy thread, broken into beads, along the middle
+   of the arm"; the goal "soft brown smoky smudges scattered through the blue cloud, with darker hearts and grainy
+   edges" - the colour and darkness agreed, the nouns did not. **The first reader on k3** (`s119/lead/k3v/`): at the
+   full frame FURTHER - "the lanes nearly vanish and turn blue-grey"; at the close stand the same to slightly further,
+   "a mauve-grey cast" (the lane pixels 112/106/126 -> 117/120/147: lighter and BLUER, not browner). So the smudge stays
+   OFF: lane A's choice was right, and its own ratio agreed with the goal while the colour did not. Tried and failed:
+   `smudgeWarm` 1 (orange), 0.7 (chocolate); `smudge` 0.65 or more (darker than the goal); a gap noise in the prototype
+   (too sparse). Its next: widen the smudge INSIDE THE SHADER by sampling the map at three to five points across the
+   stroke (30 to 60 pc apart) - texture reads in the march, to be timed. Cost not measured (no map or worker change).
+   Gates on its head: typecheck clean, vitest serial 1053 passed 1 skipped, build passes. Its capture tool hung 80
+   minutes on a reload (a build while the fast tool loads makes its chunks 404); the lead resumed it.
+2. **Row 168, the Milky Way's stars and pink** (lane B, Opus; c275a299, 696325bb). Files `arms.ts` (the sparkle's
+   values), `brights.ts`, `BrightsLayer.tsx`, `knots.ts`, `knotsLayer.ts` (a cache key), `knotsPlace.ts`, the brights and
+   knots tests; no shared file, no worker job, no march code. **The causes, each by one term switched off at the close
+   stand** (`s119/b/r1/`): (1) the HARD SQUARE STARS are the arms' sparkle - its 1.2 px sprite puts a whole star in one
+   pixel; (2) the PALE-BLUE CORELESS DISCS are the bright-stars layer - a star's centre clipped flat to white by its
+   1000x brightness range and tinted by the layer's blue; (3) the pink's WHITE BALL is the knots' white core
+   (`coreGain` 2); (4) the DOTS AND BEADS are 550 regions nearly all at the smallest size (`slope` 2.2), laid in
+   bunches. **New controls** (0 = off): `brights.white`, `brights.halo` (off: with white it made "one huge white
+   ball"), `knots.corePink` (the core takes the region's hue). **Lane B's values:** `sparklesize` 1.2 -> 3,
+   `sparklebigsize` 2.2 -> 4, `sparklegain` 70000 -> 50000; `brights.count` 500 -> 0 (ONE population of stars; the
+   knots' bar-end share bound 2.5 % -> 3 %); knots `coreGain` 2 -> 0.3, `corePink` 0 -> 1, `slope` 2.2 -> 1.2, `total`
+   550 -> 300, `gain` 160 -> 140, `sizeMax` 90 -> 110. **Its reading:** the stars the END only PARTLY reached - "soft
+   small white points of several brightnesses, a few with a faint glow; no squares, no blue discs" against the goal's
+   "a dense dust of tiny white points, many bright ones with soft glows": the same kind, but fewer and the bright end
+   thin; the pink the measured END reached (pink pixels +19 % at the close stand, the limit +20 %; the largest blot 393
+   px, baseline 220; no white centres), its crop "ragged hot-pink lacy patches, like pink lichen" against the goal's
+   "torn red-pink scraps with a brighter heart". Its own losses: the lower-middle arc's lane lost most of its pink; the
+   pink bolder and hotter at the full stand (+22 %). Tried and failed: `brights.halo` with white (a huge white ball);
+   `corePink` 1 at `coreGain` 2 (round pink balls with a glow); `slope` 1.0 (pink 2.7 times the baseline). Cost: 500
+   fewer points; the sparkle's sprites 3 and 4 px instead of 1.2 and 2.2 - not measured (the machine shared). Gates on
+   its head: typecheck and build pass; vitest serial 1052 passed.
+3. **Row 169, NGC 4414's dust broken into puffs** (lane C, Opus; 75cf5db3, 881b4a07, f1bf1afc). Files `flocArcs.ts`
+   (new GLSL `illFlocArcPuffs`, `illFlocArcPuffsAt`, a new uniform `illFlocAcK`; no existing GLSL function renamed or
+   re-signed), `floc.ts` (the veil: the same puffs drawn as light over the bands' reach), `flocArcs.test.ts`. **Its own
+   verdict: the END was not reached; a partial gain.** **New controls** (shared default 0 or neutral): `sweepClot`
+   (puffs through a band's depth), `sweepClotSize` (pc), `sweepClotStretch`, `sweepPuffLight`. **Lane C's values:**
+   `sweepClot` 0 -> 1, `sweepClotSize` 250, `sweepClotStretch` 1, `sweepPuffLight` 0 -> 0.5; `sweepFeather` 0.5 -> 0,
+   `sweepFibre` 0.4 -> 0, `sweepRag` 1.1 -> 0.5; floc `redness` 1.4 -> 2.2, `cap` 2 -> 3; flocShine `shine` 5 -> 2.5.
+   **The offline prototype** (`s119/c/p3.png`, fourteen candidates on the real dust-off ground): cell borders read as
+   "cracked glaze or a fishnet"; dust as the gaps between puffs read as "pepper"; the band density times the gaps
+   between small puffs was the nearest kind. The real dust-off ground is already close to the photograph's grey ground:
+   THE ORANGE COMES FROM THE DUST AND THE WARMTH TERMS, not the ground. **What it learnt in the viewer:** the bands ARE
+   the solid ribbons (`sweep` 0 removes them); the band's depth is SATURATED under `cap` 2, so puffs cut into the depth
+   alone barely show - they need light of their own; the diagonal brush strokes were the bands' feathers and fibres;
+   the light kept off the bands (`sweepClouds`, `heapBand`) carries the arm contrast (left alone). Its words at 2x: the
+   photograph "a grey-beige field of small soft puffs with clotted mid-brown dust masses and threads"; ours before
+   "grey-brown smeared ribbons"; ours after "streaky cream with rust-brown clotted dabs strung along the streaks" - the
+   solid ribbons gone, the dust browner and broken, THE NOUNS STILL DIFFERENT. Its own losses: the spiral less bold at
+   the full frame, the outer dark lanes dotted chains of beads, the inner disc still gold-orange. By the tool: arm
+   contrast 2.758 -> 2.508 (the photograph 2.72). Cost, alternated on a LOADED machine: the march 166.8 / 165.4 ms
+   against 168.2 / 165.5 at the full stand, 163.5 / 145.8 against 156.3 / 155.4 at the close stand - no change beyond
+   noise. Its next: turn the ground's streaks (the star clouds and swells of `flocShine.ts`) into puffs by REPLACING
+   their run with the puff light; then the colour (`warmth`, `tanHue`) by itself. Gates: typecheck and build pass;
+   vitest serial 1050 passed.
+4. **Row 170, the gate and the close.** **The first reading, BEFORE any pick** (`s119/e/READING.md`, frames
+   `s119/m1/`, head 08581636, 09:55Z; by the tool the Milky Way's arm contrast 1.749, outer colour -1.016, points 144;
+   NGC 4414 2.508, +0.271, dark fraction 0.2237): the Milky Way full FURTHER, close THE SAME, edge-on FURTHER; NGC 4414
+   full NEARER, close and edge-on THE SAME. Its seventeen losses, the plainest: the stars between the Milky Way's arms
+   mostly gone and the arms glittering less; some pink clumps 15 to 30 px "blossoms"; one close-stand arc without pink;
+   a magenta fog; "no bright glinting star is left"; the edge-on glitter "a plain stripe"; NGC 4414's whorl softened,
+   its spiral less bold, rust "pepper", "mud blotches" at the close stand. **The lead's picks** (95775547; rounds
+   `s119/lead/v1` to `v4`, three stands; the layer's tests first, 364 passed): the Milky Way `sparklegain` 50000 ->
+   120000, `sparklebig` 0.08 -> 0.12 with `sparklebigsize` 4 -> 5, `sparklesize` 3 -> 2.5, `sparklefielddim` 0.6 ->
+   1.0; knots `total` 300 -> 500, `sizeMax` 110 -> 70, `slope` 1.2 -> 1.8, `lace` 1 -> 0.6, `haze` 0.8 -> 0.4, `gain`
+   140 -> 125, `coreGain` 0.3 -> 0.15; NGC 4414 `redness` 2.2 -> 1.8, `sweepClot` 1 -> 0.85, `sweepPuffLight` 0.5 ->
+   0.4 (arm contrast 2.51 -> 2.62); lane A's smudge OFF. Tried there: gain 90000 and 130000 alone, a 2 px sprite, 60
+   bright stars back on the bright-stars layer (not a gain). **The second reading** (`s119/e2/READING.md`, `s119/m2/` =
+   95775547, 10:45Z; the tool 1.766, -0.996, points 237; NGC 4414 2.623, +0.260, 0.2326): "narrowly nearer the two goals
+   than the baseline" - the Milky Way full THE SAME, close NEARER, edge-on the same; NGC 4414 full NEARER, close and
+   edge-on the same. Of the first reading's losses the blossoms, the bare arc, the fog, the hard dot, the large lacy
+   patches and the edge-on glitter were cured; the stars "cured, but overshot" into "salt between the arms" and inner
+   arms "frosted" whitish-grey; the pink too faint at the full frame; a bead column on the outer right arm; a straight
+   hot-red sliver on a crop; "still no bright, glinting star". **The lead's step back** (263e857c; round `s119/lead/v5`;
+   364 passed, typecheck clean): `sparklegain` 120000 -> 90000, `sparklefield` 60000 -> 40000, `sparklefielddim` 1.0
+   -> 0.8, `knots.gain` 125 -> 140 - values between two read states, first read by the documents' writer (ruling 185).
+
+**The rulings taken on recommendation** (`BUILD_VIII.md` section 4, rulings 180 to 185). (180) The Milky Way's stars
+ONE population of soft white points whose larger share is the brighter stars (`sparklesize` 2.5, `sparklebigsize` 5,
+`sparklebig` 0.12, `sparklegain` 90000, `sparklefield` 40000 at `sparklefielddim` 0.8); the bright-stars layer OFF
+(`brights.count` 0; ruling 171 replaced); star sizes nearer and still NOT achieved - no bright, glinting star, the sixth
+session. (181) The pink ragged hot-pink scraps without a white ball (`corePink` 1, `coreGain` 0.15, `total` 500,
+`sizeMax` 70, `slope` 1.8, `lace` 0.6, `haze` 0.4, `gain` 140; ruling 172 replaced); open: the bead column, the
+strength at the full frame. (182) The Milky Way dust's kind NOT achieved for the sixth session; `lanes.smudge`,
+`smudgeWarm`, `smudgeSpread`, `tatterContrast` built and off; ruling 170's dust stands; next, the width from shader taps,
+not from map keys, and first find why the tint went blue-grey in the viewer. (183) NGC 4414's bands broken into
+clotted brown puffs with light of their own (`sweepClot` 0.85, `sweepClotSize` 250, `sweepPuffLight` 0.4, feathers and
+fibres off, `sweepRag` 0.5, `redness` 1.8, `cap` 3, `shine` 2.5; ruling 159's unbroken bands replaced); the web of
+threads on a ground of puffs NOT achieved. (184) The method kept: three lanes, briefs from a 4x crop with an END and
+the least strength, an offline prototype before shader code, the first reading before any pick, "not reached" with
+everything off a result. (185) A pick between two read states may go to the writer's reading alone (ruling 162's
+allowance under ruling 178).
+
+**The frames beside the goals** (`READING_PICTURES.md` Part S119; the documents' writer, who built none of it, read the
+gates' capture of the final head 263e857c at full size beside the baseline's and the goals, with crops at 2x to 3x;
+places in pixels of the 1024-px frames; its notes in `s119/w/READING.md`). NGC 4414's three illustrative frames are
+m2's bytes (the step back moved Milky Way values only), so its stands are the second reading's. **No stand is further
+than S118's close; two are nearer:** the Milky Way full THE SAME, close NEARER, edge-on THE SAME; NGC 4414 full NEARER,
+close THE SAME, edge-on THE SAME. On the step back: the "salt" between the Milky Way's arms is answered - the sprinkle
+is sparse and soft at the full frame, about the baseline's density and a little fewer than the goal's fine dust; the
+"frosting" of the inner arms is eased only a little (x 300 to 720, y 330 to 700 of the full frame; at the close stand
+x 280 to 400, y 100 to 220 and x 0 to 150, y 330 to 450, packed white points still at a glance); the pink is no longer
+faint at the full frame - small hot-pink scraps on every arc, a touch hot and magenta beside the goal's red-pink;
+still no star stands out; the bead column (x 785 to 795, y 330 to 455) and the straight hot-red sliver at the close
+stand (about 722 to 728, 495 to 505) remain. Nothing broken: no seam new to this head, no flake, no blown-out blob.
+
+The yardstick (`tools/goal_metrics.py --table`, re-run by the writer; goal / S118 / S119; the Milky Way with
+`--axis-ratio 1`): the Milky Way inner colour -0.459 / -0.595 / -0.597, outer -0.813 / -0.995 / -1.020, Δ(B−R) -0.354 /
+-0.400 / -0.423, A₂ 0.194 / 0.048 / 0.050, A₄ 0.107 / 0.159 / 0.159, arm over inter-arm 1.83 / 1.77 / 1.755, dark
+fraction 0.0066 / 0.0314 / 0.0342, slope -1.99 / -2.57 / -2.84, points inside 518 / 429 / 243; NGC 4414 inner colour
++0.508 / +0.795 / +0.820, outer +0.234 / +0.189 / +0.260, Δ(B−R) -0.274 / -0.605 / -0.560, arm over inter-arm 2.72 /
+2.76 / 2.62, dark fraction 0.157 / 0.240 / 0.233, slope -2.09 / -2.48 / -2.37, points inside 97 / 30 / 43. (Without
+`--axis-ratio` the Milky Way's final frame gives 1.778 and -1.011.) **Said plainly: the Milky Way's "points" count fell
+because its stars are soft now - the tool counts only sharp peaks, so the number does not rank the stars; by the tool it
+is a hair further on its colours, its dark fraction and its slope (the inner arms brighter). NGC 4414 is nearer on the
+outer colour, the colour step, the slope, the dark fraction and the points, a little under the photograph's arm
+contrast, a little further on the inner colour. The numbers rank nothing by themselves (ruling 168).**
+
+**The review.**
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer (5cae88a8) from `git
+archive` and compared the two builds on the final code head 263e857c, on lists REDUCED on purpose (S118's review
+took nine hours; this one about four against the two asked - each probe took about ten minutes on a shared GPU).
+**No blocker.** *The physical look is `main`'s byte for byte*: 22 of 22 stands (S118's reduced 19 and three with
+this session's new keys set under the physical look) and 9 of 9 swap-path frames (illustrative to physical twice a
+template, physics only, three rerolls). *The contract holds*: no sampler and no new map plane; no map plane built on
+the main thread on either build; every S119 slider move 17 to 33 ms (the smudge, the tatter's contrast, the pink's
+core, the bright stars' white and glow, the three puff controls); the smudge cannot divide by zero (its spread is
+held at 0.2 or more) or go negative (its opacity at most 0.95); the puffs' light can raise the veil to at most 1 +
+0.75 x its strength and takes the edge-on handover (no blow-out at 80 and 88 degrees or at exposure +2 with the
+light at 2); the puffs follow a reroll. *The probes*: the slider probe and the program probe pass on both builds;
+the reroll probe passes on the head (both templates, no ring); the look-switch probe was not run (no file of the
+switch changed) and the reroll probe not on `main`'s build. *Its frames, 36 on the head*: nothing broken - no seam,
+banding or pop at 72, 80 and 88 degrees, at 2x in and out, at inclination 40, azimuth 60, exposure +2 or on the
+rerolls. *Two should-mends, both about load and not the picture, and what became of them.* (1) NGC 4414's first
+illustrative frame took 2.7 to 4.0 min on the head against 57 s on `main`'s build (the lead's gate logs agreed:
+3.1 min against 18.8 s at S118), and (2) on the Milky Way the first move of `brights.count` from 0 froze the page
+for one main-thread task of 147.5 s. The reviewer read (1) as the puffs' loop compiled several times over and (2)
+as a lazy layer suspending the canvas. Lane C's builder, resumed, measured both with a probe of its own (a fresh
+browser on a quiet machine, every program's link timed: `galaxygen-lead/s119/c/compile.mjs`): neither reading
+held. `main`'s own build links as slowly as the head's - 348 s in all against 368 to 374 s, the march's fragment
+program 151 s against 165 to 171 s, each sharp-points vertex program about 90 to 105 s - because EVERY PROGRAM OF
+ABOUT 155 THOUSAND CHARACTERS TAKES 90 TO 170 S TO LINK COLD on this machine, at S118 as now; the puffs cost about
+13 % of the march's link; evaluating them once per sample instead of four times (merged, 6344d366: all eight look
+frames byte for byte) changed nothing measurable; and the bright-stars layer already has a Suspense boundary of its
+own. THE TWO FINDINGS ARE ONE STANDING COST THAT MOVED: the sharp points' vertex shader carries the whole layer's
+GLSL (it calls the veil), and with the Milky Way's bright-stars layer now off that program is first linked when NGC
+4414's sparks mount, or when the bright stars are turned on, instead of during the Milky Way's first frame. A
+browser that keeps its shader cache pays it once per change of the shader's text. NOT mended; ruling 186. The
+stutter on NGC 4414's uniform slider moves (83 to 370 ms on the head in the review) was not reproduced: 17 ms on
+every move on the mended head and on `main`'s build. *Low*: the Milky Way's edge-on midplane sparkle reads as a
+pale clump with the larger sprites (a value); `brights.halo` does nothing on glinted stars (both off); puffs at 40
+pc with the light at 2 are a sandy speckle (the defaults are fine). *Notes*: the new GLSL is tested only by
+searching its text; the bands' feathers and fibres are dead by value on both templates; a stale comment in
+`knots.test.ts` (corrected by the lead); still open from S118 - the tatter's noise takes no seed, `sparkRank` can
+pass `sparkRange`, the pale seam. *Cost on a loaded machine*: the march's GPU time unchanged within noise (the
+Milky Way 188 / 62 ms at the full / close stands against 229 / 64 on `main`'s build; NGC 4414 365 / 190 and, an
+earlier run, 197 / 148 against 288 / 192); the Milky Way's worker jobs as S118's (arms 999, lanes 210, sparkle 749
+ms); lane B's larger sprites showed no cost in the march's numbers. vitest serial 1055 passed 1 skipped. Its one
+commit (the slider probe's new moves) is merged. Its API servers on ports 8033 and 8035 were left running (its
+attempt to stop them was denied by the permission check; the lead did not stop them for it).
+
+**The gates.**
+The lead's fast gates ran twice (D245: the local full suite does not run unprompted). On the final code head of the
+lanes and picks, 263e857c (`galaxygen-lead/s119/final/SUMMARY.txt`, 10:48Z to about 11:20Z on 2026-12-12): no byte
+under `model/` moved against `main`, typecheck, vitest serial 1055 passed 1 skipped, build, the eight-frame look
+capture, the picture test 16 passed (the nine committed physical frames byte for byte), the documents' fast tests -
+ALL GREEN; nothing outside `frontend/src/galaxy/illustrative/` had changed. Again on 7a1cdb8e, the head with these
+documents, the review's probe commit, the builder's once-per-sample mend and a comment fix merged
+(`s119/final2/`, 15:11Z to 15:35Z): ALL GREEN, vitest serial 1055 passed 1 skipped, the picture test 16 passed, and
+all eight look frames the same bytes as the first run's - the mend moves no pixel. Both physical look frames are the
+baseline's bytes (9de9b23b..., bca52b22...). Outside the illustrative layer the session changed one file, the probe
+`frontend/e2e/ill/sliders.probe.ts`. The look capture's first-frame times in the two runs (ruling 186): the Milky
+Way's first illustrative frame 7.0 and 4.4 min, NGC 4414's 3.1 and 2.0 min (S118: 8.9 and 6.5 min; 15 and 19 s -
+see the review for why NGC 4414's moved). The GitHub full suite on `main` at S118's close (run 48946000662) is
+GREEN, 1860 passed, 35 skipped, 10 xfailed; S119's is dispatched at the close.
+
+**Not mended, carried in `BRIEF.md` and `BUILD_VIII.md` section 6.** (a) The owner's tuning pass and rulings (#238,
+#239), the Milky Way's bloom (ruling 152), every slider left at low strength or off (S118's and this session's: lane A's
+smudge, `brights.white` and `halo`). (b) The Milky Way: the dust's kind (the sixth session); a star that stands out;
+the inner arms frosted whitish where the goal's are cyan; the pink's bead column and one straight sliver; the pale seam;
+the outer colour; the banded outer haze; A₂. (c) NGC 4414: a web of threads on a ground of puffs (the ground still
+streaks; mud blotches at a second look, rust pepper on a crop); the inner whorl softer than S118's; the gold-orange of
+the inner disc; the knots (a blue-white patch with a few stars). (d) The edge-on whitish clump (the sparkle's bunching);
+a reroll and another azimuth for lane B's and lane C's values (not checked by the lanes; the review's rerolls and its
+azimuth-60 frames show nothing broken); lane B's larger sprites show no cost in the march's numbers. (e) Added at the
+close, on the review: ruling 186, the shaders' cold link time - named, not mended (the sharp points' vertex shader
+carries the whole layer's GLSL; a first illustrative frame takes minutes in a fresh browser; turning the bright stars
+on freezes the page once while that program links).
+
+**What did not move.** No byte under `model/galaxy` (the gates' `model_unchanged` check; the hash 5a862a70...); nothing
+outside `frontend/src/galaxy/illustrative/` (`git diff --stat main...263e857c`: 14 files, all inside it); no committed
+frame, `frames.json` or thumbnail; the two physical frames byte for byte (sha256 9de9b23b... and bca52b22..., checked by
+the documents' writer on `s119/final/pics/`); the register (117 open = 50 + 67, 104 discharged; nothing entered or
+discharged; #238 and #239 still the owner's); `batch-r`, `batch-q-lanes`, `q-231` untouched and unmerged. GitHub's
+full suite on `main` at S118's close (run 48946000662) GREEN; S119's dispatched at the close. Next: #240, D291. The four
+frames of this close, the final head 263e857c's capture by the gates (`s119/final/pics/`):
+`docs/pictures/s119/milky_way-illustrative.png` (sha256
+8e5d82932befcb96b20e43b124a8e8d151e497239c7a35ffbedea47a5d1de0bc), `docs/pictures/s119/ngc_4414-illustrative.png`
+(sha256 25c8fd6fdfa7ac0e4490c9ca93aec87d5992e82ab57cb0ea56c289385fba4fb7),
+`docs/pictures/s119/milky_way-illustrative-edge.png` (sha256
+49c48b7a5901767390bdae170fdc8298b312407c877d4347aaa62d20fb83e6d9) and
+`docs/pictures/s119/ngc_4414-illustrative-edge.png` (sha256
+5c2a2b7d8d69e9e96ac5807637e21c37c7acfef27de096c9e30b1e84a8c953a8).

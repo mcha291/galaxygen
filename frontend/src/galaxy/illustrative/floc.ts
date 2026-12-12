@@ -51,7 +51,7 @@ const CONTROLS: readonly IllControl[] = [
     key: "ink", label: "network ink", min: 0, max: 1, step: 0.01, unit: "", default: 0.75, perTemplate: { ngc_4414: 1 },
     about: "The share of the depth drawn as a veil over all the light on its line of sight (sharp brown threads, the same on both sides of the disc); the rest is dust in the dust's own thin layer, which the march makes darker on the near side. Illustrative.",
   },
-  { key: "redness", label: "network redness", min: 0, max: 4, step: 0.05, unit: "×", default: 1.5, perTemplate: { ngc_4414: 1.4}, about: "The veil's colour: 0 a grey veil, 1 the dust grains' own reddening, higher a redder brown. Colour for appearance." },
+  { key: "redness", label: "network redness", min: 0, max: 4, step: 0.05, unit: "×", default: 1.5, perTemplate: { ngc_4414: 1.8}, about: "The veil's colour: 0 a grey veil, 1 the dust grains' own reddening, higher a redder brown. Colour for appearance." },
   { key: "hardness", label: "filament edge", min: 0, max: 1, step: 0.01, unit: "", default: 0.3, perTemplate: { ngc_4414: 0 }, about: "How crisp a filament's edge is: 0 a soft stroke, 1 an inked one with its faint margins gone. Illustrative." },
   {
     key: "patch", label: "patch contrast", min: 0, max: 2, step: 0.01, unit: "×", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 },
@@ -137,7 +137,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "cool", label: "outer blue", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0.45}, about: "The plane style: a blue-white tint over the outer disc's light, from the outer blue's radius outward (warm cream inside). Colour for appearance." },
   { key: "coolRadius", label: "outer blue from", min: 0.5, max: 20, step: 0.1, unit: "kpc", default: 5, perTemplate: { ngc_4414: 5.5 }, about: "The tint is none at 0.7 of this radius and full at 1.5 of it, kpc. Colour for appearance." },
   {
-    key: "cap", label: "dust ceiling", min: 0.1, max: 20, step: 0.05, unit: "mag", default: 20, perTemplate: { ngc_4414: 2 },
+    key: "cap", label: "dust ceiling", min: 0.1, max: 20, step: 0.05, unit: "mag", default: 20, perTemplate: { ngc_4414: 3 },
     about: "The veil's depth saturates softly toward this many magnitudes: the thickest dust stays a deep red-brown, never black. Colour for appearance.",
   },
   {
@@ -1120,8 +1120,11 @@ ${HEAP_GLSL}
     // S114 (C): the broad dust bands (flocArcs.ts) - the finer dust above kept to their flanks by its share, then the
     // bands' own depth; the star clouds and the dust's clouds read them as the bands (band y, z).
     float dense = 0.0;
+    // S119 review: the puffs evaluated ONCE here (the bands' three sets and the ground's light read the one value;
+    // four inlined copies of their loop made the shaders' compile minutes long).
+    float puffs = illFlocStyle > 0.5 && illFlocAcA.x > 0.0 && rp.x < illFlocRingA.w && (illFlocAcK.x > 0.0 || illFlocAcK.w > 0.0) ? illFlocArcPuffsAt(rp, illFlocPx(rp) * illFlocBwA.w) : 0.0;
     if (illFlocStyle > 0.5 && illFlocAcA.x > 0.0) {
-      vec4 arcs = illFlocArcs(rp);
+      vec4 arcs = illFlocArcs(rp, puffs);
       dense = clamp(arcs.y, 0.0, 1.0);
       av *= mix(1.0, arcs.z, illFlocAcF.x);
       av += illFlocDepth * illFlocInk * arcs.x;
@@ -1236,6 +1239,12 @@ ${HEAP_GLSL}
       veil *= fine.y;
       // S116 (C): the heaps' light, their lit tops toward a blue-white.
       if (heapsOn) veil *= heaps.y * mix(vec3(1.0), vec3(0.9, 1.0, 1.16), illFlocHpF.z * heaps.z);
+      // S119 (C): the ground's puffs (flocArcs.ts illFlocArcPuffsAt) - the same blobs that open the bands, as light
+      // over the bands' reach, about their mean level: the puffs sit in the web's meshes.
+      if (illFlocAcK.w > 0.0 && illFlocAcA.x > 0.0 && rp.x < illFlocRingA.w) {
+        float pr = smoothstep(0.5 * illFlocAcE.x, illFlocAcE.x, rp.x) * (1.0 - smoothstep(0.67 * illFlocAcE.y, illFlocAcE.y, rp.x));
+        if (pr > 0.0) veil *= 1.0 + illFlocAcK.w * pr * (puffs - 0.25);
+      }
       // S106 (C3): the outer disc's light toward a blue-white, the inner left cream.
       if (illFlocCool > 0.0) veil *= mix(vec3(1.0), vec3(0.84, 0.97, 1.24), illFlocCool * smoothstep(0.7 * illFlocCoolR, 1.5 * illFlocCoolR, rp.x));
     }

@@ -76,6 +76,16 @@ export function placeBrights(sk: Skeleton | null, p: IllParams, skelSeed: number
   return { radius: radius.subarray(0, k), azimuth: azimuth.subarray(0, k), weight: weight.subarray(0, k) };
 }
 
+/** S119 (B, brights.white): each star's colour toward the white of its own luminance by `share`; 0 leaves it. */
+export function whiten(flux: Float32Array, share: number): void {
+  const t = Math.min(1, Math.max(0, share));
+  if (t <= 0) return;
+  for (let i = 0; i + 2 < flux.length; i += 3) {
+    const l = 0.3 * flux[i] + 0.59 * flux[i + 1] + 0.11 * flux[i + 2];
+    for (let c = 0; c < 3; c += 1) flux[i + c] += (l - flux[i + c]) * t;
+  }
+}
+
 // The e2e tools type-check this registry without JSX (e2e/tsconfig.json): the drawing is a .tsx they never load.
 // @ts-ignore TS6142 under the e2e tools' compiler options only
 const Layer = lazy(() => import("./BrightsLayer"));
@@ -89,7 +99,7 @@ export const brights: IllFeature = {
   label: "bright stars",
   about: "A sprinkle of single sharp bright white stars along the arms, drawn after the bloom so each stays a point.",
   controls: [
-    { key: "count", label: "bright stars", min: 0, max: 6000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 500, ngc_4414: 0 }, about: "How many single sharp bright stars lie along the arm skeleton; 0 none. Display-only, of the viewer's own (S113). Illustrative." },
+    { key: "count", label: "bright stars", min: 0, max: 6000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 }, about: "How many single sharp bright stars lie along the arm skeleton; 0 none. Display-only, of the viewer's own (S113). Illustrative." },
     { key: "gain", label: "bright star brightness", min: 1e4, max: 1e10, step: 0.01, log: true, unit: "L☉", default: 5e7, perTemplate: { milky_way: 2e5 }, about: "The faintest bright star's light, L☉ over the white point (with the exposure). (S113) Illustrative." },
     { key: "range", label: "bright star range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 30, perTemplate: { milky_way: 1000 }, about: "The brightest over the faintest. (S113) Illustrative." },
     { key: "slope", label: "bright star slope", min: 0.3, max: 4, step: 0.05, unit: "", default: 1.2, perTemplate: { milky_way: 0.6 }, about: "The brightness law's index: smaller, more bright ones. (S113) Illustrative." },
@@ -109,6 +119,8 @@ export const brights: IllFeature = {
     { key: "cross", label: "bright stars' glint", min: 0, max: 4, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0 }, about: "A four-point glint on each star, its light this share (it scales with the star's own, so only the bright ones show one); 0 none, as before. (S118) Illustrative." },
     { key: "glintFrom", label: "glint from", min: 0, max: 1000, step: 1, log: false, unit: "×", default: 0, perTemplate: { milky_way: 400 }, about: "Only the stars of at least this many times the faintest's light carry the glint; 0 every star (each glint as bright as its star). (S118) Illustrative." },
     { key: "ray", label: "glint length", min: 0.5, max: 8, step: 0.1, unit: "px", default: 1.2, perTemplate: { milky_way: 1.1 }, about: "The glint's rays' fall-off length, pixels of a 1024 px frame (the sprite grows to hold them). (S118) Illustrative." },
+    { key: "white", label: "bright stars white", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "Each star's colour (blue-white, or a warm giant's) turned toward a plain white of the same light by this share; 0 the colours, as before. (S119) Illustrative." },
+    { key: "halo", label: "bright stars' glow", min: 0, max: 4, step: 0.01, unit: "", default: 0, about: "A soft glow round each star (three cores wide), its light this share of the sharp sparks' halo; it scales with the star's own light, so only the bright ones show one and it grows with them; 0 none, as before. (S119) Illustrative." },
     { key: "seed", label: "bright star seed", min: 1, max: 9999, step: 1, unit: "", default: 1, about: "Another sprinkle (mixed with the arm skeleton's seed, so a reroll of the galaxy moves them too). (S113) Illustrative." },
   ],
   layer: BrightsLayer,

@@ -468,7 +468,13 @@ export function skeletonAttributes(regions: readonly PlacedRegion[], p: IllParam
   const c1 = saturated(regionColour(white, pink, magenta - hue / 2), sat);
   const c2 = saturated(regionColour(white, pink, magenta + hue / 2), sat);
   const blue = Math.min(1, Math.max(0, p.coreBlue ?? 1));
-  const coreC = [0, 1, 2].map((k) => (1 - blue) + blue * CORE_COLOUR[k]);
+  // S119 (B, knots.corePink): the core turned from that white toward the region's own pink by this share (a brighter
+  // heart of the same hue, no white ball); 0 as before.
+  const corePink = Math.min(1, Math.max(0, p.corePink ?? 0));
+  const coreC = [0, 1, 2].map((k) => {
+    const w = (1 - blue) + blue * CORE_COLOUR[k];
+    return w + (c1[k] - w) * corePink;
+  });
   const share = p.coreShare ?? 0.9;
   // The sparkle's blue-white is the core's own colour.
   regions.forEach((r, k) => {

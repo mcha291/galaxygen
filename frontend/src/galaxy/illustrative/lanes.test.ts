@@ -8,7 +8,7 @@ import { fieldFragment } from "../FieldVolume";
 import { ILL_MAP, type IllFrame } from "./feature";
 import { features, illArrays, illContextFor, illDefaults, illEffective, illGlsl, illMapPlanes, illStale, illUniformValues, illustrativeFragment, paramsOf } from "./index";
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
-import { lanes, shapeOf } from "./lanes";
+import { lanes, shapeOf, smudgeUniform } from "./lanes";
 import { LANE_ARRAYS, LANE_MAP, SHAPE_KEYS, type LaneGeometry, type LaneShape, type Piece, barAngle, barRidges, buildLaneMap, chainRidge, geometryOf, laneLateral, pieceLength, piecePoint, shapeAt } from "./lanesMap";
 
 const DEG = Math.PI / 180;
@@ -412,6 +412,33 @@ describe("the lanes' tatter (S118, A)", () => {
     expect(g).toContain("if (illLanesTatter.x > 0.0) {");
     expect(g.indexOf("if (illLanesMottle > 0.0)")).toBeLessThan(g.indexOf("if (illLanesTatter.x > 0.0)"));
     expect(g.indexOf("if (illLanesTatter.x > 0.0)")).toBeLessThan(g.indexOf("float inked ="));
+  });
+});
+
+describe("the lanes' smudge (S119, A)", () => {
+  const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+  it("is a uniform, no key of the map's; NGC 4414 keeps the veil and S118's tatter contrast", () => {
+    for (const k of ["smudge", "smudgeWarm", "smudgeSpread", "tatterContrast"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
+    const ngc = smudgeUniform(on("ngc_4414"));
+    expect(ngc[0]).toBe(0);
+    expect(ngc[3]).toBe(3);
+    const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(mw.illLanesSmudge).toEqual(smudgeUniform(on("milky_way")));
+    expect(mw.illLanesSmudge[0]).toBe(illDefaults("milky_way")["lanes.smudge"]);
+  });
+
+  it("clamps its values and reads the warmth from grey to brown", () => {
+    expect(smudgeUniform({ smudge: 2, smudgeWarm: -1, smudgeSpread: 0, tatterContrast: 0.1 })).toEqual([1, 0, 0.2, 0.5]);
+    expect(smudgeUniform({ smudge: 0.5, smudgeWarm: 1, smudgeSpread: 3, tatterContrast: 1.2 })).toEqual([0.5, 1, 3, 1.2]);
+  });
+
+  it("replaces the veil's law in the GLSL only when on, and stretches the tatter's noise by its contrast", () => {
+    const g = lanes.glsl ?? "";
+    expect(g).toContain("uniform vec4 illLanesSmudge;");
+    expect(g).toContain("if (illLanesSmudge.x > 0.0) {");
+    expect(g).toContain("float u = clamp(0.5 + illLanesSmudge.w * (n - 0.5), 0.0, 1.0);");
+    expect(g.indexOf("vec3 illLanesVeil(vec2 rp) {")).toBeLessThan(g.indexOf("if (illLanesSmudge.x > 0.0) {"));
+    expect(g.indexOf("if (illLanesSmudge.x > 0.0) {")).toBeLessThan(g.indexOf("vec3 law ="));
   });
 });
 

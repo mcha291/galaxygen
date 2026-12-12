@@ -2738,3 +2738,38 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   Way's full frame, smooth at S117, shows a soft darker arc and a lighter one beyond the outermost arm since the arms
   were lengthened; three readers named it three ways ("secondary ring", "radial streaks") and none at a glance. Crop
   the outer third at every change of the arms' reach. (S118, D289; the documents' writer's reading)
+
+## From S119 (BUILD_VIII rows 167-170: three Opus lanes, two early readers, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [close] **A brief with an END works.** Two lanes stopped and said "not reached" instead of turning things up, one
+  left every default off, and the first reading found nothing to take out of the dust or to undo wholesale - against
+  S118, where four "nearer" hand-backs merged into four stands further. The cost of a failed attempt fell from a
+  session's picks to a paragraph of findings. (S119, D290, ruling 184)
+- [viewer] **A builder's own measure can agree with the goal while the picture does not.** Lane A's dust matched the
+  goal's darkness ratio (0.81 against 0.83) and a reader measured its colour as lighter and BLUER, not browner. Ask
+  for the colour of the thing itself in the frame (the pixels' RGB), not only a ratio. (S119, D290)
+- [viewer] **An offline prototype finds the kind; the viewer's own compositing can still undo it.** A tint that was
+  brown over a captured frame turned blue-grey inside the march. Carry ONE prototype candidate into the viewer early
+  and compare the two images before building the rest. (S119, D290, ruling 182)
+- [viewer] **Two features that read one map are one feature for the purpose of tuning.** The dust's width moved the
+  pink and the stars along every arm (and explains S118's pink re-placing itself at every dust round). Before tuning
+  a map key, list who reads the map. (S119, D290)
+- [close] **The lead's first pick overshot again.** Too few stars became salt: between a reading that says "too
+  little" and the pick, the step should be HALF of what the variants make look right on a sheet - a sheet of small
+  tiles flatters brightness and density. (S119, D290)
+- [infra] **A background capture that hangs leaves a builder waiting for a notification that never comes.** Lane A
+  lost 80 minutes (a rebuild while the fast capture tool was loading: its chunks 404). The lead's hourly check must
+  look at each agent's last file time, not only at whether it is "running". (S119, D290)
+- [viewer] **Two complaints about one thing may need two controls.** The step back answered the "salt" between the
+  Milky Way's arms (the field stars, `sparklefield`) and eased the "frosting" of its inner arms only a little: the
+  frosting is the arms' own sparkle packed on the brightest ribbons, which the field-star controls do not reach. Name
+  the control behind each word before picking. (S119, D290; the documents' writer's reading - the cause a guess from
+  the values, not tested)
+- [viewer] [close] **A timing is compared only between runs that start from the same state.** NGC 4414's first frame
+  read "ten times slower" (3.1 min against 19 s in two gate logs; 2.7 to 4 min against 57 s in the review) and was
+  taken for a new shader's compile cost. It was the ORDER of work in one browser: at S118 the Milky Way's first frame
+  had already linked the programs NGC 4414 shares, and at S119 one of them (the sharp points', dropped from the
+  Milky Way with its bright-stars layer) was linked on NGC 4414's side instead. `main`'s own build, timed from a
+  fresh browser, was as slow. Run the baseline again from the same start; do not quote it from an old log. (S119,
+  D290, ruling 186)
+
