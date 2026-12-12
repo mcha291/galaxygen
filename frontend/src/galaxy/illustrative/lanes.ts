@@ -172,6 +172,11 @@ const CONTROLS: readonly IllControl[] = [
   { key: "smudge", label: "smudge", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The ink drawn as a translucent smudge: its opacity where a lane is full (fading softly with the lane's own shape to its margins); the smudge passes the red and takes the green and blue by the warmth below, so it reads brown over the blue cloud, the cloud and its stars showing through; 0 the veil above. Colour for appearance (S119)." },
   { key: "smudgeWarm", label: "smudge: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The smudge's tint from grey (0: all channels taken alike) to a warm brown (1: at full opacity the red passed whole, the green to 0.4, the blue to 0.15). Colour for appearance (S119)." },
   { key: "smudgeSpread", label: "smudge: spread", min: 0.2, max: 8, step: 0.1, unit: "", default: 1.6, about: "How fast the smudge's opacity rises with the lane's shape (1 - exp(-spread shape), 1 where a strand is full): 1.6 a soft stroke with a darker heart; higher the smudge spread wider and flatter over the stroke's faint margins (the lanes' line does not move). Colour for appearance (S119)." },
+  // S120 (B): the smudge's tint as a filter's law (each channel passed to the power of the opacity) in place of S119's
+  // mix toward the passes: a mix keeps a half-opaque smudge nearly grey (its red over its blue about 1.5 at k3), which
+  // the Milky Way's grade (split 0.7 and balance -0.65 toward sky blue on faint light, saturation 1.45) turns blue-grey;
+  // the filter keeps the passes' ratio steep at any opacity, so the smudge reads brown after the grade.
+  { key: "smudgeLaw", label: "smudge: filter law", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The smudge's tint law: 0 a mix toward its passes (S119: grey-blue at part opacity under the Milky Way's cool grade), 1 a filter (each channel's pass to the power of the opacity: as brown at a light smudge as at a dark one). Colour for appearance (S120)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -326,6 +331,11 @@ export function smudgeUniform(p: IllParams): [number, number, number, number] {
   return [Math.min(1, Math.max(0, p.smudge ?? DEFAULTS.smudge)), warm, Math.max(0.2, p.smudgeSpread ?? DEFAULTS.smudgeSpread), Math.max(0.5, p.tatterContrast ?? DEFAULTS.tatterContrast)];
 }
 
+/** S120 (B): the smudge's second uniform - x its filter law (0 S119's mix, 1 the filter); y, z, w spare (0). */
+export function smudge2Uniform(p: IllParams): [number, number, number, number] {
+  return [Math.min(1, Math.max(0, p.smudgeLaw ?? DEFAULTS.smudgeLaw)), 0, 0, 0];
+}
+
 export const lanes: IllFeature = {
   id: "lanes",
   label: "dust lanes",
@@ -348,6 +358,8 @@ export const lanes: IllFeature = {
   // S119 (A): x the smudge's opacity (0 off), y its warmth (the passes at full opacity y (1, 0.4, 0.15)), z its spread, w the
   // tatter's contrast.
   uniform vec4 illLanesSmudge;
+  // S120 (B): x the smudge's filter law (0 the mix).
+  uniform vec4 illLanesSmudge2;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
@@ -457,7 +469,13 @@ export const lanes: IllFeature = {
       float sh = illLanesShape(rp);
       if (sh <= 0.0) return vec3(1.0);
       float a = min(0.95, illLanesSmudge.x * (1.0 - exp(-illLanesSmudge.z * sh)) / (1.0 - exp(-illLanesSmudge.z)));
-      return vec3(1.0) - a * (vec3(1.0) - illLanesSmudge.y * vec3(1.0, 0.4, 0.15));
+      vec3 mixed = vec3(1.0) - a * (vec3(1.0) - illLanesSmudge.y * vec3(1.0, 0.4, 0.15));
+      // S120 (B): the filter law (illLanesSmudge2.x; 0 the mix above): each channel's pass at full opacity, from a
+      // neutral 0.45 (warmth 0) to (1, 0.4, 0.15), to the power of the opacity - its red over its blue as steep at a
+      // light smudge as at a dark one.
+      if (illLanesSmudge2.x <= 0.0) return mixed;
+      vec3 filt = pow(max(mix(vec3(0.45), vec3(1.0, 0.4, 0.15), illLanesSmudge.y), vec3(0.02)), vec3(a));
+      return mix(mixed, filt, illLanesSmudge2.x);
     }
     float av = illLanesDepth * illLanesInk * illLanesShape(rp);
     if (av <= 0.0) return vec3(1.0);
@@ -519,6 +537,7 @@ export const lanes: IllFeature = {
       ] as [number, number, number, number],
       illLanesTatter2: [Math.max(1, p.tatterStretch ?? DEFAULTS.tatterStretch), Math.max(0.02, p.tatterSoft ?? DEFAULTS.tatterSoft)] as [number, number],
       illLanesSmudge: smudgeUniform(p),
+      illLanesSmudge2: smudge2Uniform(p),
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
