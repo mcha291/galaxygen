@@ -467,6 +467,22 @@ describe("the smudge's filter law and width taps (S120, B)", () => {
   });
 });
 
+describe("the smudge's scatter (S120, B)", () => {
+  const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+  it("is a uniform pair in kpc, no key of the map's, off on NGC 4414, moving only the veil's read point", () => {
+    for (const k of ["smudgeScatter", "smudgeScatterGrain"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
+    const ngc = lanes.uniforms!(on("ngc_4414"), { template: "ngc_4414", frame: null }) as Record<string, number[]>;
+    expect(ngc.illLanesSmudge3[0]).toBe(0);
+    const moved = lanes.uniforms!({ ...on("milky_way"), smudgeScatter: 60, smudgeScatterGrain: 5 }, { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(moved.illLanesSmudge3[0]).toBeCloseTo(0.06, 9);
+    expect(moved.illLanesSmudge3[1]).toBeCloseTo(0.01, 9);
+    const g = lanes.glsl ?? "";
+    const veil = g.slice(g.indexOf("vec3 illLanesVeil(vec2 rp) {"), g.indexOf("vec3 illLanesGlow(vec2 rp) {"));
+    expect(veil).toContain("if (illLanesSmudge3.x > 0.0) {");
+    expect(g.slice(g.indexOf("float illLanesAv(vec2 rp) {"), g.indexOf("vec3 illLanesVeil(vec2 rp) {"))).not.toContain("illLanesSmudge3");
+  });
+});
+
 describe("the band mask on its coarse lattice (S118, A)", () => {
   const one = piece({ r0: 5, extent: 2.5 });
   it("keeps the lane where the mask is 1 and cuts it where 0, smoothly between, reading the mask far fewer times than texels", () => {
