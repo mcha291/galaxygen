@@ -491,6 +491,38 @@ export function kthSmallest(a: Float32Array, k: number): number {
   return a[k];
 }
 
+/**
+ * S120 (A, arms.sparklehugehalo): the standout stars' sprite profile at r (0 the centre, 1 the sprite's edge): a sharp
+ * gaussian core (sigma `core`) over a soft wide glow (a Moffat wing of width `wing`, its share `halo` of the centre),
+ * tapered to nothing at the edge (no hard ring). 1 at the centre. halo 0: the core alone.
+ */
+export function haloProfile(r: number, halo: number, core = 0.07, wing = 0.22): number {
+  const h = Math.min(1, Math.max(0, halo));
+  const g = Math.exp(-(r * r) / (2 * core * core));
+  const m = (1 + (r / wing) ** 2) ** -1.5;
+  const edge = Math.max(0, 1 - r) ** 2;
+  return Math.min(1, ((1 - h) * g + h * m) * edge);
+}
+
+/**
+ * S120 (A): the standout stars split by brightness into `steps` sub-tiers, the faintest first (each drawn on a larger
+ * sprite than the one before): the members `idx` ranked by `weight`, sub-tier s holding 2^(steps-1-s) / (2^steps - 1)
+ * of them - the brightest sub-tier the fewest (a steep bright end: few large stars, more middling ones).
+ */
+export function haloSteps(idx: ArrayLike<number>, weight: ArrayLike<number>, steps: number): Uint32Array[] {
+  const n = Math.max(1, Math.floor(steps));
+  const order = Array.from(idx).sort((a, b) => weight[a] - weight[b] || a - b);
+  const whole = 2 ** n - 1;
+  const out: Uint32Array[] = [];
+  let from = 0;
+  for (let s = 0; s < n; s++) {
+    const to = s === n - 1 ? order.length : Math.round((order.length * (whole + 1 - 2 ** (n - 1 - s))) / whole);
+    out.push(Uint32Array.from(order.slice(from, Math.max(from, to))));
+    from = Math.max(from, to);
+  }
+  return out;
+}
+
 /** The members of one tier: the indices whose tier is `tier`. */
 export function tierIndices(tiers: Uint8Array, tier: number): Uint32Array {
   let n = 0;
