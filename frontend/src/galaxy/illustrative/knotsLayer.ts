@@ -430,7 +430,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
   illMeasure("knots skeleton", skelStarted);
   const placing = [
     params.total, params.bunch, params.gap, params.bunchLen, params.inner, params.across, params.slope, params.lightSize, params.ridgePow,
-    params.barEnds, params.sparkle, params.sparkleGain, params.seed, params.elong, params.hue, params.coreBlue,
+    params.barEnds, params.sparkle, params.sparkleGain, params.seed, params.elong, params.hue, params.coreBlue, params.corePink,
     params.minStrength, params.patchPow, params.complexes, params.complexGain,
     params.spurCrest, params.complexMembers, params.complexSpread, params.satellites, params.halo, params.haloSize,
     params.groups, params.groupLength, params.sat, params.tipPoints, params.tipGain, params.tipSpread, params.haze, params.hazeSize, params.hazeFrom,
