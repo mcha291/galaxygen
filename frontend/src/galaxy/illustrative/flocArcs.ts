@@ -265,7 +265,8 @@ export const ARC_GLSL = /* glsl */ `
   // The bands at rp: x their depth in threads (before the feature's depth and ink), y a band's level in [0, 1] (its
   // body, for the star clouds), z how near a band's flank rp is (1 on a band and beside it, 0 mid-way between two
   // windings: where the finer dust is kept), w nothing.
-  vec4 illFlocArcSet(vec2 rp, float n, float tp, float k, float to) {
+  // puffs: the puffs' level at rp (illFlocArcPuffsAt, evaluated once per sample by the caller; S119 review).
+  vec4 illFlocArcSet(vec2 rp, float n, float tp, float k, float to, float puffs) {
     if (illFlocAcA.x <= 0.0 || rp.x >= illFlocRingA.w) return vec4(0.0, 0.0, 1.0, 0.0);
     float r = max(rp.x, 0.05);
     // to > 0: the inner whorl's own reach (from a fifth of it, gone at it) in place of the bands' from and to.
@@ -373,7 +374,7 @@ export const ARC_GLSL = /* glsl */ `
         if (illFlocAcH.y > 0.0) kn *= max(1.0 + 1.6 * illFlocAcH.y * fe, 0.15);
         o.x = illFlocAcA.x * amt * strength * body * mix(kn, 1.0, illFlocAcD.x);
         // S119 (C): the puffs of light through the band (its depth only: its level, for the star clouds, is whole).
-        if (illFlocAcK.x > 0.0) o.x *= 1.0 - illFlocAcK.x * illFlocArcPuffsAt(rp, px);
+        if (illFlocAcK.x > 0.0) o.x *= 1.0 - illFlocAcK.x * puffs;
         o.y = body * strength * min(amt, 1.0);
       }
     }
@@ -381,16 +382,16 @@ export const ARC_GLSL = /* glsl */ `
   }
   // The bands and their forks (a second set of fewer windings at a steeper pitch, by its share: where it crosses the
   // first a band forks or two join): the deeper of the two, the nearer flank.
-  vec4 illFlocArcs(vec2 rp) {
-    vec4 a = illFlocArcSet(rp, illFlocAcA.y, illFlocAcA.z, 0.0, 0.0);
+  vec4 illFlocArcs(vec2 rp, float puffs) {
+    vec4 a = illFlocArcSet(rp, illFlocAcA.y, illFlocAcA.z, 0.0, 0.0, puffs);
     if (illFlocAcA.x <= 0.0) return a;
     if (illFlocAcH.z > 0.0) {
-      vec4 b = illFlocArcSet(rp, illFlocAcH.w, illFlocAcI.x, 29.0, 0.0);
+      vec4 b = illFlocArcSet(rp, illFlocAcH.w, illFlocAcI.x, 29.0, 0.0, puffs);
       a = vec4(max(a.x, illFlocAcH.z * b.x), max(a.y, min(illFlocAcH.z, 1.0) * b.y), max(a.z, b.z), max(a.w, illFlocAcH.z * b.w));
     }
     // S117 (C): the inner whorl, the deeper of it and the bands (its level not given to the star clouds).
     if (illFlocAcJ.x > 0.0 && rp.x < illFlocAcJ.w) {
-      vec4 w = illFlocArcSet(rp, illFlocAcJ.y, illFlocAcJ.z, 53.0, illFlocAcJ.w);
+      vec4 w = illFlocArcSet(rp, illFlocAcJ.y, illFlocAcJ.z, 53.0, illFlocAcJ.w, puffs);
       a.x = max(a.x, illFlocAcJ.x * w.x);
     }
     return a;
