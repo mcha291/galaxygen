@@ -14,7 +14,7 @@ import { illDefaults, paramsOf } from "./index";
 const values = (template: string | null, over: Record<string, number> = {}) =>
   floc.uniforms!({ ...paramsOf(floc, illDefaults(template)), ...over }, { template, frame: null }) as Record<string, number[]>;
 const v = (over: Record<string, number>) => (k: string) => over[k] ?? ARC_CONTROLS.find((c) => c.key === k)?.default ?? 0;
-const UNIFORMS = ["illFlocAcA", "illFlocAcB", "illFlocAcC", "illFlocAcD", "illFlocAcE", "illFlocAcF", "illFlocAcG", "illFlocAcH", "illFlocAcI", "illFlocAcJ"];
+const UNIFORMS = ["illFlocAcA", "illFlocAcB", "illFlocAcC", "illFlocAcD", "illFlocAcE", "illFlocAcF", "illFlocAcG", "illFlocAcH", "illFlocAcI", "illFlocAcJ", "illFlocAcK"];
 
 describe("the broad dust bands (S114, lane C)", () => {
   it("draws none on the Milky Way, none in another style, and bands on NGC 4414", () => {

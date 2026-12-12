@@ -63,6 +63,10 @@ export const ARC_CONTROLS: IllControl[] = [
   { key: "sweepWhorlRun", label: "inner whorl: pieces", min: 0.5, max: 8, step: 0.1, unit: "×", default: 1, perTemplate: { ngc_4414: 3 }, about: "The inner whorl's pieces a turn as a multiple of the bands' (more: its windings broken every fraction of a turn). S118. Illustrative." },
   { key: "sweepWhorlBreak", label: "inner whorl: gaps", min: 0, max: 1, step: 0.01, default: 0, perTemplate: { ngc_4414: 0.3 }, about: "The share of the inner whorl opened into lit gaps (its own; the bands' gaps stay as set). S118. Illustrative." },
   { key: "sweepClouds", label: "dust bands: star clouds kept off", min: 0, max: 1.5, step: 0.01, default: 1, about: "How far the star clouds keep to the zones between the bands (through their own 'off the dust bands' share). S114. Illustrative." },
+  // S119 (C): the bands as the web's DENSITY, not as ink - small puffs of light punched through a band's depth.
+  { key: "sweepClot", label: "dust bands: puffs through", min: 0, max: 1, step: 0.01, default: 0, about: "How far small round puffs of light open a band's depth (1 a puff's middle clear of the band): the band read as a dense brown web with the disc's puffs in its meshes, not a solid ribbon; 0 an unbroken band. S119. Illustrative." },
+  { key: "sweepClotSize", label: "dust bands: puff size", min: 40, max: 600, step: 5, unit: "pc", default: 170, about: "A puff's spacing, parsecs (a finer set at half and a quarter of it rides on it where the view resolves them). S119. Illustrative." },
+  { key: "sweepClotStretch", label: "dust bands: puff stretch", min: 1, max: 3, step: 0.05, unit: "×", default: 1.6, about: "A puff's length along its band over its width. S119. Illustrative." },
 ];
 
 /** The uniforms of the GLSL below, from the feature's values (v): `on` the plane style; nearAz in degrees. */
@@ -81,6 +85,7 @@ export function arcUniforms(v: (k: string) => number, on: boolean): Record<strin
     illFlocAcH: [Math.max(v("sweepFeatherRun"), 1), v("sweepFibre"), v("sweepFork"), Math.max(2, Math.round(n * Math.max(v("sweepForkCount"), 0.1)))],
     illFlocAcJ: [on ? v("sweepWhorl") : 0, Math.max(2, Math.round(v("sweepWhorlCount"))), Math.tan(Math.min(45, Math.max(3, v("sweepWhorlPitch"))) * rad), Math.max(v("sweepWhorlTo"), 0.1)],
     illFlocAcI: [Math.tan(Math.min(60, Math.max(3, v("sweepPitch") * Math.max(v("sweepForkPitch"), 0.1))) * rad), Math.max(v("sweepBreakSoft"), 0.02), Math.max(v("sweepWhorlFine"), 0.02), Math.min(1, Math.max(0, v("sweepWhorlBreak")))],
+    illFlocAcK: [Math.min(1, Math.max(0, v("sweepClot"))), Math.max(v("sweepClotSize"), 10) * 1e-3, Math.max(v("sweepClotStretch"), 1), 0],
   };
 }
 
@@ -208,6 +213,38 @@ export const ARC_GLSL = /* glsl */ `
   // S117 (C): J - the inner whorl: x its depth as a share of the bands' (0 none), y its windings a turn, z tan(its
   // pitch), w its outer radius (kpc).
   uniform vec4 illFlocAcJ;
+  // S119 (C): K - the puffs through the bands: x how far a puff's middle is cleared (0 none), y their spacing (kpc),
+  // z their stretch along the band.
+  uniform vec4 illFlocAcK;
+  // The puffs' level at q (the band's own frame: along over the stretch, across; kpc): the largest of three sizes of
+  // round soft blobs about jittered points (spacing c, c / 2, c / 4), each size only where the view resolves it (px
+  // kpc a pixel), each blob its own radius. 0 between puffs, near 1 in a puff's middle.
+  float illFlocArcPuffs(vec2 q, float px, float row) {
+    float isl = 0.0;
+    float c = illFlocAcK.y;
+    float a = 1.0;
+    for (int l = 0; l < 3; l++) {
+      float vis = smoothstep(1.5, 3.0, c / px);
+      if (vis > 0.0) {
+        vec2 p = q / c + vec2(5.3 * float(l), 11.7 + row);
+        vec2 b = floor(p);
+        float best = 0.0;
+        for (int i = -1; i <= 1; i++) {
+          for (int j = -1; j <= 1; j++) {
+            vec2 cc = b + vec2(float(i), float(j));
+            float h = illFlocHash(cc + vec2(3.1, 7.9));
+            vec2 d = cc + vec2(illFlocHash(cc), illFlocHash(cc + vec2(17.3, 1.1))) - p;
+            float rr = 0.32 + 0.25 * h;
+            best = max(best, exp(-dot(d, d) / (rr * rr)));
+          }
+        }
+        isl = max(isl, a * vis * best);
+      }
+      c *= 0.5;
+      a *= 0.8;
+    }
+    return isl;
+  }
   // Value noise along a line, in [0, 1] (row: which line).
   float illFlocArcN1(float t, float row) {
     float i = floor(t);
@@ -325,6 +362,11 @@ export const ARC_GLSL = /* glsl */ `
         }
         if (illFlocAcH.y > 0.0) kn *= max(1.0 + 1.6 * illFlocAcH.y * fe, 0.15);
         o.x = illFlocAcA.x * amt * strength * body * mix(kn, 1.0, illFlocAcD.x);
+        // S119 (C): the puffs of light through the band (its depth only: its level, for the star clouds, is whole).
+        if (illFlocAcK.x > 0.0) {
+          vec2 pq = vec2(along / illFlocAcK.z, (v0 - j - 0.5) * sp);
+          o.x *= 1.0 - illFlocAcK.x * illFlocArcPuffs(pq, px, row);
+        }
         o.y = body * strength * min(amt, 1.0);
       }
     }
