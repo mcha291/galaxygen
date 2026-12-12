@@ -71,8 +71,26 @@ const MOVES: Move[] = [
         { template: "milky_way", label: "arms: wrap's least pitch", filter: "wrap's least pitch", values: [10, 3, 6] },
         { template: "milky_way", label: "grade: bloom wide share", filter: "bloom wide share", values: [0.5, 1, 0] },
         { template: "ngc_4414", label: "flocculent network: dust bands: broken", filter: "dust bands: broken", values: [0.5, 0.1, 0.25] },
-        { template: "ngc_4414", label: "flocculent network: inner whorl: depth", filter: "inner whorl: depth", values: [1, 2, 0] },
+        { template: "ngc_4414", label: "flocculent network: inner whorl: depth", filter: "inner whorl: depth", values: [1, 2, 1.6] },
         { template: "ngc_4414", label: "flocculent network: sharp sparks off the dust bands", filter: "sharp sparks off the dust bands", values: [0, 0.5, 1] },
+      ].map((m) => ({ ...m, extra: true })) as Move[])
+    : []),
+  // R118 (reviewer): S118's new controls - the lanes' tatter (a uniform) and spot spacing (the lanes' plane), the outer
+  // tint (a uniform) and the arms' reach (the skeleton: every arm plane), the sharp sparks' knots (placed in JavaScript
+  // on the main thread, every member tested against the bands' twin) and the inner whorl's texture (a uniform).
+  ...(process.env.R118_EXTRA === "1"
+    ? ([
+        { template: "milky_way", label: "dust lanes: tatter", filter: "tatter", values: [0.5, 0.8, 1] },
+        { template: "milky_way", label: "dust lanes: spot spacing", filter: "spot spacing", values: [1.3, 1.7, 1.5] },
+        { template: "milky_way", label: "arms: outer disc grey-lavender", filter: "grey-lavender", values: [1, 1.3, 1.5] },
+        { template: "milky_way", label: "arms: arms' reach", filter: "arms' reach", values: [15, 16, 15.5] },
+        // Lane C: the bright stars re-placed on the main thread (ridgeAt at each of count x 20 ridge samples).
+        { template: "milky_way", label: "bright stars: bright stars", filter: "bright stars", values: [3000, 5000, 4000] },
+        { template: "milky_way", label: "bright stars: bright stars in the hearts", filter: "in the hearts", values: [1, 3, 2] },
+        { template: "ngc_4414", label: "flocculent network: sharp sparks: steepness in a knot", filter: "steepness in a knot", values: [1.5, 2.1, 1.8] },
+        { template: "ngc_4414", label: "flocculent network: sharp sparks: band margin", filter: "band margin", values: [1.5, 2.1, 1.8] },
+        { template: "ngc_4414", label: "flocculent network: sharp sparks per group", filter: "sharp sparks per group", values: [4, 8, 6] },
+        { template: "ngc_4414", label: "flocculent network: inner whorl: texture size", filter: "inner whorl: texture size", values: [0.4, 0.7, 0.55] },
       ].map((m) => ({ ...m, extra: true })) as Move[])
     : []),
 ];
@@ -121,7 +139,7 @@ const rebuilding = (page: Page) => page.getByRole("status").filter({ hasText: "r
 for (const template of ["milky_way", "ngc_4414"] as const) {
   test(`the illustrative sliders' stall on ${template}`, async ({ page }) => {
     // R116: the extra moves lengthen the Milky Way's run past the config's 600 s.
-    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1" || process.env.R117_EXTRA === "1") test.setTimeout(1_500_000);
+    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1" || process.env.R117_EXTRA === "1" || process.env.R118_EXTRA === "1") test.setTimeout(1_500_000);
     await page.addInitScript(
       ([lookKey, tuningKey]) => {
         localStorage.setItem(lookKey, "illustrative");
