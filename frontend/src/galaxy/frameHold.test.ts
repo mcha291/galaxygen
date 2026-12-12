@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, STEADY_MS, holdLeft, released, steadied } from "./frameHold";
+import { DRAWN_SHARE, HOLD_MS, STEADY_FRAMES, STEADY_MS, holdLeft, letGo, released, steadied } from "./frameHold";
 
 // S117 (D): the copy of the last frame held over a remount goes at the new canvas's first fair frame, or after the hold.
 describe("the held frame (S117)", () => {
@@ -43,5 +43,17 @@ describe("the held frame (S117)", () => {
     // ... and it counts only from STEADY_MS into the hold (a partial frame held steady early is not taken as drawn).
     expect(STEADY_MS).toBeGreaterThan(0);
     expect(STEADY_MS).toBeLessThan(HOLD_MS);
+  });
+
+  it("is not let go while a program still links, whatever the new canvas shows, until the hold is over (S120 review)", () => {
+    // Lit to the copy's own light and steady for long: a frame with only its points drawn can be both.
+    expect(letGo(true, STEADY_FRAMES + 5, held, held.light, held.at + STEADY_MS + 500)).toBe(false);
+    expect(letGo(true, 0, held, held.light, held.at + HOLD_MS - 1)).toBe(false);
+    expect(letGo(true, 0, held, null, held.at + HOLD_MS)).toBe(true);
+    // With nothing linking it goes as before: at a fair share of the light, or steady from STEADY_MS, or after the hold.
+    expect(letGo(false, 0, held, DRAWN_SHARE * held.light, held.at + 10)).toBe(true);
+    expect(letGo(false, STEADY_FRAMES, held, 1, held.at + STEADY_MS)).toBe(true);
+    expect(letGo(false, STEADY_FRAMES, held, 1, held.at + STEADY_MS - 1)).toBe(false);
+    expect(letGo(false, 0, held, 0, held.at + HOLD_MS)).toBe(true);
   });
 });
