@@ -2773,3 +2773,28 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   fresh browser, was as slow. Run the baseline again from the same start; do not quote it from an old log. (S119,
   D290, ruling 186)
 
+## From S120 (BUILD_VIII rows 171-174: three Opus lanes, a second pass, three early readers, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [viewer] **"Where does it come from" before "how big should it be".** The Milky Way's large stars wore a milky
+  skirt that was the BLOOM spreading their bright cores, found in one capture with the stars drawn after the bloom.
+  Two rounds of sizes and gains on the wrong cause gave lamps, then puffs. (S120, D291, ruling 192)
+- [close] **A reader can choose among variants captured on one build in the same reading.** The third reader was
+  given three sizes of the large stars beside the merged head and chose one; the pick was then already read, and the
+  session saved a round. (S120, D291)
+- [viewer] **A prototype that paints on the finished picture skips every stage after the one it imitates.** S119's
+  dust tint was brown on the graded image and blue-grey before the grade. Prototype at the stage where the thing will
+  be drawn, or measure the stages' effect first (the grade neutral, the bloom off) - one capture each. (S120, D291,
+  ruling 189)
+- [viewer] **The link time of a shader is the call tree its compiler inlines, not its length or its loops.** The same
+  function called three times cost three times; a function never called cost nothing. Measure by stubbing, one program
+  per fresh browser. (S120, D291, ruling 190)
+- [infra] **An app restart loses nothing if every builder commits at each step and keeps its notes current** - both
+  cut-off builders did, and both were resumed by a message that told them where they stood. What it does lose is every
+  local server: say so in the resume message. (S120, D291)
+- [close] **A builder that hands back early by mistake has still handed back findings**: read them, answer what was
+  asked, and send it on. (S120, D291)
+- [viewer] **A gain made by removing the old fault can take the old fault's good side with it.** The lavender-white
+  points that frosted the inner arms were also their sparkle: made blue-white and dimmer, the arms read a step bluer and
+  a step flatter against their haze at the close stand, still frosted. When a reader says "still X, and a step less Y",
+  the two are one control. (S120, D291; the documents' writer's reading)
+
