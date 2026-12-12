@@ -54,8 +54,9 @@ about three dozen crisp white points drawn after the bloom and spaced along the 
 spreading them into puffs), the sparkle blue-white instead of lavender-white; the dust tried again as a brown filter,
 the END not reached and every control off, but the cause of S119's blue-grey dust found (the Milky Way's grade); the
 shaders linked ahead and side by side, so the Milky Way's first frame comes in about 20 s instead of 4 to 5 minutes
-from a fresh browser (a view can show part of a frame while the rest links); the Milky Way's full frame and close
-stand slightly nearer than S119's close, edge-on the same, NGC 4414 untouched; NOT achieved: the dust's kind, enough
+from a fresh browser (a view can show part of a frame while the rest links); the Milky Way's full frame slightly
+nearer than S119's close, its close stand slightly nearer (the third reader) or the same (the writer), edge-on the
+same, NGC 4414 untouched; NOT achieved: the dust's kind, enough
 standout stars (too few, only on the arm crests), the inner arms' cyan (still frosted), NGC 4414's web of threads.**
 The
 owner, after the status review of that day: "i want to prioritise being able to produce images akin to the goal. the
@@ -465,7 +466,15 @@ stands out, and the inner arcs are a packed whitish crust; its full frame is abo
 every arc, but the inner arms whiter than the goal's cyan) and its edge-on frame S118's. NGC 4414's full frame is
 nearer - its solid dark bands broken into clotted brown dust over a mottled ground, the spiral still bold - and its
 close stand and edge-on frame about S118's (mud blotches at a second look, rust pepper on a crop). The Milky Way's
-dust is S118's (this session's attempt built and off). The owner's eye has still not ruled** (Part S119).
+dust is S118's (this session's attempt built and off). The owner's eye has still not ruled** (Part S119). **S120's
+gate: no stand further than S119's close; only the Milky Way's stars moved. Its full frame is slightly nearer - a
+scatter of crisp bright white points stands out on the arms, the inner arms a step bluer - though those stars are
+many times too few, only on the arm crests and strung like beads on two thin arms, and the inner arms are still
+frosted; its close stand is slightly nearer by the third reader and the same at a glance by the writer (a few dozen
+crisp larger stars at 2x, against a string of small flat discs on the top arm and a step less sparkle on the arms);
+its edge-on frame is S119's. NGC 4414 is S119's picture byte for byte. The dust is S118's (this session's attempt built
+and off). The Milky Way's first frame now comes in about 20 s from a fresh browser. The owner's eye has still not
+ruled** (Part S120).
 
 ## 6. What is left, in the order of what a viewer would gain
 

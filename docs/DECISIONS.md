@@ -22494,7 +22494,7 @@ frames of this close, the final head 263e857c's capture by the gates (`s119/fina
 `docs/pictures/s119/ngc_4414-illustrative-edge.png` (sha256
 5c2a2b7d8d69e9e96ac5807637e21c37c7acfef27de096c9e30b1e84a8c953a8).
 
-### D291. S120, BUILD_VIII rows 171 to 174: three lanes on S119's method - the Milky Way's stars given a bright end (a few dozen crisp white points drawn after the bloom, spaced along the arms) and its sparkle blue-white instead of lavender-white; its dust tried again as a brown filter, the END not reached and every control OFF, but the cause of S119's blue-grey dust found (the Milky Way's grade); the shaders linked ahead and side by side, so the Milky Way's first frame comes in about 20 s instead of 4 to 5 minutes from a fresh browser, every frame byte for byte; three readings before the close, a second building pass on the cause the second reading named; the Milky Way's full frame and close stand slightly nearer than S119's close, edge-on the same, NGC 4414 untouched; the physical look byte for byte; no model byte moved; six more rulings taken on the lead's recommendation (2026-12-12)
+### D291. S120, BUILD_VIII rows 171 to 174: three lanes on S119's method - the Milky Way's stars given a bright end (a few dozen crisp white points drawn after the bloom, spaced along the arms) and its sparkle blue-white instead of lavender-white; its dust tried again as a brown filter, the END not reached and every control OFF, but the cause of S119's blue-grey dust found (the Milky Way's grade); the shaders linked ahead and side by side, so the Milky Way's first frame comes in about 20 s instead of 4 to 5 minutes from a fresh browser, every frame byte for byte; three readings before the close, a second building pass on the cause the second reading named; the Milky Way's full frame slightly nearer than S119's close, its close stand slightly nearer by the third reader and the same at a glance by the writer, edge-on the same, NGC 4414 untouched; the physical look byte for byte; no model byte moved; six more rulings taken on the lead's recommendation (2026-12-12)
 
 **The session, plainly.** S120 ran on S119's method (rulings 184, 185) with three lanes and one interruption: at about
 16:58Z the app restarted and cut two builders off mid-way; both had committed at each step and kept their notes, and
@@ -22503,7 +22503,8 @@ them slightly nearer at the full frame and the close stand and further edge-on; 
 stars' size and dimmed their glow, which traded visibility for size (the second reader: "milky puffs", and most of the
 gain given back); a second pass by the same builder found the cause - the BLOOM spreading the stars' bright cores into
 a skirt - and redrew them as points after the bloom; the third reader chose their size from three captured on one
-build. Final: the Milky Way's full frame and close stand slightly nearer than S119's close, edge-on the same, NGC 4414
+build. Final: the Milky Way's full frame slightly nearer than S119's close, its close stand slightly nearer by the
+third reader and the same at a glance by the documents' writer (a hair nearer on a crop), edge-on the same, NGC 4414
 untouched (its frames are S119's bytes). The dust lane again did not reach its end and left everything off, but
 explained why its predecessor failed. And the viewer now opens the Milky Way in about twenty seconds instead of four to
 five minutes from a fresh browser.
@@ -22682,9 +22683,32 @@ from the gates' log; a timing compared only between runs from a fresh browser. (
 the size or brightness of a sprite that is wrong in KIND trades one loss for another: when a reader names a kind, the
 answer is a second pass by the builder on the cause, not a value.
 
-**The frames beside the goals** WRITER-READING-TODO
+**The frames beside the goals** (`READING_PICTURES.md` Part S120; the documents' writer, who built none of it, read the
+gates' capture of the final head 22ecd658 at full size beside the baseline's and the goals, with crops at 2x to 3x;
+places in pixels of the 1024-px frames; its notes and sheets in `s120/w/`). The Milky Way's full and close frames are
+the bytes of the third reader's chosen variant (`s120/lead/v2v/z1-full.png`, `z1-close.png`, sha256 3b52667a... and
+d9ab4ad5...), so the third reader read them and the writer is the fourth pair of eyes; NGC 4414's three illustrative
+frames and both physical frames are the baseline's bytes. **No stand further than S119's close:** the Milky Way full
+SLIGHTLY NEARER, close THE SAME at a glance and a hair nearer on a 2x crop (the third reader: slightly nearer), edge-on
+THE SAME; NGC 4414 the same at all three (identical bytes). Nearer: a scatter of crisp bright white points now stands
+out on the arms, with no milky skirt; the inner arms a step bluer and less cream. **Worse than S119, small:** at the
+close stand a string of about six small flat white discs along the top arm's dust lane (x 400 to 530, y 70 to 135) -
+the first reader's knot and the third's "snowballs" at the same place, smaller now, plain at 2x and at a second look in
+the whole frame - and the arms' creamy-white fizz a step dimmer and bluer (the top arcs x 280 to 560, y 60 to 230), the
+arms a little flatter against their haze; at the full frame the large stars strung like beads on the thin outer east
+arm (about x 760 to 795, y 470 to 550) and on the inner crests (about x 620 to 710, y 500 to 600). Not nearer: the
+frost, the large stars' number and placement, the dust. Nothing broken: no seam new to this head, no flake, no
+blown-out blob. Of the early readers' findings, the edge-on glitter, the out-of-focus discs and the milky puffs are
+answered; the knot is eased to a string; the loss of sparkle on the arms (two readers) and the beads are not answered.
 
-**The yardstick** WRITER-YARDSTICK-TODO
+**The yardstick** (`tools/goal_metrics.py --table`, re-run by the writer; goal / S119 / S120; the Milky Way with
+`--axis-ratio 1`): the Milky Way inner colour -0.459 / -0.597 / -0.678, outer -0.813 / -1.020 / -1.042, Δ(B−R) -0.354
+/ -0.423 / -0.364, A₂ 0.194 / 0.050 / 0.051, A₄ 0.107 / 0.159 / 0.160, arm over inter-arm 1.83 / 1.755 / 1.801, dark
+fraction 0.0066 / 0.0342 / 0.0355, slope -1.99 / -2.84 / -2.72, points inside 518 / 243 / 336 (without `--axis-ratio`
+the final frame gives 1.809, -1.033 and 304). NGC 4414 the same bytes and numbers as S119's (+0.820 / +0.260, 2.62,
+0.233, -2.37, 43). **Said plainly: the points count rose because the large stars are sharp peaks the tool counts; the
+arm contrast and the slope are nearer the goal; the colour step closed only because the inner colour went bluer (the
+bluer sparkle), the outer colour a hair further. The numbers rank nothing by themselves (ruling 168).**
 
 **The review.**
 PLACEHOLDER (the review): the lead replaces this line with the independent reviewer's paragraph.
@@ -22709,4 +22733,12 @@ sharp-points program still 103 to 111 s; a quiet re-take of lane D's tables not 
 illustrative frames S119's bytes (no NGC 4414 value moved; lane D's per-template text keeps floc on NGC 4414); no
 committed frame, `frames.json` or thumbnail; no GLSL function renamed or re-signed; the register (117 open = 50 + 67, 104
 discharged; nothing entered or discharged; #238 and #239 still the owner's); `batch-r`, `batch-q-lanes`, `q-231`
-untouched and unmerged. Next: #240, D292. WRITER-PICTURES-TODO
+untouched and unmerged. Next: #240, D292. The four frames of this close, the final head 22ecd658's capture by the gates
+(`s120/final/pics/`): `docs/pictures/s120/milky_way-illustrative.png` (sha256
+3b52667a9fd6f8d8dafbb6008d2d491870289c89daaf7e4d45cec0bcc79738ec), `docs/pictures/s120/ngc_4414-illustrative.png`
+(sha256 25c8fd6fdfa7ac0e4490c9ca93aec87d5992e82ab57cb0ea56c289385fba4fb7, S119's bytes),
+`docs/pictures/s120/milky_way-illustrative-edge.png` (sha256
+24f52466894b85f447439216de96026de91b86c2ae0a3ef20b0a846ff2a85545) and
+`docs/pictures/s120/ngc_4414-illustrative-edge.png` (sha256
+5c2a2b7d8d69e9e96ac5807637e21c37c7acfef27de096c9e30b1e84a8c953a8, S119's bytes). The two physical frames are the
+baseline's (9de9b23b..., bca52b22...), checked by the writer on `s120/final/pics/`.

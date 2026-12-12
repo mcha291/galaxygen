@@ -2292,3 +2292,87 @@ outer disc bluer. **NGC 4414** has lost its solid dark ribbons: its dust is clot
 photograph's at the full frame; but the ground still streaks where the photograph's is small soft puffs, the dust is
 dabs rather than a web of fine threads, the inner disc is gold-orange where the photograph's is warm grey, and its
 knots are single white points where the photograph's are blue-white patches.
+
+# Part S120 — the Milky Way's stars given a bright end and its sparkle blue-white; the dust attempt built and off; the shaders linked ahead (D291)
+
+## 89. What S120 changed in the frames
+
+BUILD_VIII rows 171 to 174 (D291), viewer-only (no model byte moved; the two physical frames byte for byte). Three
+lanes on S119's method, three early readings before the close and a second building pass between them. What is in
+the frames: **the Milky Way's** stars have a bright end - about three dozen crisp white points with a tight glow,
+drawn after the bloom (so it cannot spread them into puffs), spaced along the arms, at the size the third reader
+chose; the arms' sparkle blue-white instead of lavender-white and a step dimmer. **Nothing else moved.** NGC 4414's
+three illustrative frames are S119's bytes (no lane, no value). **Not in the frames:** lane B's brown filter dust
+(built and off: it measures brown, but reads as torn crisp patches with gold margins) and lane D's work, which
+changes no pixel - it changes how fast the frames come: the Milky Way's first frame in about 20 s instead of 4 to 5
+minutes from a fresh browser, and while programs link a view can show part of a frame. The final Milky Way full and
+close frames are the bytes of the third reader's chosen variant (`s120/lead/v2v/z1-full.png`, `z1-close.png`; sha256
+3b52667a... and d9ab4ad5...). The four frames of the final head 22ecd658 are committed as plain pictures in
+`docs/pictures/s120/` (sha256 in D291).
+
+## 90. The yardstick on S120's frames
+
+`tools/goal_metrics.py --table` re-run by the documents' writer on the final head's full frames (`s120/final/pics/`):
+the Milky Way with `--axis-ratio 1`, NGC 4414 at the tool's own geometry. The S119 rows are the baseline's
+(`s120/base/` = S119's final bytes; the same numbers as Part S119's). Without `--axis-ratio` the Milky Way's final
+frame gives 1.809 for the arm contrast, −1.033 for the outer colour and 304 points; the arguments, not a difference
+in the frame (the fact sheet's numbers on the earlier heads m2 and m3, in D291, are on other frames, not these).
+
+| picture | D(B−R) (in / out) | A₁ | A₂ | A₃ | A₄ | m | arm / inter-arm | dark | slope | points in | q | a (px) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GOAL `milky_way` | −0.354 (−0.459 / −0.813) | 0.052 | 0.194 | 0.059 | 0.107 | 2 | 1.83 | 0.0066 | −1.99 | 518 | 1 (set) | 2006 |
+| illustrative, S119 final (base capture) | −0.423 (−0.597 / −1.020) | 0.047 | 0.050 | 0.062 | 0.159 | 4 | 1.755 | 0.0342 | −2.84 | 243 | 1 (set) | 377 |
+| **illustrative, S120 final (22ecd658)** | −0.364 (−0.678 / −1.042) | 0.045 | 0.051 | 0.063 | 0.160 | 4 | 1.801 | 0.0355 | −2.72 | 336 | 1 (set) | 378 |
+| GOAL `ngc_4414` (the tool's geometry) | −0.274 (+0.508 / +0.234) | 0.099 | 0.068 | 0.055 | 0.068 | 1 | 2.72 | 0.157 | −2.09 | 97 | 0.512 | 664 |
+| **illustrative, S119 and S120 final (the same bytes)** | −0.560 (+0.820 / +0.260) | 0.078 | 0.096 | 0.063 | 0.037 | 2 | 2.62 | 0.233 | −2.37 | 43 | 0.555 | 398 |
+
+**The Milky Way.** The points count rose from 243 to 336 (the goal 518): the large stars are sharp peaks, which the
+tool counts. The arm contrast is nearer the goal's (1.801 against 1.83), the slope less steep (−2.72 against −2.84;
+the goal −1.99) and the colour step nearer (−0.364 against −0.354) - but the step closed because the INNER colour went
+bluer (−0.678; the goal −0.459, S119 −0.597), not because the outer warmed (−1.042, further than S119's −1.020): the
+bluer sparkle. The dark fraction about S119's. **NGC 4414**: the same bytes, the same numbers. The numbers rank
+nothing by themselves (ruling 168).
+
+## 91. The writer's reading (the fourth pair of eyes, on the final frames)
+
+The writer read the final head's six illustrative look frames at full size beside the baseline's and the goals, with
+crops at 2x to 3x (both physical frames and NGC 4414's three illustrative frames are the baseline's sha256). Places in
+pixels of the 1024-px frames; the notes and sheets in `s120/w/`.
+
+- **The Milky Way's full frame: slightly nearer.** A scatter of bright white points now stands out from the grain on
+  the arms (for example x 230 to 300, y 330 to 420 on the left; x 620 to 800, y 450 to 600 on the right) where S119
+  had none, and the inner arms are a step bluer and less cream (x 300 to 720, y 330 to 700). Against it: the inner
+  arms still frosted - wide pale speckled bands, not the goal's thin cyan finely grained ribbons; the large stars far
+  too few beside the goal's many glints, and only on the arm crests, none between the arms. **Worse than S119, on a
+  crop:** the large stars string like beads - three or four in a near-vertical line on the thin outer east arm (about
+  x 760 to 795, y 470 to 550), a run on the inner crests (about x 620 to 710, y 500 to 600); a touch less white glint
+  on the inner arms.
+- **The Milky Way's close stand: the same at a glance, a hair nearer on a 2x crop** (the third reader, on these same
+  bytes: slightly nearer). At 2x a few dozen points are plainly larger and brighter, crisp, with no milky skirt - the
+  goal's "a few brighter stars" where S119 had one size. **Worse than S119:** a string of about six small flat white
+  discs along the top arm's dust lane (x 400 to 530, y 70 to 135), smaller than the third reader's "snowballs" but still
+  a string, plain at 2x and at a second look in the whole frame; the arms' creamy-white fizz a step dimmer and bluer
+  (the top arcs x 280 to 560, y 60 to 230; the third arc near x 700 to 850, y 480 to 560), the arms a little flatter
+  against their haze. Unchanged: the frost of packed coarse grains (2 to 3 px against the goal's 1 px), the dust's
+  smooth strokes, the pink, the pale seam (x 0 to 165, y 95 to 110).
+- **The Milky Way edge-on: the same.** The glitter along the lane is S119's (lane A's fade taken back); a couple of
+  larger white or gold points in the left clump (about x 395, y 563) and at the right (about x 639, y 488); the
+  whitish clump (x 330 to 450, y 540 to 560) as before.
+- **NGC 4414's full frame, close stand and edge-on: the same** (S119's bytes).
+- Nothing broken: no seam new to this head, no flake, no blown-out blob, no hard edge new to it.
+
+The early readers' findings on the final frames: the edge-on glitter, the out-of-focus discs and the milky puffs are
+answered; the knot of lamps is eased to a string of small discs at the same place; the loss of sparkle and the
+bluer fizz on the arms (two readers) are NOT answered - not picked, on purpose (the frost is the points' packing, not
+their brightness); the beads on the thin outer east arm are not answered.
+
+## 92. The distance, plainly
+
+**The Milky Way** has the goal's composition and, since S119, its kinds of star and pink; since S120 a few dozen of
+its stars stand out as crisp white points, which is the goal's kind of bright star. What keeps it from the goal:
+those bright stars are many times too few, sit only on the arm crests and string like beads where the goal's are
+scattered everywhere, in the arms and between them; the inner arms are still frosted, wide pale speckled bands where
+the goal's are thin cyan finely grained ribbons; the dust is still smooth brown strokes where the goal has soft smoky
+smudges; and the disc between the arms is darker and smoother than the goal's lit, grainy blue. **NGC 4414** is
+S119's picture: clotted brown dust on a ground that still streaks, dabs rather than a web of threads, a gold-orange
+inner disc, knots as single points.
