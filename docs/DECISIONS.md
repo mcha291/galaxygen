@@ -22169,4 +22169,11 @@ outside `frontend/src/galaxy/illustrative/` (`git diff --stat main...HEAD` outsi
 documents' writer on `s118/m3/`); the register (117 open = 50 + 67, 104 discharged; nothing entered or discharged;
 #238 and #239 still the owner's); `batch-r`, `batch-q-lanes`, `q-231` untouched and unmerged. GitHub's full suite on
 S117's head (run 48878776626) GREEN; on S118's head: dispatched at the close. Next: #240, D290. The four frames of this
-close are committed in `docs/pictures/s118/` (sha256 in the gates' paragraph).
+close, the final head 47fc96e8's capture by the gates (`s118/final/pics/`; the same bytes as the third reading's
+`s118/m3/`, all eight frames): `docs/pictures/s118/milky_way-illustrative.png` (sha256
+611669471e7d180c8aa5dbe411e0c89fb35cb304400dd1655a87b9dbe398f4ae), `docs/pictures/s118/ngc_4414-illustrative.png`
+(sha256 6b4fb9e79459d57d79dd352ec252eed3f4551242d1930e272acd57f7a4bb1455),
+`docs/pictures/s118/milky_way-illustrative-edge.png` (sha256
+3f7a7d738066907fd21bab6b2de4c30d1014b9097d9172aff70c62ac0546dc71) and
+`docs/pictures/s118/ngc_4414-illustrative-edge.png` (sha256
+bbceb28a1a8687b556ea5970c84a7e2ab272ab63763532c8ddc87e3722ffcf42).
