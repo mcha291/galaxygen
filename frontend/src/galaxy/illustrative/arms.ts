@@ -341,7 +341,7 @@ export const arms: IllFeature = {
     },
     // S117 (B): the same handover per point (points.ts illPointsGraze), by each point's own sight line, its share by radius.
     { key: "sparklegrazein", label: "sparkle's per-point fade: inner", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1 }, about: "Each sparkle point's light handed over toward edge-on by its own sight line (the veils' grazing weight), by this share inside 0.6 of the radius below (the bar's piled grain): 1 gone edge-on; 0 kept. On top of the camera-level fade above. Face-on nothing moves. Illustrative (S117)." },
-    { key: "sparklegrazeout", label: "sparkle's per-point fade: outer", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.85 }, about: "The same per-point fade's share from the radius below outward (the disc's grain): below 1 a thin scatter of stars stays in the edge-on midplane. Illustrative (S117)." },
+    { key: "sparklegrazeout", label: "sparkle's per-point fade: outer", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 }, about: "The same per-point fade's share from the radius below outward (the disc's grain): below 1 a thin scatter of stars stays in the edge-on midplane. Illustrative (S117)." },
     { key: "sparklegrazer", label: "sparkle's per-point fade: radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 5 }, about: "Where the per-point fade's share passes from the inner to the outer one (over 0.6 of it to it), kpc. Illustrative (S117)." },
     {
       key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 65000, ngc_4414: 10000 },
@@ -400,11 +400,11 @@ export const arms: IllFeature = {
       about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
     },
     {
-      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 10 },
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 5 },
       about: "The brightest tier's sprite, pixels. Illustrative (S115).",
     },
     {
-      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 2000, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 3 },
+      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 2000, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 2 },
       about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
     },
     {
@@ -412,7 +412,7 @@ export const arms: IllFeature = {
       about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
     },
     {
-      key: "sparklehugehalo", label: "brightest sparkle glow", min: 0, max: 1, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.1 },
+      key: "sparklehugehalo", label: "brightest sparkle glow", min: 0, max: 1, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.05 },
       about: "Above 0 the brightest tier is drawn as standout stars: a sharp white core with a soft white glow round it (this share of the centre's light at the glow's own width), on sprites that grow with the star's light (the steps below); 0 the tier's plain sprite, as since S115. Illustrative (S120).",
     },
     {
