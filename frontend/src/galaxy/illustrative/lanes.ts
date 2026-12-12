@@ -177,6 +177,7 @@ const CONTROLS: readonly IllControl[] = [
   // the Milky Way's grade (split 0.7 and balance -0.65 toward sky blue on faint light, saturation 1.45) turns blue-grey;
   // the filter keeps the passes' ratio steep at any opacity, so the smudge reads brown after the grade.
   { key: "smudgeLaw", label: "smudge: filter law", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The smudge's tint law: 0 a mix toward its passes (S119: grey-blue at part opacity under the Milky Way's cool grade), 1 a filter (each channel's pass to the power of the opacity: as brown at a light smudge as at a dark one). Colour for appearance (S120)." },
+  { key: "smudgeWidth", label: "smudge: width taps", min: 0, max: 150, step: 1, unit: "pc", default: 0, about: "The smudge widened across its stroke in the shader: the lanes' map read at five points along the radius this far apart and blurred, once per ray (the map, its line and what else reads it unmoved); 0 the stroke's own width. Illustrative (S120)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -331,9 +332,9 @@ export function smudgeUniform(p: IllParams): [number, number, number, number] {
   return [Math.min(1, Math.max(0, p.smudge ?? DEFAULTS.smudge)), warm, Math.max(0.2, p.smudgeSpread ?? DEFAULTS.smudgeSpread), Math.max(0.5, p.tatterContrast ?? DEFAULTS.tatterContrast)];
 }
 
-/** S120 (B): the smudge's second uniform - x its filter law (0 S119's mix, 1 the filter); y, z, w spare (0). */
+/** S120 (B): the smudge's second uniform - x its filter law (0 S119's mix, 1 the filter), y its width taps' spacing, kpc (0 none); z, w spare (0). */
 export function smudge2Uniform(p: IllParams): [number, number, number, number] {
-  return [Math.min(1, Math.max(0, p.smudgeLaw ?? DEFAULTS.smudgeLaw)), 0, 0, 0];
+  return [Math.min(1, Math.max(0, p.smudgeLaw ?? DEFAULTS.smudgeLaw)), Math.max(0, p.smudgeWidth ?? DEFAULTS.smudgeWidth) * 1e-3, 0, 0];
 }
 
 export const lanes: IllFeature = {
@@ -358,7 +359,7 @@ export const lanes: IllFeature = {
   // S119 (A): x the smudge's opacity (0 off), y its warmth (the passes at full opacity y (1, 0.4, 0.15)), z its spread, w the
   // tatter's contrast.
   uniform vec4 illLanesSmudge;
-  // S120 (B): x the smudge's filter law (0 the mix).
+  // S120 (B): x the smudge's filter law (0 the mix), y its width taps' spacing, kpc (0 none).
   uniform vec4 illLanesSmudge2;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
@@ -379,9 +380,14 @@ export const lanes: IllFeature = {
   // The map holds sqrt(shape / ${MAX}) (lanesMap.ts): shape 1 at the centre of one full strand, more where strands
   // cross (at most 1.6 here: a crossing is a darker knot, never a hole). The edge: between the soft stroke as drawn and
   // an inked one - nothing under a quarter of a strand's depth, the whole of it from 0.6.
+  // S120 (B): the shape from a given read of the map's R (s) at rp - the stroke as drawn (illLanesShapeRaw) or the
+  // smudge's widened read (illLanesVeil) - through the same following, mottle, tatter and edge.
+  float illLanesShapeOf(vec2 rp, float s);
   float illLanesShapeRaw(vec2 rp) {
     if (illLanesDepth <= 0.0 || rp.x >= rHi) return 0.0;
-    float s = illMap(rp).r;
+    return illLanesShapeOf(rp, illMap(rp).r);
+  }
+  float illLanesShapeOf(vec2 rp, float s) {
     float shape = ${MAX} * s * s;
     if (shape <= 0.0) return 0.0;
     // S114 (B): the ink following the arm's drawn light (the arms' band share, the map's B as sqrt), the drawn bar's
@@ -466,7 +472,19 @@ export const lanes: IllFeature = {
     // its value at 1, so a crossing or a swell of the tatter is a darker heart; a higher z spreads it toward the margins), the red passed and the
     // green and blue taken to their passes: brown over the blue cloud, never black (at most 0.95 opaque).
     if (illLanesSmudge.x > 0.0) {
-      float sh = illLanesShape(rp);
+      float sh;
+      if (illLanesSmudge2.y > 0.0) {
+        // S120 (B): the smudge widened across the stroke in the shader (the map's keys - its line, the pink's and the
+        // sparkle's - unmoved): the map's R read at five points along the radius (the arms run nearly round, so
+        // across them), y kpc apart, and blurred (0.36, 0.22 either side, 0.1 at two steps), once per ray.
+        if (illLanesDepth <= 0.0 || rp.x >= rHi) return vec3(1.0);
+        float d = illLanesSmudge2.y;
+        float s = 0.36 * illMap(rp).r + 0.22 * (illMap(rp + vec2(d, 0.0)).r + illMap(rp - vec2(d, 0.0)).r)
+          + 0.1 * (illMap(rp + vec2(2.0 * d, 0.0)).r + illMap(rp - vec2(2.0 * d, 0.0)).r);
+        sh = illLanesShapeOf(rp, s);
+      } else {
+        sh = illLanesShape(rp);
+      }
       if (sh <= 0.0) return vec3(1.0);
       float a = min(0.95, illLanesSmudge.x * (1.0 - exp(-illLanesSmudge.z * sh)) / (1.0 - exp(-illLanesSmudge.z)));
       vec3 mixed = vec3(1.0) - a * (vec3(1.0) - illLanesSmudge.y * vec3(1.0, 0.4, 0.15));
