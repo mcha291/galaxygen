@@ -166,6 +166,11 @@ const CONTROLS: readonly IllControl[] = [
   { key: "tatterSwell", label: "tatter: swell", min: 0, max: 1, step: 0.01, unit: "", default: 0.9, about: "How unevenly dark what is left is: 0 even, 1 from nothing to twice the depth with the noise. Illustrative (S118)." },
   { key: "tatterStretch", label: "tatter: drawn out", min: 1, max: 8, step: 0.1, unit: "x", default: 1, about: "The tatter's patches this many times longer along the arc than across it (the arms run nearly round): wisps along the lane, not round spots; 1 round. Illustrative (S118)." },
   { key: "tatterSoft", label: "tatter: soft edge", min: 0.02, max: 0.5, step: 0.01, unit: "", default: 0.25, perTemplate: { milky_way: 0.5 }, about: "How gradually the tatter's bites fade in (the half-width of the cut in its noise): low a crisp ragged edge, high a soft one. Illustrative (S118)." },
+  { key: "tatterContrast", label: "tatter: contrast", min: 0.5, max: 4, step: 0.05, unit: "x", default: 3, about: "How steeply the tatter's noise is stretched before it is cut and swells the stroke: 3 (S118) flat pools with crisp ragged edges, about 1 soft blotches that fade into one another. Illustrative (S119)." },
+  // S119 (A): the dust a translucent warm-brown smudge over the arm - its light dimmed and its blue taken most, the red
+  // nearly passed, so a smudge over the blue cloud reads brown with the cloud showing through - not a dark stroke.
+  { key: "smudge", label: "smudge", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The ink drawn as a translucent smudge: its opacity where a lane is full (fading softly with the lane's own shape to its margins); the smudge passes the red and takes the green and blue by the warmth below, so it reads brown over the blue cloud, the cloud and its stars showing through; 0 the veil above. Colour for appearance (S119)." },
+  { key: "smudgeWarm", label: "smudge: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The smudge's tint from grey (0: all channels taken alike) to a warm brown (1: at full opacity the red passed whole, the green to 0.4, the blue to 0.15). Colour for appearance (S119)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -310,6 +315,15 @@ export const drawnBarKey = (context: IllContext): string | null => {
 
 const MAX = LANE_MAP.shapeMax.toFixed(1);
 
+/**
+ * S119 (A): the smudge's uniform - x its opacity (0 off), y its warmth (the passes at full opacity y times (1, 0.4, 0.15):
+ * 0 grey, every channel taken alike), z unused, w the tatter's contrast (3 as S118 drew it).
+ */
+export function smudgeUniform(p: IllParams): [number, number, number, number] {
+  const warm = Math.min(1, Math.max(0, p.smudgeWarm ?? DEFAULTS.smudgeWarm));
+  return [Math.min(1, Math.max(0, p.smudge ?? DEFAULTS.smudge)), warm, 0, Math.max(0.5, p.tatterContrast ?? DEFAULTS.tatterContrast)];
+}
+
 export const lanes: IllFeature = {
   id: "lanes",
   label: "dust lanes",
@@ -329,6 +343,8 @@ export const lanes: IllFeature = {
   uniform vec2 illLanesFollowDisc;
   uniform vec4 illLanesTatter;
   uniform vec2 illLanesTatter2;
+  // S119 (A): x the smudge's opacity (0 off), y its warmth (the passes at full opacity y (1, 0.4, 0.15)), w the tatter's contrast.
+  uniform vec4 illLanesSmudge;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
@@ -403,7 +419,7 @@ export const lanes: IllFeature = {
         vec2 q = rp.x * vec2(cos(rp.y), sin(rp.y)) / max(illLanesTatter.y, 1e-4);
         n = 0.5 * illLanesNoise(q + vec2(41.7, 13.1)) + 0.3 * illLanesNoise(q * 2.3 + vec2(7.9, 29.3)) + 0.2 * illLanesNoise(q * 5.3 + vec2(3.1, 61.7));
       }
-      float u = clamp(0.5 + 3.0 * (n - 0.5), 0.0, 1.0);
+      float u = clamp(0.5 + illLanesSmudge.w * (n - 0.5), 0.0, 1.0);
       float thr = illLanesTatter.z * (1.2 - min(shape, 1.0));
       float tat = shape * smoothstep(thr - illLanesTatter2.y, thr + illLanesTatter2.y, u) * (1.0 - illLanesTatter.w + 2.0 * illLanesTatter.w * u);
       shape = mix(shape, tat, illLanesTatter.x);
@@ -431,6 +447,15 @@ export const lanes: IllFeature = {
   // The ink: the grains' own depth per magnitude in each channel, its spread about the middle channel's times the
   // redness (0 grey, 1 the grains' own).
   vec3 illLanesVeil(vec2 rp) {
+    // S119 (A): the smudge - a translucent tint over the light: opacity x where a strand is full (1 - exp(-1.6 shape),
+    // over 0.8, so a crossing or a swell of the tatter is a darker heart, a margin a faint wash), the red passed and the
+    // green and blue taken to their passes: brown over the blue cloud, never black (at most 0.95 opaque).
+    if (illLanesSmudge.x > 0.0) {
+      float sh = illLanesShape(rp);
+      if (sh <= 0.0) return vec3(1.0);
+      float a = min(0.95, illLanesSmudge.x * (1.0 - exp(-1.6 * sh)) / 0.8);
+      return vec3(1.0) - a * (vec3(1.0) - illLanesSmudge.y * vec3(1.0, 0.4, 0.15));
+    }
     float av = illLanesDepth * illLanesInk * illLanesShape(rp);
     if (av <= 0.0) return vec3(1.0);
     vec3 law = max(vec3(cloudExt.g) + illLanesRed * (cloudExt - vec3(cloudExt.g)), vec3(0.02 * cloudExt.g));
@@ -490,6 +515,7 @@ export const lanes: IllFeature = {
         Math.min(1, Math.max(0, p.tatterSwell ?? DEFAULTS.tatterSwell)),
       ] as [number, number, number, number],
       illLanesTatter2: [Math.max(1, p.tatterStretch ?? DEFAULTS.tatterStretch), Math.max(0.02, p.tatterSoft ?? DEFAULTS.tatterSoft)] as [number, number],
+      illLanesSmudge: smudgeUniform(p),
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
