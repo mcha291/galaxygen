@@ -344,7 +344,7 @@ export const arms: IllFeature = {
     { key: "sparklegrazeout", label: "sparkle's per-point fade: outer", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 }, about: "The same per-point fade's share from the radius below outward (the disc's grain): below 1 a thin scatter of stars stays in the edge-on midplane. Illustrative (S117)." },
     { key: "sparklegrazer", label: "sparkle's per-point fade: radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 5 }, about: "Where the per-point fade's share passes from the inner to the outer one (over 0.6 of it to it), kpc. Illustrative (S117)." },
     {
-      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 120000, ngc_4414: 10000 },
+      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 90000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
     },
     {
@@ -464,7 +464,7 @@ export const arms: IllFeature = {
       about: "1: the sparkle's density across the ridges read from a polar table (256 x 1024 corners, bilinear) built once per build, so many more points cost no more; 0: read exactly at every proposal. Illustrative (S110).",
     },
     {
-      key: "sparklefield", label: "field stars", min: 0, max: 200000, step: 1000, unit: "", default: 0, perTemplate: { milky_way: 60000 },
+      key: "sparklefield", label: "field stars", min: 0, max: 200000, step: 1000, unit: "", default: 0, perTemplate: { milky_way: 40000 },
       about: "This many faint points over the whole disc - between the arms and over the bar too - a sparse second tier of the grain, thinning outward with the disc and gone by the field's edge; 0 none. Illustrative (S110).",
     },
     {
@@ -476,7 +476,7 @@ export const arms: IllFeature = {
       about: "The field stars taper to nothing from 0.6 of this radius to it, so none lie on the black sky. Illustrative (S110).",
     },
     {
-      key: "sparklefielddim", label: "field stars' brightness", min: 0.01, max: 2, step: 0.01, unit: "×", default: 0.3, perTemplate: { milky_way: 1.0 },
+      key: "sparklefielddim", label: "field stars' brightness", min: 0.01, max: 2, step: 0.01, unit: "×", default: 0.3, perTemplate: { milky_way: 0.8 },
       about: "A field star's brightness against the arms' faintest grain point's: below 1 a dimmer tier. Illustrative (S110).",
     },
     // S117 (B): the field stars' own brightness law and a share of them on the bright sprite - stars that vary.
