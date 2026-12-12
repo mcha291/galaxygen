@@ -37,6 +37,7 @@ import { AfterBloomPass, setBloomWide, withAfterBloom } from "./illustrative/aft
 import { ILL_AFTER_BLOOM } from "./illustrative/feature";
 import { GRADE_FRAGMENT, GRADE_VERTEX } from "./illustrative/grade";
 import { rollAfterLookAt } from "./illustrative/framing";
+import { linkAheadReady, withLinked } from "./linkAhead";
 import { galaxyRenderer } from "./renderer";
 import { type Tuning, type ToneMapping, TUNING_DEFAULTS } from "./tuning";
 import { acrossOf, clipPlanes, distanceOf, zoomOf, zoomRange } from "./zoom";
@@ -477,8 +478,10 @@ function HdrOutput({ tuning, grade = null }: { tuning: ViewTuning; grade?: Reado
     if (!pass) return;
     for (const [k, v] of Object.entries(grade)) if (pass.uniforms[k]) pass.uniforms[k].value = v;
   }, [composer, grade]);
-  // A positive priority takes the render over from react-three-fiber.
-  useFrame(() => composer.render(), 1);
+  // A positive priority takes the render over from react-three-fiber. S120 (linkAhead.ts): an object whose program is
+  // still linking is left out of the frame (the link issued and asked after, never waited on), so the page is never
+  // frozen on a link; it appears when its program is in, and the view counts as pending until then.
+  useFrame(() => withLinked(gl, scene, camera, composer.readBuffer, () => composer.render()), 1);
   return null;
 }
 
@@ -526,7 +529,8 @@ function FrameProbe() {
       gl.setRenderTarget(target);
       gl.setClearColor(0x000000, 1);
       gl.clear();
-      withAfterBloom(camera, () => gl.render(scene, camera)); // S112: the after-bloom objects' light counted too
+      // S120 (linkAhead.ts): nothing drawn while a program links - the probe reads black and the view counts as pending.
+      if (linkAheadReady(gl, scene, camera)) withAfterBloom(camera, () => gl.render(scene, camera)); // S112: the after-bloom objects' light counted too
       const pixels = new Float32Array(size.x * size.y * 4);
       gl.readRenderTargetPixels(target, 0, 0, size.x, size.y, pixels);
       gl.setRenderTarget(before);
@@ -573,7 +577,8 @@ function RingProbe({ spriteSize, defaultSprite }: { spriteSize: number; defaultS
       gl.setRenderTarget(target);
       gl.setClearColor(0x000000, 1);
       gl.clear();
-      withAfterBloom(camera, () => gl.render(scene, camera)); // S112: the after-bloom objects' light counted too
+      // S120 (linkAhead.ts): nothing drawn while a program links - the probe reads black and the view counts as pending.
+      if (linkAheadReady(gl, scene, camera)) withAfterBloom(camera, () => gl.render(scene, camera)); // S112: the after-bloom objects' light counted too
       const pixels = new Float32Array(size.x * size.y * 4);
       gl.readRenderTargetPixels(target, 0, 0, size.x, size.y, pixels);
       gl.setRenderTarget(before);

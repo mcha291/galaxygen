@@ -343,9 +343,9 @@ export const GRAZE_DEFAULT: Readonly<Record<keyof NonNullable<IllFeature["hooks"
 
 const grazeOf = (f: IllFeature, kind: keyof typeof GRAZE_DEFAULT): "fade" | "keep" => f.graze?.[kind] ?? GRAZE_DEFAULT[kind];
 
-const hookCall = (kind: "dustAv" | "youngGain" | "edge" | "veil" | "light" | "points" | "glow" | "bulge", arg: string, op: string, unit: string) => {
+const hookCall = (kind: "dustAv" | "youngGain" | "edge" | "veil" | "light" | "points" | "glow" | "bulge", arg: string, op: string, unit: string, inert: readonly string[] = []) => {
   const wrap = kind === "dustAv" ? "illGrazeAdd" : kind === "glow" ? "illGrazeAdd3" : kind === "veil" || kind === "light" ? "illGrazeMul3" : "illGrazeMul";
-  const calls = FEATURES.filter((f) => f.hooks?.[kind]).map((f) => {
+  const calls = FEATURES.filter((f) => f.hooks?.[kind] && !inert.includes(f.id)).map((f) => {
     const call = `${f.hooks![kind]}(${arg})`;
     return grazeOf(f, kind) === "fade" ? `${wrap}(${call})` : call;
   });
@@ -385,9 +385,9 @@ const GRAZE_GLSL = /* glsl */ `
  * The noise-side GLSL (S106): every feature's noiseGlsl and the gas hook chained, for a shader that carries the
  * randomness layer's include (the march, FluxPoints).
  */
-function noiseSide(): string[] {
+function noiseSide(inert: readonly string[] = []): string[] {
   const step = (kind: "gas" | "depth", v: string, call: (n: string) => string) =>
-    FEATURES.filter((f) => f.hooks?.[kind])
+    FEATURES.filter((f) => f.hooks?.[kind] && !inert.includes(f.id))
       .map((f) => (grazeOf(f, kind) === "fade" ? ` ${v} = ${kind === "gas" ? "illGrazeTo" : "illGrazeTo3"}(${v}, ${call(f.hooks![kind]!)});` : ` ${v} = ${call(f.hooks![kind]!)};`))
       .join("");
   return [
@@ -401,7 +401,7 @@ function noiseSide(): string[] {
  * The layer's GLSL: the helper, every feature's own GLSL, and the hooks composed over the features; with `noise` (the
  * march and FluxPoints, which carry noise.glsl.ts) also every feature's noiseGlsl and the gas hook.
  */
-export function illGlsl(noise = false): string {
+export function illGlsl(noise = false, inert: readonly string[] = []): string {
   return [
     "  // The illustrative look's GLSL (S105; illustrative/index.ts): display-only, absent under the physical look.",
     "  // The shared map, the layer's one sampler (R lanes, G floc, B and A arms): no feature declares another.",
@@ -411,15 +411,15 @@ export function illGlsl(noise = false): string {
     "  }",
     GRAZE_GLSL,
     ...FEATURES.map((f) => f.glsl ?? "").filter((g) => g.trim() !== ""),
-    `  float illDustAv(vec2 rp) { return ${hookCall("dustAv", "rp", "+", "0.0")}; }`,
-    `  float illYoungGain(vec2 rp) { return ${hookCall("youngGain", "rp", "*", "1.0")}; }`,
-    `  float illEdge(float r) { return ${hookCall("edge", "r", "*", "1.0")}; }`,
-    `  vec3 illVeil(vec2 rp) { return ${hookCall("veil", "rp", "*", "vec3(1.0)")}; }`,
-    `  vec3 illLight(vec2 rp) { return ${hookCall("light", "rp", "*", "vec3(1.0)")}; }`,
-    `  float illPoints(vec2 rp) { return ${hookCall("points", "rp", "*", "1.0")}; }`,
-    `  vec3 illGlow(vec2 rp) { return ${hookCall("glow", "rp", "+", "vec3(0.0)")}; }`,
-    `  float illBulge(vec3 p, float a) { return ${hookCall("bulge", "p, a", "*", "1.0")}; }`,
-    ...(noise ? noiseSide() : []),
+    `  float illDustAv(vec2 rp) { return ${hookCall("dustAv", "rp", "+", "0.0", inert)}; }`,
+    `  float illYoungGain(vec2 rp) { return ${hookCall("youngGain", "rp", "*", "1.0", inert)}; }`,
+    `  float illEdge(float r) { return ${hookCall("edge", "r", "*", "1.0", inert)}; }`,
+    `  vec3 illVeil(vec2 rp) { return ${hookCall("veil", "rp", "*", "vec3(1.0)", inert)}; }`,
+    `  vec3 illLight(vec2 rp) { return ${hookCall("light", "rp", "*", "vec3(1.0)", inert)}; }`,
+    `  float illPoints(vec2 rp) { return ${hookCall("points", "rp", "*", "1.0", inert)}; }`,
+    `  vec3 illGlow(vec2 rp) { return ${hookCall("glow", "rp", "+", "vec3(0.0)", inert)}; }`,
+    `  float illBulge(vec3 p, float a) { return ${hookCall("bulge", "p, a", "*", "1.0", inert)}; }`,
+    ...(noise ? noiseSide(inert) : []),
     "",
   ].join("\n");
 }
@@ -526,10 +526,32 @@ export function patched(source: string, patches: readonly Patch[], glsl: string 
   return out;
 }
 
-/** The illustrative march fragment: fieldFragment()'s text with the march's patches. */
-export const illustrativeFragment = (fieldFragment: string): string => patched(fieldFragment, MARCH_PATCHES);
-/** The illustrative points' vertex shader: FluxPoints' with the points' patches. */
-export const illustrativePointsVertex = (vertex: string): string => patched(vertex, POINTS_PATCHES);
+/**
+ * The illustrative march fragment: fieldFragment()'s text with the march's patches; `inert` (S120: the runtime's
+ * illInert) names features whose hooks are left out of the text - the same light, a far shorter link.
+ */
+export const illustrativeFragment = (fieldFragment: string, inert: readonly string[] = []): string => patched(fieldFragment, MARCH_PATCHES, illGlsl(true, inert));
+/**
+ * S120 (lane D, the cold link time): FluxPoints' main calls dustTo in three branches, and the D3D compiler inlines a
+ * function at every call site - three copies of the 48-step dust loop with the layer's illDustAv inside each (142 s of
+ * link cold, 14 s with illDustAv stubbed). Under the illustrative look the column is computed ONCE, at the top of the
+ * lit branch (where the first of the three is always taken while the dust is on: no extra work), and the three
+ * branches read it - the same value, the same light, one copy of the loop.
+ */
+export const DUST_ONCE_ANCHOR = "      // The area of sky one pixel covers at the point, pc² (flux.ts pixelArea), and the sprite's unit sum.";
+export const DUST_ONCE_CALL = "light *= exp(-dustTo(position));";
+export function dustOnce(vertex: string): string {
+  if (occurrences(vertex, DUST_ONCE_ANCHOR) !== 1) throw new Error("illustrative points: the dust-once anchor has moved");
+  const calls = occurrences(vertex, DUST_ONCE_CALL);
+  if (calls !== 3) throw new Error(`illustrative points: dustTo called ${calls} times in main, not 3`);
+  return vertex
+    .replace(DUST_ONCE_ANCHOR, () => `      vec3 illDustTau = dustOn > 0.5 ? dustTo(position) : vec3(0.0);\n${DUST_ONCE_ANCHOR}`)
+    .split(DUST_ONCE_CALL)
+    .join("light *= exp(-illDustTau);");
+}
+
+/** The illustrative points' vertex shader: FluxPoints' with the points' patches (and its dust column once, S120). */
+export const illustrativePointsVertex = (vertex: string, inert: readonly string[] = []): string => dustOnce(patched(vertex, POINTS_PATCHES, illGlsl(true, inert)));
 
 /**
  * The layer's live state (one per Galaxy view under the illustrative look): the composed GLSL, the uniform objects every
@@ -545,6 +567,35 @@ export interface IllRuntime {
    * map is never drawn: when either moves, stepRuntime draws the empty map until the new galaxy's own planes arrive.
    */
   drawnFor?: { template: string | null; frame: IllContext["frame"] };
+  /**
+   * (S120, lane D) The features inert at the values last written (feature.ts inert; illInert), sorted: the march's and
+   * the points' text leave their hooks out. The materials built so register with illTrack and are rebuilt (their
+   * programs relinked once, through linkAhead.ts) when this changes.
+   */
+  inert?: readonly string[];
+  tracked?: Set<{ material: { needsUpdate: boolean; addEventListener?: unknown }; rebuild: (inert: readonly string[]) => void }>;
+}
+
+/** (S120) The features whose every hook is at its identity at these values, sorted by id. */
+export function illInert(ill: Readonly<Record<string, number>>, unbound: IllContext): string[] {
+  const context = illContextFor(unbound, ill);
+  return FEATURES.filter((f) => f.inert?.(paramsOf(f, ill), context) ?? false)
+    .map((f) => f.id)
+    .sort();
+}
+
+/**
+ * (S120) A material whose text leaves the runtime's inert features out: `rebuild(inert)` sets its shader text for a new
+ * inert set, after which the material is marked for a new program (needsUpdate). Dropped when the material is disposed.
+ */
+export function illTrack(
+  runtime: IllRuntime,
+  material: { needsUpdate: boolean; addEventListener(type: "dispose", fn: () => void): void },
+  rebuild: (inert: readonly string[]) => void,
+): void {
+  const entry = { material, rebuild };
+  (runtime.tracked ??= new Set()).add(entry);
+  material.addEventListener("dispose", () => runtime.tracked?.delete(entry));
 }
 
 const sameValue = (a: unknown, b: unknown): boolean => {
@@ -674,6 +725,7 @@ export function createRuntime(ill: Readonly<Record<string, number>> = illDefault
     uniforms: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, { value: v }])),
     version: 0,
     drawnFor: { template: context.template, frame: context.frame },
+    inert: illInert(ill, context),
   };
 }
 
@@ -686,6 +738,16 @@ export function updateRuntime(runtime: IllRuntime, ill: Readonly<Record<string, 
       u.value = v;
       moved = true;
     }
+  }
+  // S120: a feature turned inert or back on - every tracked material takes the new text (one new program each).
+  const inert = illInert(ill, context);
+  if (inert.join(",") !== (runtime.inert ?? []).join(",")) {
+    runtime.inert = inert;
+    for (const t of runtime.tracked ?? []) {
+      t.rebuild(inert);
+      t.material.needsUpdate = true;
+    }
+    moved = true;
   }
   if (moved) runtime.version += 1;
   runtime.drawnFor = { template: context.template, frame: context.frame };

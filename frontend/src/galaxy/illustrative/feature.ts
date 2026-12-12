@@ -204,6 +204,13 @@ export interface IllFeature {
    * A number, a number[] (vec2/3/4), a three.js Texture/Vector, or null for a sampler not yet built.
    */
   uniforms?: (params: IllParams, context: IllContext) => Record<string, unknown>;
+  /**
+   * S120 (lane D, the cold link time; index.ts illInert): true where EVERY hook of the feature returns its identity at
+   * these values (0 added, 1 multiplied, the value passed on), so the registry may leave its hook calls out of the
+   * shaders' text - the program links far faster and draws the same bytes. Must err toward false; a material built
+   * without the feature is rebuilt (relinked once, off the main thread's path) when it stops being inert.
+   */
+  inert?: (params: IllParams, context: IllContext) => boolean;
   /** /api/arrays names it needs (fetched once for all features, in IllContext.frame). */
   arrays?: readonly string[];
   /** A drawing of its own in the Galaxy view's canvas, under the illustrative look only. */
