@@ -1120,8 +1120,11 @@ ${HEAP_GLSL}
     // S114 (C): the broad dust bands (flocArcs.ts) - the finer dust above kept to their flanks by its share, then the
     // bands' own depth; the star clouds and the dust's clouds read them as the bands (band y, z).
     float dense = 0.0;
+    // S119 review: the puffs evaluated ONCE here (the bands' three sets and the ground's light read the one value;
+    // four inlined copies of their loop made the shaders' compile minutes long).
+    float puffs = illFlocStyle > 0.5 && illFlocAcA.x > 0.0 && rp.x < illFlocRingA.w && (illFlocAcK.x > 0.0 || illFlocAcK.w > 0.0) ? illFlocArcPuffsAt(rp, illFlocPx(rp) * illFlocBwA.w) : 0.0;
     if (illFlocStyle > 0.5 && illFlocAcA.x > 0.0) {
-      vec4 arcs = illFlocArcs(rp);
+      vec4 arcs = illFlocArcs(rp, puffs);
       dense = clamp(arcs.y, 0.0, 1.0);
       av *= mix(1.0, arcs.z, illFlocAcF.x);
       av += illFlocDepth * illFlocInk * arcs.x;
@@ -1240,7 +1243,7 @@ ${HEAP_GLSL}
       // over the bands' reach, about their mean level: the puffs sit in the web's meshes.
       if (illFlocAcK.w > 0.0 && illFlocAcA.x > 0.0 && rp.x < illFlocRingA.w) {
         float pr = smoothstep(0.5 * illFlocAcE.x, illFlocAcE.x, rp.x) * (1.0 - smoothstep(0.67 * illFlocAcE.y, illFlocAcE.y, rp.x));
-        if (pr > 0.0) veil *= 1.0 + illFlocAcK.w * pr * (illFlocArcPuffsAt(rp, illFlocPx(rp) * illFlocBwA.w) - 0.25);
+        if (pr > 0.0) veil *= 1.0 + illFlocAcK.w * pr * (puffs - 0.25);
       }
       // S106 (C3): the outer disc's light toward a blue-white, the inner left cream.
       if (illFlocCool > 0.0) veil *= mix(vec3(1.0), vec3(0.84, 0.97, 1.24), illFlocCool * smoothstep(0.7 * illFlocCoolR, 1.5 * illFlocCoolR, rp.x));

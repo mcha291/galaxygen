@@ -82,7 +82,7 @@ describe("the broad dust bands (S114, lane C)", () => {
     // In the vertex shaders too (FluxPoints): no sampler, no screen derivative.
     expect(ARC_GLSL).not.toMatch(/sampler|dFdx|dFdy|fwidth|texture\(/);
     // The veil calls the bands only in the plane style and only while they are on.
-    expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp\);/);
+    expect(glsl).toMatch(/if \(illFlocStyle > 0\.5 && illFlocAcA\.x > 0\.0\) \{\s*vec4 arcs = illFlocArcs\(rp, puffs\);/);
   });
 
   it("opens the bands' gaps only where the share is set: 0 on both templates as shipped (S117)", () => {
