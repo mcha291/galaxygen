@@ -25,6 +25,7 @@ import {
 } from "three";
 
 import { useContextGeneration } from "./contextLoss";
+import { linkAheadReady } from "./linkAhead";
 import { type IllRuntime, illustrativePointsVertex } from "./illustrative";
 import { DUST_SEGMENT_STEPS } from "./flux";
 import { NOISE_GLSL, NOISE_UNIFORMS } from "./noise.glsl";
@@ -803,7 +804,8 @@ export function FluxPoints({ positions, flux, gain, psf, spriteSize, dust, exten
       const before = gl.getRenderTarget();
       gl.setRenderTarget(wings.target);
       gl.clear(true, false, false);
-      gl.render(wings.scene, camera);
+      // S120 (linkAhead.ts): drawn once its program is linked (until then the view counts as pending).
+      if (linkAheadReady(gl, wings.scene, camera)) gl.render(wings.scene, camera);
       gl.setRenderTarget(before);
     }
   });

@@ -4,6 +4,7 @@
 // disposes them when the optics change. Where there is no Worker (vitest, SSR), or the worker fails, the table is built
 // here, on the main thread, as before S82.
 import type { PsfTable } from "./hstPsf";
+import { linkPending } from "./linkAhead";
 import { type PsfAnswer, type PsfMessage, type PsfRequest, psfJob } from "./psfTableJob";
 
 /** A table ready: the build's own ms, the post-to-answer ms, and where it was built. */
@@ -116,6 +117,7 @@ export function askPsfTable(key: string, request: PsfRequest): Promise<PsfArriva
 // The probe (the picture test): how many tables build now, and every build's times.
 if (typeof window !== "undefined") {
   const holder = window as unknown as Record<string, unknown>;
-  holder.__galaxygenPsfPending = psfPending;
+  // S120 (linkAhead.ts): and the scenes held back for a program still linking, so every capture waits for them too.
+  holder.__galaxygenPsfPending = () => psfPending() + linkPending();
   holder.__galaxygenPsfBuilds = psfBuilds;
 }

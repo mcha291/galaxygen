@@ -59,6 +59,7 @@ import { type MeshRequest, meshRequest, meshTexels } from "./meshTexelsJob";
 import type { Axis } from "../preview/axes";
 import { type DustPaintShown, FIELD_LAYERS, type MarchLayers, WHERE_STOPS, dustLevels, dustRamp, ringDepths, whereLevel } from "./components";
 import { useContextGeneration } from "./contextLoss";
+import { linkAheadReady } from "./linkAhead";
 import { DUST_TOP_HEIGHTS, tallestLayer } from "./flux";
 import type { PointDust } from "./FluxPoints";
 import { gpuTimer } from "./gpuTimer";
@@ -1518,6 +1519,14 @@ export function FieldVolume({
     (uniforms.whereStops.value as Vector3[]).forEach((v, i) => v.set(...shown.whereStops[i]));
     const before = gl.getRenderTarget();
     gl.setRenderTarget(offscreen.target);
+    // S120 (linkAhead.ts): the march waits for its program to link (the link issued, not waited on) - the last march
+    // kept and nothing recorded, so it marches as soon as the program is in; the view counts as pending meanwhile.
+    if (!linkAheadReady(gl, offscreen.scene, camera)) {
+      gl.setRenderTarget(before);
+      // Owed: no generation is -1, so the next frame tries again whatever else moved.
+      last.generation = -1;
+      return;
+    }
     gl.setClearColor(0x000000, 0);
     gl.clear(true, false, false);
     const started = performance.now();
