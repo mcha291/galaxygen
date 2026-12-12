@@ -2760,3 +2760,8 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
 - [infra] **A background capture that hangs leaves a builder waiting for a notification that never comes.** Lane A
   lost 80 minutes (a rebuild while the fast capture tool was loading: its chunks 404). The lead's hourly check must
   look at each agent's last file time, not only at whether it is "running". (S119, D290)
+- [viewer] **Two complaints about one thing may need two controls.** The step back answered the "salt" between the
+  Milky Way's arms (the field stars, `sparklefield`) and eased the "frosting" of its inner arms only a little: the
+  frosting is the arms' own sparkle packed on the brightest ribbons, which the field-star controls do not reach. Name
+  the control behind each word before picking. (S119, D290; the documents' writer's reading - the cause a guess from
+  the values, not tested)

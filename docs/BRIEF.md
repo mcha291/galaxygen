@@ -1,12 +1,13 @@
-# BRIEF — after S118: the Milky Way's longer arms and dust on every arc; most of the new drawing taken back (D289, BUILD_VIII 162-166)
+# BRIEF — after S119: the Milky Way's stars as soft white points, its pink as ragged scraps; NGC 4414's bands broken into puffs (D290, BUILD_VIII 167-170)
 
-**First, plainly: a little nearer than S117 as a whole, after a session that first went further.** Four builders'
-work, merged, was read FURTHER from the goals on four of six views; two rounds of picks took most of it back out. **The
-Milky Way**: arms that reach further and fade at their ends like the goal's, no stray glows at the rim, dust on every
-arc, a brighter bar core. **Still unlike:** the goal's arms are broad bright ribbons with ragged red-brown threads and
-pink blots woven through; ours narrower on a slightly greyer disc, the dust smooth strokes, the pink small dots, the
-bright stars soft blue discs; a pale seam close up. **NGC 4414**: a fine warm whorl round the nucleus, else S117's;
-still dark bands on a blotchy gold field, single white points for knots (30 against 97). Frames: `docs/pictures/s118/`.
+**First, plainly: no view further than S118, two nearer.** **The Milky Way** close up is nearer: a dense dust of soft
+white stars and torn hot-pink scraps, the goal's kinds (no square stars, no blue discs, no pink ball). Its full view is
+about S118's. **Still unlike:** no star stands out (the goal has a few dozen big soft-glowing ones); the inner arms
+frosted white where the goal's are cyan; the dust smooth brown strokes, not soft smoky smudges; one arm's pink a
+column of beads. **NGC 4414**'s full view is nearer: its solid dark ribbons are broken into clotted brown dust. Still a
+streaky ground, not small puffs; dabs, not a web of fine threads; "mud" close up; an orange inner disc; knots as single
+white points (43 against 97). Two of three builders said their goal was NOT reached, and one left its work off: the
+method working (each said what it learnt). Frames: `docs/pictures/s119/`.
 
 ## TWO THINGS ONLY YOU CAN RULE (#238, #239: entered in the register on your word; nothing waits on them)
 - **#238 - a defect in the PHYSICAL look.** At NGC 4414's centre the dust is so thick (optical depth about 97 / 122 /
@@ -20,28 +21,27 @@ still dark bands on a blotchy gold field, single white points for knots (30 agai
 - Smaller: the Milky Way's bloom is a slider, `grade.bloomwide` (0.15: at 1 a pale lens, at 0 a dark hole; 152).
   A browser without float colour buffers draws nothing at all (146): enter it in the register or not.
 
-## What S118 changed, and how to see it
+## What S119 changed, and how to see it
 Pull `main`, hard-reload, open the Tuning panel's group Illustrative; or `npm --prefix frontend run look` (8 frames).
-Left on, the Milky Way: `arms.skelouter` / `skelfade` (the longer arms), `arms.baraddcore`, `lanes.outerRadius` and
-`lanes.follow` (dust on every arc), `brights.count` (500), `edge.grazeRadius`. NGC 4414: `floc.sweepWhorl`,
-`floc.sparkBandMargin`. **Built and turned down - try them up:** `lanes.tatter` (0.2; 1 read as coffee grounds),
-`arms.outertint` (0.5; 1.5 grey), `brights.cross` (0; glints, "a Christmas card"), `floc.haloGlow` (0.03; 0.12 a
-grainy blue fog), `floc.sparkGroup` / `sparkRank` / `sparkSingles` (knots of many: confetti).
+The Milky Way: `arms.sparklesize` / `sparklebigsize` / `sparklegain` / `sparklefield` (the stars; 50000 read too faint,
+120000 salt), `brights.count` 0 (the blue discs gone), `knots.corePink` / `coreGain` / `total` / `sizeMax` (the pink).
+NGC 4414: `floc.sweepClot`, `sweepPuffLight` (the puffs). **Built and off - try them:** `lanes.smudge` with
+`smudgeWarm`, `smudgeSpread`, `tatterContrast` (a see-through brown dust: blue-grey at the full view so far),
+`brights.white` / `halo` (a huge white ball). S118's turned-down sliders are as they were (`lanes.tatter` 0.2,
+`arms.outertint` 0.5, `brights.cross` 0, `floc.haloGlow` 0.03).
 
 ## The state (2026-12-12)
-On your "continue until i say to stop" S118 opened from S117's close and closes into `main`; S119 follows unless you
-say stop. Four Opus builders, three early readers. Final code head 47fc96e8. **No byte under `model/galaxy` moved**
-(hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged. GitHub: S117's run 48878776626 GREEN
-(1860 passed); S118's dispatched. Next: #240, D290.
+On your "continue until i say to stop" S119 opened from S118's close and closes into `main`; S120 follows unless you
+say stop. Three Opus builders, two early readers. Final code head 263e857c. **No byte under `model/galaxy` moved**
+(hash 5a862a70...); register unchanged, 117 open = 50 + 67, 104 discharged. GitHub: S118's run 48946000662 GREEN
+(1860 passed); S119's dispatched. Next: #240, D291.
 
 ## Rulings taken on recommendation — yours to re-rule (`BUILD_VIII.md` section 4 is the table)
-1-165 stand (some values re-ruled by later rulings). S118's: 166. the arms to 15.5 kpc, fading; the disc's edge
-S117's. 167. the Milky Way's edge-on handover. 168. the outer grey tint at a third; the outer colour NOT achieved, not
-to be chased with grey. 169. the bar's bright core. 170. the dust S117's strokes on every arc, tatter 0.2: its kind
-NOT achieved. 171. 500 bright stars, no glints: star sizes NOT achieved. 172. the pink S117's colour, a little larger;
-dots, not blots: open. 173. the pale seam NOT cured. 174. NGC 4414's knots S117's values on the new placement: NOT
-achieved. 175. its whorl on. 176. its outer glow faint. 177. the lanes map at half S117's cost. 179. the held frame also ends on a clock (the review's mend). 178. a reading after every
-merge and every pick; no close on a reading that calls any view further than the last close.
+1-179 stand (some values re-ruled by later rulings). S119's: 180. the stars one population of soft white points, the
+bright-stars layer off: no star stands out yet. 181. the pink ragged scraps without a white ball: the bead column open.
+182. the Milky Way dust's kind NOT achieved; the see-through brown built and off. 183. NGC 4414's bands broken into
+clotted puffs: the web of threads NOT achieved. 184. the method: an END per brief, the least strength, a prototype
+first, a reading before any pick. 185. a pick between two read states may go to the writer's reading alone.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it needs
@@ -51,10 +51,10 @@ batch-r:docs/BRIEF.md`); the worktrees on disk, yours to remove or allow.
 
 ## The rules said again, and the traps
 - Under `physical` nothing of the layer runs; a moved committed frame is a defect. NO spare sampler in the march; a new
-  map plane is a NAMED pure memo; anything on screen edge-on takes the handover. Capture the MERGED head, re-pick it.
-- Judge at BOTH ranges beside the last close's frames at full size; find a cause by switching terms off. When readers
-  name a defect in new words each time, find what they share (the dust: an opaque stroke). A number is not a picture.
-- A lane hands back at the LEAST strength that shows its change; a brief says where to stop. Read a merged head before
-  any pick; read every set of picks again; take strength back item by item until no view is further than the last close.
-- Never chain a commit after an edit in one command; a pinned default moves with its test. A watchdog before any long
-  agent run; three builders at most; no full suite here; the time from the machine's clock, never from memory.
+  map plane is a NAMED pure memo; edge-on takes the handover. Capture the MERGED head, re-pick it.
+- Judge at BOTH ranges beside the last close's frames at full size; find a cause by switching terms off; when readers
+  name a defect in new words each time, find what they share. A number is not a picture: read a thing's own colour.
+- A brief gives an END and the least strength; "not reached" is a result. Read a merged head before any pick and every
+  set of picks again; a pick after "too little" is HALF of what a sheet of tiles flatters; no close on a view further.
+- Two features reading one map are one feature. Never chain a commit after an edit; a pinned default moves with its
+  test. A watchdog that checks each agent's last file; three builders at most; no full suite here; the machine's clock.
