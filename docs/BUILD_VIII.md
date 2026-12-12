@@ -337,8 +337,9 @@ restarted on another model rather than resumed into the same overload (D277).
 | 174 | NGC 4414's knots | S117's count, gain and grouping (340 sparks at 6e6, 1.3 a group) on lane D's placement (every member tested against the bands, a margin of 1.8 widths); groups of many with a rank law read as "confetti" at 900 and at 600: ruling 160's points NOT achieved for the third session (30 by the tool against 97) - a knot in the photograph is a blue-white PATCH with a few stars in it, and the patch is what is missing (D289) |
 | 175 | NGC 4414's inner whorl | ON (`floc.sweepWhorl` 1.6, twelve arcs at 15 degrees, fine texture 0.55): "a small gain" at all three readings; ruling 160's "built and off" replaced (D289) |
 | 176 | NGC 4414's dim outer disc | a faint remnant (`haloGlow` 0.03 of lane D's 0.12, which read as "a steel-blue glow with diagonal scratch-like grain"); neutral at the third reading; the outer colour by the tool +0.189 (S117 +0.220; the photograph +0.234), slightly further; the grain in the halo's light is a defect of how it is drawn and is why it cannot be turned up (D289) |
-| 177 | The lanes' worker job | lane A's coarse band mask kept whatever the dust's kind (about 0.42 of S117's job on a loaded machine); its cost against S117's on a quiet machine is the reviewer's to give (D289) |
+| 177 | The lanes' worker job | lane A's coarse band mask kept whatever the dust's kind: by the review, three runs a side, the Milky Way's lanes job is HALF S117's (188, 200, 194 ms against 396, 398, 376) - ruling 164's 2.7 times dearer job is answered (D289) |
 | 178 | Three readings | each by a fresh reader: a merge of substance is read before the lead picks; every set of picks is read again; a session does not close on a reading that calls any stand further than the last close - the lead takes the new drawing's strength back toward the last close's values, item by item, until none is (ruling 162 extended) (D289) |
+| 179 | The held frame's clock, on the review's mend | the held copy of the last frame at a look switch is also released by a timer at the hold's end (`GalaxyView`, `holdLeft`): a canvas that never draws again, as after a lost context, can no longer keep the old picture for good - the open item of S117's review, mended by S118's reviewer and merged (87e64411); unit-tested, a context loss itself not staged (rulings 154, 165 extended) (D289) |
 
 ## 5. What done means
 
@@ -470,8 +471,8 @@ not patches (30 against 97). The owner's eye has still not ruled** (Part S118).
    `glGetProgramiv` warnings (ruling 147); the look switch's held frame (rulings 154, 165); S118's longer arms checked at
    azimuth 60 and on two rerolls by lane B only; `stepScale` 1.5's ripple inside 3 kpc not checked at a close inner
    stand, a reroll or another azimuth; the review's items (D289).
-9. **Cost and the rest**: the lanes job's cost against S117's on a quiet machine (ruling 177; lane A measured about
-   0.42 of it on a loaded one); lanes B's and C's costs not timed (about 4000 sprite slots and a CPU placement over
+9. **Cost and the rest**: the Milky Way's arms job about 6 % dearer than S117's (the review; its lanes job is half,
+   ruling 177); the bright stars' placement not timed on its own (sprite slots and a CPU placement over
    80000 ridge samples per skeleton change); the glint stars replace the sharp sparks' shader text by string match
    (`glintVertex` throws if the sparks' reach line moves); `bloomwide` mutates three's `bloomTintColors` in place; the
    cross-feature GLSL calls (`illLanesShape` from arms, `illArmsCloudBarE`, `illArmsShaped` from lanes) bind the

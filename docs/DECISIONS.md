@@ -22118,7 +22118,8 @@ for the third session (30 by the tool against 97) - a knot in the photograph is 
 it. (175) NGC 4414's inner whorl ON (`sweepWhorl` 1.6, twelve arcs at 15 degrees, fine texture 0.55): a small gain at
 all three readings (ruling 160's "built and off" replaced). (176) NGC 4414's outer glow a faint remnant (`haloGlow`
 0.03 of 0.12); the grain in the halo's light is why it cannot be turned up. (177) The lanes' worker job: lane A's
-coarse band mask kept whatever the dust's kind; its cost against S117's is the reviewer's to give. (178) Three
+coarse band mask kept whatever the dust's kind; by the review the Milky Way's lanes job is half S117's (ruling
+164 answered). (178) Three
 readings, each by a fresh reader: a merge of substance is read before the lead picks, every set of picks is read
 again, and a session does not close on a reading that calls any stand further than the last close - the lead takes
 the new drawing's strength back toward the last close's values, item by item, until none is (ruling 162 extended).
@@ -22147,10 +22148,62 @@ colours (bluer) and the points; NGC 4414 is a hair further on nearly everything 
 photograph 97) and the slope. The numbers rank nothing by themselves (ruling 168).**
 
 **The review.**
-PLACEHOLDER: the review's paragraph (the lead fills it from the fact sheet's late additions).
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer from `git archive` and
+compared the two builds, following the head through the four lanes and both sets of picks. **No blocker.** *The
+physical look is `main`'s byte for byte* on every head it checked: on 0040c99a (lanes A, B, D) 43 of 43 stands
+(S117's 38 and this session's new keys set under the physical look, the Milky Way at inclination 60 and azimuth 60,
+edge-on at azimuth 60, NGC 4414 at 88 degrees) and 15 of 15 swap-path frames (illustrative to physical twice a
+template, A-B-A, a template switch then physical, three rerolls, physics only, the bloom's A-B); then a reduced list
+of 19 stands and 9 swap frames on each later head - 10525724 (lane C: the bright stars use the pass after the
+bloom), a9aabe13 (the first picks) and f20d5220 (its merge of the final code head 47fc96e8) - 19 of 19 and 9 of 9
+each time; both physical look frames the baseline's bytes. Inside each build the frame after a look switch equals
+the fresh frame. *The probes, the final head against `main`'s build*: the four S108 probes pass on both (the rerolls
+sound: no ring, nothing floating); the program probe passes on both; the held-frame probe passes on both (every
+hold released, the longest 3.1 s at the first compile); the slider-stall probe passes on the head - 74 moves, no map
+plane built on the main thread, every gap at most 133 ms (the lanes' spot spacing and the arms' reach, the plane's
+usual), the tatter, the outer tint, the whorl's texture, the sparks' knots and the bright stars' count (up to 5000)
+and hearts 17 ms with no long task - and fails on `main`'s build only where the probe now moves the bright stars'
+count past `main`'s maximum (the probe's mismatch, not a defect); the remount warnings 0, 0, 0 on both builds; the
+look-switch probe one dark sample in three runs on the head (at 272 ms after a switch from the physical look, under
+the held copy, before the new canvas's first frame) against none on `main`'s build - low. *One mend, by the
+reviewer, merged (87e64411)*: the open item of S117's review - a canvas that never draws again, as after a lost
+context, kept the held frame for good, because the hold's limit was checked only inside rendered frames - is closed:
+`GalaxyView` now also releases the held frame on a timer at the hold's end (`holdLeft`, unit-tested; a context loss
+itself was not staged). *Cost, three runs a side, no other capture on the machine* (the GPU's march times read about
+twice S117's on BOTH builds, so compare inside this table only): THE MILKY WAY'S LANES JOB IS HALF `main`'s - 188,
+200, 194 ms on the head against 396, 398, 376 (ruling 164's 2.7 times dearer job is answered by lane A's coarse band
+mask and the wider spot spacing; ruling 177); the Milky Way's arms job about 6 % dearer (898, 963, 890 ms against
+854, 853, 853: the longer arms); the sparkle job 762, 739, 735 against 747, 727, 758; NGC 4414's lanes job 366, 340,
+360 against 373, 378, 344; the march at the Milky Way's close stand 63.3, 63.2, 62.7 ms against 53.2, 64.1, 63.6, at
+its full stand 216, 184, 215 against 196, 215, 221, at NGC 4414's full stand 341, 288, 296 against 342, 345, 356, at
+its close stand 194, 162, 182 against 208, 162, 162 - the tatter adds no measurable cost to the march. The bright
+stars' placement on the main thread was not timed on its own (no long task over 50 ms on a count move up to 5000).
+*Low*: the tatter's noise takes no seed, so a reroll leaves its pattern where it was in space (the lanes' mottle
+did the same before S118; not visible in the reroll frames); with `sparkRank` above 0 a group's brightest member
+can exceed `sparkRange` (957 of 1000 in its draw at 1.8; moot at the final 0). *Notes*: nothing outside
+`frontend/src/galaxy/illustrative/` changed but its own commits; `glslMini.ts` is imported only by a test and is
+not shipped; the whorl's spare uniform slots were unused on every path before S118 and the branch is gated; no GLSL
+divide can reach zero (the halo's and the tatter's divisors are clamped); with the glints off the glint layer makes
+no points; every default sits inside its range. *Its frames, 49 stands a build on the final head*: nothing a viewer
+would call broken; the Milky Way's new edge-on handover is smooth from 60 to 89 degrees, no step or pop; no ripple
+from the wider spot spacing inside 3 kpc; the close stand's pale top-left corner and the crisp pale edge of an
+arm's glow are in `main`'s build too (S117's, ruling 173). vitest serial 1050 passed 1 skipped. Its commits are
+merged (the slider probe's new moves, the held frame's clock); the lead ran the gates once more on the merged head.
+Not checked: the bright stars' placement in milliseconds; a context lost during a hold.
 
 **The gates.**
-PLACEHOLDER: the gates' paragraph (the lead fills it from the fact sheet's late additions and `s118/final/SUMMARY.txt`).
+The lead's fast gates ran twice (D245: the local full suite does not run unprompted). On the final code head
+47fc96e8 (`galaxygen-lead/s118/final/SUMMARY.txt`, 02:07Z to 02:40Z on 2026-12-12): no byte under `model/` moved
+against `main`, typecheck, vitest serial 1049 passed 1 skipped, build, the eight-frame look capture, the picture
+test 16 passed (the nine committed physical frames byte for byte), the documents' fast tests - ALL GREEN; the eight
+frames are the bytes the third reader read (`s118/m3/`), and nothing outside `frontend/src/galaxy/illustrative/`
+had changed. Again on eaf407c9, the head with the review's commits and these documents merged (`s118/final2/`,
+06:43Z to 07:10Z): ALL GREEN, vitest serial 1050 passed 1 skipped, the picture test 16 passed, and all eight look
+frames the same bytes as the first run's - the review's mend moves no pixel. Both physical look frames are the
+baseline's bytes (9de9b23b..., bca52b22...). Outside the illustrative layer the session changed only the review's
+four files: `frontend/src/galaxy/GalaxyView.tsx` and `frameHold.tsx` (the held frame's clock), `frameHold.test.ts`,
+and the probe `frontend/e2e/ill/sliders.probe.ts`. The GitHub full suite on `main` at S117's close (run
+48878776626) is GREEN, 1860 passed, 35 skipped, 10 xfailed; S118's is dispatched at the close.
 
 **Not mended, carried in `BRIEF.md` and `BUILD_VIII.md` section 6.** (a) The owner's tuning pass and rulings (#238,
 #239), the Milky Way's bloom (ruling 152) and every slider this session left at low strength or off. (b) The Milky Way:
@@ -22160,8 +22213,10 @@ the outer colour (bluer than the goal's; not to be chased with grey); greyer and
 the banding in the outer haze; the arms not the goal's broad bright ribbons standing off the disc; A₂. (c) NGC 4414:
 the knots (a blue-white patch with a few stars, not a spray); the broad dark bands over a blotchy gold field where the
 photograph has an even warm grey disc under a fine dust web; the inner colour more orange; the whorl's hairlines. (d)
-The edge-on whitish clump (the sparkle's bunching; a per-point value through FluxPoints); the costs of lanes B, C and
-D not timed; ruling 146, 147, 154 as they were.
+The edge-on whitish clump (the sparkle's bunching; a per-point value through FluxPoints); the bright stars'
+placement not timed on its own; rulings 146 and 147 as they were. (e) Added at the close, on the review: ruling 179,
+the held frame also released on a clock (its mend 87e64411; ruling 154's hold can no longer outlive a canvas that
+stops drawing).
 
 **What did not move.** No byte under `model/galaxy` (`git diff main -- model/` empty; the hash 5a862a70...); nothing
 outside `frontend/src/galaxy/illustrative/` (`git diff --stat main...HEAD` outside it empty); no committed frame,

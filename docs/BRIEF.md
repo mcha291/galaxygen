@@ -40,7 +40,7 @@ S117's. 167. the Milky Way's edge-on handover. 168. the outer grey tint at a thi
 to be chased with grey. 169. the bar's bright core. 170. the dust S117's strokes on every arc, tatter 0.2: its kind
 NOT achieved. 171. 500 bright stars, no glints: star sizes NOT achieved. 172. the pink S117's colour, a little larger;
 dots, not blots: open. 173. the pale seam NOT cured. 174. NGC 4414's knots S117's values on the new placement: NOT
-achieved. 175. its whorl on. 176. its outer glow faint. 177. the cheaper lanes map kept. 178. a reading after every
+achieved. 175. its whorl on. 176. its outer glow faint. 177. the lanes map at half S117's cost. 179. the held frame also ends on a clock (the review's mend). 178. a reading after every
 merge and every pick; no close on a reading that calls any view further than the last close.
 
 ## Parked, waiting on your word (nothing here touched them)
