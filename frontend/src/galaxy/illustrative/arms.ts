@@ -540,7 +540,7 @@ export const arms: IllFeature = {
       about: "Where the skeleton's major arms end, kpc (the lesser arms a little inside): the winding's extent. Illustrative (S106).",
     },
     {
-      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.35 },
+      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.25 },
       about: "The outer share of each arm's length (in ln R) over which it fades and breaks into flecks. Illustrative (S106).",
     },
     {
@@ -939,7 +939,7 @@ export const arms: IllFeature = {
       about: "The radius the reach (above) starts at, kpc. Illustrative (S116).",
     },
     {
-      key: "outertint", label: "outer disc grey-lavender", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 1.0 },
+      key: "outertint", label: "outer disc grey-lavender", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
       about: "The disc's starlight tinted toward a greyer lavender (less blue, a little warmer) by this share, rising smoothly from the radius below to the one after, so the outer haze and arms are not a saturated blue; 0 none. Illustrative (S118).",
     },
     {
