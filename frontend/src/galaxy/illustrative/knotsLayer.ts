@@ -272,6 +272,7 @@ const SKELETON_FRAGMENT = /* glsl */ `
   varying vec4 vTint;
   varying vec2 vSeed;
   uniform float knRag;
+  uniform float knLace;
   uniform float knVeil;
   varying float vFade;
   varying float vVeil;
@@ -299,7 +300,8 @@ const SKELETON_FRAGMENT = /* glsl */ `
       warp += 0.5 * (vec2(knNoise(q * 4.1 + vSeed * 1.3), knNoise(q * 4.1 + vSeed.yx * 1.3 + 7.1)) - 0.5);
       pw = p + warp * knRag * vRpx;
       float n = 0.6 * knNoise(q * 6.0 + vSeed.yx) + 0.4 * knNoise(q * 13.0 + vSeed * 1.7);
-      mottle = max(0.0, 1.0 + min(1.0, knRag) * (2.2 * n - 1.1));
+      // S118 (C, knots.lace): the wisps and holes' share apart from the outline's warp (1 as S107; lower a smoother body).
+      mottle = max(0.0, 1.0 + min(1.0, knRag) * knLace * (2.2 * n - 1.1));
     }
     vec4 s = vec4(lobe(pw, vB0), lobe(pw, vB1), lobe(pw, vB2), lobe(pw, vB3)) * mottle;
     float all4 = s.x + s.y + s.z + s.w;
@@ -386,6 +388,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
         cloudsOn: { value: 0 },
         viewPx: { value: new Vector2(1, 1) },
         knRag: { value: 0 },
+        knLace: { value: 1 },
         knVeil: { value: 0 },
         knGraze: { value: 0 },
         // S108: the regions' lift toward edge-on (index.ts POINTS_PLACE_GLSL), this material's own.
@@ -532,6 +535,7 @@ export function KnotsLayer({ params, runtime, knots, knotsGain, dust, context }:
       u.coreGain.value = p.coreGain ?? 0.5;
       u.coreSize.value = p.coreSize ?? 0.12;
       u.knRag.value = p.ragged ?? 0;
+      u.knLace.value = Math.max(0, p.lace ?? 1);
       u.knVeil.value = Math.min(1, Math.max(0, p.veil ?? 0));
       u.knGraze.value = Math.min(1, Math.max(0, p.edgefade ?? 0));
       u.dustStrength.value = p.dust ?? 1;

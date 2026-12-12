@@ -62,6 +62,11 @@ export function released(held: { light: number; at: number }, light: number | nu
   return light !== null && light >= DRAWN_SHARE * held.light;
 }
 
+/** S118 review: the ms left of the hold at `now` (0 once it is over): GalaxyView's clock, for a canvas that draws no frame. */
+export function holdLeft(held: { at: number }, now: number): number {
+  return Math.max(0, HOLD_MS - (now - held.at));
+}
+
 /** The count of frames running whose light is lit and steady, after a read of `light` (the last read `last`). */
 export function steadied(count: number, last: number | null, light: number | null): number {
   if (light === null || last === null || !(light > 0)) return 0;

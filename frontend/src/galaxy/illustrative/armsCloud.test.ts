@@ -68,3 +68,23 @@ describe("the arms' cloudlets and reach (S116 B)", () => {
     }
   });
 });
+
+describe("the outer disc's grey-lavender tint (S118 B)", () => {
+  it("is off at its default: no switch, an identity tint", () => {
+    const u = cloudUniforms({});
+    expect(u.illArmsOuterAt[2]).toBe(0);
+    expect(u.illArmsOuterTint).toEqual([1, 1, 1]);
+  });
+
+  it("tints toward less blue and a little more red, of unit mean, between its radii", () => {
+    const u = cloudUniforms({ outertint: 1, outertintfrom: 9, outertintto: 18 });
+    const t = u.illArmsOuterTint;
+    expect((t[0] + t[1] + t[2]) / 3).toBeCloseTo(1, 6);
+    expect(t[0]).toBeGreaterThan(t[2]);
+    expect(u.illArmsOuterAt).toEqual([9, 18, 1]);
+  });
+
+  it("keeps its full radius beyond its start", () => {
+    expect(cloudUniforms({ outertint: 0.5, outertintfrom: 12, outertintto: 5 }).illArmsOuterAt[1]).toBeGreaterThan(12);
+  });
+});

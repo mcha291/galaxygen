@@ -388,7 +388,7 @@ export const arms: IllFeature = {
       about: "The share of the sparkle kept off the dust lanes (the points are not under the lanes' veil, so a lane on an arm's crest is lost in its grain otherwise); 0 none. Illustrative (S106).",
     },
     {
-      key: "sparklebig", label: "bright sparkle share", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.2, ngc_4414: 0 },
+      key: "sparklebig", label: "bright sparkle share", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.08, ngc_4414: 0 },
       about: "The brightest share of the sparkle points drawn on the larger sprite below, so the grain has sizes; 0 every point on the small sprite (S106). Illustrative.",
     },
     {
@@ -396,7 +396,7 @@ export const arms: IllFeature = {
       about: "The bright sparkle points' sprite, pixels (S106). Illustrative.",
     },
     {
-      key: "sparklehuge", label: "brightest sparkle share", min: 0, max: 0.2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0.012 },
+      key: "sparklehuge", label: "brightest sparkle share", min: 0, max: 0.2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0 },
       about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
     },
     {
@@ -481,7 +481,7 @@ export const arms: IllFeature = {
     },
     // S117 (B): the field stars' own brightness law and a share of them on the bright sprite - stars that vary.
     { key: "sparklefieldslope", label: "field stars' slope", min: 0, max: 4, step: 0.05, unit: "", default: 0, about: "The field stars' brightness law's index (L ~ u^(-1/slope)): smaller, more bright stars among many faint; 0 the arms' sparkle slope, as before. Illustrative (S117)." },
-    { key: "sparklefieldrange", label: "field stars' range", min: 0, max: 2000, step: 1, unit: "×", default: 0, about: "The field stars' brightest against their faintest; 0 the arms' sparkle range at most 20, as before. Illustrative (S117)." },
+    { key: "sparklefieldrange", label: "field stars' range", min: 0, max: 2000, step: 1, unit: "×", default: 0, perTemplate: { milky_way: 8 }, about: "The field stars' brightest against their faintest; 0 the arms' sparkle range at most 20, as before. Illustrative (S117)." },
     { key: "sparklefieldbig", label: "field stars on the bright sprite", min: 0, max: 0.5, step: 0.001, unit: "", default: 0, about: "The brightest share of the field stars drawn on the bright sparkle's larger sprite; 0 every field star on the fine sprite, as before. Illustrative (S117)." },
     {
       key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2, ngc_4414: 3 },
@@ -536,11 +536,11 @@ export const arms: IllFeature = {
       about: "A skeleton ridge's full width at half maximum, kpc (the lesser arms 0.85 of it, the spurs 0.7). Illustrative (S106).",
     },
     {
-      key: "skelouter", label: "arms' reach", min: 4, max: 30, step: 0.5, unit: "kpc", default: 18, perTemplate: { milky_way: 13.5},
+      key: "skelouter", label: "arms' reach", min: 4, max: 30, step: 0.5, unit: "kpc", default: 18, perTemplate: { milky_way: 15.5 },
       about: "Where the skeleton's major arms end, kpc (the lesser arms a little inside): the winding's extent. Illustrative (S106).",
     },
     {
-      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.15},
+      key: "skelfade", label: "outer fade", min: 0.02, max: 0.9, step: 0.01, unit: "", default: 0.3, perTemplate: { milky_way: 0.25 },
       about: "The outer share of each arm's length (in ln R) over which it fades and breaks into flecks. Illustrative (S106).",
     },
     {
@@ -796,7 +796,7 @@ export const arms: IllFeature = {
       about: "The bar core's gaussian radius, times the drawn bar's half-length. Illustrative (S106).",
     },
     {
-      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 5 },
+      key: "baradd", label: "bar drawn in added light", min: 0, max: 60, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 2.5 },
       about: "The bar drawn as light ADDED to the disc's starlight (the bar light above multiplies the model's round inner light, so it cannot be long): a long soft body along the bar's own angle, this many times the model's starlight at the innermost ring at its centre; 0 none. Gone toward edge-on, where the model's bulge stands. Illustrative (S112).",
     },
     {
@@ -840,11 +840,11 @@ export const arms: IllFeature = {
       about: "The added bar's light from white toward cream by this share. Colour for appearance (S112).",
     },
     {
-      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 1.2 },
+      key: "baraddcore", label: "added bar's core", min: 0, max: 20, step: 0.05, unit: "×", default: 0, perTemplate: { milky_way: 10 },
       about: "A brighter white-yellow core at the added bar's centre, this many times its body's light, falling as a gaussian of the outline's radius (the size below); 0 none. Illustrative (S112).",
     },
     {
-      key: "baraddcoresize", label: "added bar's core size", min: 0.05, max: 1, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.4 },
+      key: "baraddcoresize", label: "added bar's core size", min: 0.05, max: 1, step: 0.01, unit: "", default: 0.35, perTemplate: { milky_way: 0.25 },
       about: "The added bar's core's gaussian radius, in the outline's units (1 its edge). Illustrative (S112).",
     },
     {
@@ -937,6 +937,18 @@ export const arms: IllFeature = {
     {
       key: "reachfrom", label: "reach from", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 6 },
       about: "The radius the reach (above) starts at, kpc. Illustrative (S116).",
+    },
+    {
+      key: "outertint", label: "outer disc grey-lavender", min: 0, max: 1.5, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
+      about: "The disc's starlight tinted toward a greyer lavender (less blue, a little warmer) by this share, rising smoothly from the radius below to the one after, so the outer haze and arms are not a saturated blue; 0 none. Illustrative (S118).",
+    },
+    {
+      key: "outertintfrom", label: "outer tint from", min: 0, max: 20, step: 0.1, unit: "kpc", default: 8, perTemplate: { milky_way: 7 },
+      about: "Where the outer tint (above) begins, kpc. Illustrative (S118).",
+    },
+    {
+      key: "outertintto", label: "outer tint full at", min: 1, max: 30, step: 0.1, unit: "kpc", default: 16, perTemplate: { milky_way: 14 },
+      about: "Where the outer tint (above) is full, kpc. Illustrative (S118).",
     },
   ],
   arrays: ARMS_ARRAYS,
@@ -1102,8 +1114,14 @@ export const arms: IllFeature = {
     ivec2 q = ivec2(i);
     return mix(mix(illArmsCloudHash(q), illArmsCloudHash(q + ivec2(1, 0)), u.x), mix(illArmsCloudHash(q + ivec2(0, 1)), illArmsCloudHash(q + ivec2(1, 1)), u.x), u.y);
   }
+  // S118 (B): the outer tint - illArmsOuterTint its colour at the share (unit mean); illArmsOuterAt x where it begins,
+  // y where it is full (kpc), z 1 when on.
+  uniform vec3 illArmsOuterTint;
+  uniform vec3 illArmsOuterAt;
   vec3 illArmsReachMul(vec2 rp) {
-    return illArmsReach.x > 0.0 && rp.x > illArmsReach.y ? vec3(pow(rp.x / illArmsReach.y, illArmsReach.x)) : vec3(1.0);
+    vec3 m = illArmsReach.x > 0.0 && rp.x > illArmsReach.y ? vec3(pow(rp.x / illArmsReach.y, illArmsReach.x)) : vec3(1.0);
+    if (illArmsOuterAt.z > 0.5) m *= mix(vec3(1.0), illArmsOuterTint, smoothstep(illArmsOuterAt.x, illArmsOuterAt.y, rp.x));
+    return m;
   }
   // (The cloudlets are the veil's: read once per ray where it crosses the midplane, so a puff is a crisp shape seen
   // face-on - as a light multiplier at every sub-step of the disc's thickness an oblique ray smeared it into streaks.)
@@ -1408,6 +1426,21 @@ export function cloudUniforms(p: IllParams) {
     illArmsCloudBar: [Math.min(1, Math.max(0, p.cloudbar ?? 0)), Math.max(0.1, p.cloudbarreach ?? 1.5)] as [number, number],
     illArmsCloudOut: [Math.max(0, p.cloudfray ?? 0), Math.min(1, Math.max(0, p.cloudsoft ?? 0)), Math.min(1, Math.max(0, p.cloudfall ?? 0)), Math.max(0, p.cloudout ?? 0)] as [number, number, number, number],
     illArmsReach: [Math.max(0, p.reach ?? 0), Math.max(0.5, p.reachfrom ?? 4)] as [number, number],
+    ...outerTintUniforms(p),
+  };
+}
+
+/** S118 (B): the outer disc's grey-lavender at full share (unit mean): the blue let down, the red raised a little. */
+export const OUTER_GREY: readonly [number, number, number] = [1.12, 1.0, 0.88];
+
+/** S118 (B): the outer tint's uniforms (illArmsReachMul): off (w 0) at share 0, so the default draws as before. */
+export function outerTintUniforms(p: IllParams) {
+  const share = Math.max(0, p.outertint ?? 0);
+  const from = Math.max(0, p.outertintfrom ?? 8);
+  const to = Math.max(from + 0.1, p.outertintto ?? 16);
+  return {
+    illArmsOuterTint: tint(OUTER_GREY, share),
+    illArmsOuterAt: [from, to, share > 0 ? 1 : 0] as [number, number, number],
   };
 }
 
