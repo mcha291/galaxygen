@@ -12,9 +12,9 @@ import { DataTexture, type Group, LinearFilter, RGBAFormat, UnsignedByteType } f
 import { FluxPoints, type PointDust } from "../FluxPoints";
 import type { SpritePsf } from "../psf";
 import { shapeOf } from "./arms";
-import { haloProfile, haloSteps, sparkleFlux, sparkleTiers, tealTint, tierIndices, topTier } from "./armsSparkle";
+import { haloProfile, haloSteps, spacedTop, sparkleFlux, sparkleTiers, tealTint, tierIndices, topTier, unlifted } from "./armsSparkle";
 import { grazeWeight } from "./base";
-import { ILL_MAP, type IllLayerProps } from "./feature";
+import { ILL_AFTER_BLOOM, ILL_MAP, type IllLayerProps } from "./feature";
 import { illFieldDrawn, objectToken, requestSparkle, setSparkleDrawnFor, sparkleHeld } from "./illMapClient";
 import { illChannelCurrent } from "./index";
 import { grazePair } from "./sky";
@@ -31,18 +31,21 @@ const SPARKLE_LAV: readonly [number, number, number] = [0.97, 0.95, 1.12];
 
 /** S120 (A): the standout stars' sprites, by (size, glow): white, alpha the halo profile, the core's sigma 0.6 px. */
 const haloSprites = new Map<string, SpritePsf>();
-function haloSprite(size: number, halo: number): SpritePsf {
-  const key = `${size.toFixed(2)}:${halo.toFixed(3)}`;
+// S120 (second pass): `coreShare` above 0 sets the core's sigma as that share of the half side and the glow's width
+// to 1.6 times it (a tight glow that scales with the step's sprite); 0 the first pass's fixed 0.6 px core.
+function haloSprite(size: number, halo: number, coreShare = 0): SpritePsf {
+  const key = `${size.toFixed(2)}:${halo.toFixed(3)}:${coreShare.toFixed(3)}`;
   let psf = haloSprites.get(key);
   if (psf) return psf;
   const n = 64;
   const data = new Uint8Array(n * n * 4);
-  const core = Math.min(0.3, 0.6 / Math.max(0.5, size / 2));
+  const core = coreShare > 0 ? coreShare : Math.min(0.3, 0.6 / Math.max(0.5, size / 2));
+  const wing = coreShare > 0 ? 1.6 * coreShare : HALO_WING;
   let sum = 0;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
       const r = Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2);
-      const a = Math.round(255 * haloProfile(r, halo, core, HALO_WING));
+      const a = Math.round(255 * haloProfile(r, halo, core, wing));
       const p = 4 * (y * n + x);
       data[p] = 255;
       data[p + 1] = 255;
@@ -124,7 +127,17 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
       g = Math.round(g * 64) / 64;
     }
     if (g !== graze) setGraze(g);
-    if (group.current) group.current.visible = showNow() && g > 0;
+    if (group.current) {
+      group.current.visible = showNow() && g > 0;
+      // S120 (A, second pass, arms.sparklehugeafter): the glowing stars' objects on the after-bloom bit (afterBloom.ts),
+      // every other tier's on layer 0 as before; set each frame (a few objects) so a newly mounted points object follows.
+      for (const child of group.current.children) {
+        const after = !!child.userData?.illAfterBloom;
+        child.traverse((o) => {
+          if (after ? !o.layers.isEnabled(ILL_AFTER_BLOOM) || o.layers.isEnabled(0) : !o.layers.isEnabled(0)) o.layers.set(after ? ILL_AFTER_BLOOM : 0);
+        });
+      }
+    }
   });
   useLayoutEffect(() => {
     setSparkleDrawnFor(owner, shownFor === null ? null : () => (showNow() ? shownFor : null));
@@ -172,6 +185,9 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
   const hugeShare = Math.min(0.5, Math.max(0, params.sparklehuge ?? 0));
   const hugeGain = Math.max(0, params.sparklehugegain ?? 1);
   const tealSize = (params.sparkletealsize ?? 400) / 1000;
+  const hugeSpace = Math.max(0, params.sparklehugespace ?? 0);
+  const bunchBright = Math.max(0, params.sparklebunchbright ?? 0);
+  const bunchPc = params.sparklebunchsize ?? 400;
   const tiers = useMemo(() => {
     if (!points || !flux) return null;
     // S110 (A2): the field stars (the buffers' last `field` points) always on the fine sprite, and not counted in the
@@ -187,7 +203,10 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
       for (let i = 0; i < nField; i++) if (ft[i]) t[at + i] = 1;
     }
     // S115 (A): the very brightest share of the arms' points a third tier (white, its own sprite, gain and cap).
-    topTier(t, points.weight, points.weight.length - nField, hugeShare);
+    // S120 (A, second pass, arms.sparklehugespace): chosen by the brightness before the bunches' lift and spread.
+    const nArms = points.weight.length - nField;
+    if (hugeSpace > 0) spacedTop(t, unlifted(points.weight, points.positions, nArms, bunchBright, bunchPc), nArms, hugeShare, points.positions, hugeSpace);
+    else topTier(t, points.weight, nArms, hugeShare);
     return [0, 1, 2].map((tier) => {
       const idx = tierIndices(t, tier);
       if (idx.length === 0) return null;
@@ -214,12 +233,14 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
       if (teal > 0) tealTint(f, pos, teal, tealSize, context.frame?.header.illReroll ?? 0);
       return { positions: pos, flux: f };
     });
-  }, [points, flux, bigShare, fieldBig, hugeShare, hugeGain, lav, blue, cyan, teal, tealSize]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
+  }, [points, flux, bigShare, fieldBig, hugeShare, hugeGain, lav, blue, cyan, teal, tealSize, hugeSpace, bunchBright, bunchPc]); // eslint-disable-line react-hooks/exhaustive-deps -- the points are the frame's
   // S120 (A, arms.sparklehugehalo): the brightest tier split into brightness steps, each its own sprite (made once).
   const halo = Math.min(1, Math.max(0, params.sparklehugehalo ?? 0));
   const haloStepCount = Math.max(1, Math.round(params.sparklehugesteps ?? 3));
   const haloGrow = Math.min(1, Math.max(0.1, params.sparklehugegrow ?? 0.5));
   const hugeSize = params.sparklehugesize ?? 4;
+  const hugeCore = Math.min(0.5, Math.max(0, params.sparklehugecore ?? 0));
+  const hugeAfter = (params.sparklehugeafter ?? 0) >= 0.5;
   const haloDrawn = useMemo(() => {
     const huge = tiers?.[2] as { positions: Float32Array; flux: Float32Array; weight?: Float32Array } | null | undefined;
     if (!(halo > 0) || !huge?.weight) return null;
@@ -227,26 +248,27 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
     haloSteps(Uint32Array.from(huge.weight.keys()), huge.weight, haloStepCount).forEach((idx, s) => {
       if (idx.length === 0) return;
       const size = hugeSize * (haloStepCount > 1 ? haloGrow + ((1 - haloGrow) * s) / (haloStepCount - 1) : 1);
-      out.push({ positions: pick(huge.positions, idx, 3), flux: pick(huge.flux, idx, 3), size, psf: haloSprite(size, halo) });
+      out.push({ positions: pick(huge.positions, idx, 3), flux: pick(huge.flux, idx, 3), size, psf: haloSprite(size, halo, hugeCore) });
     });
     return out;
-  }, [tiers, halo, haloStepCount, haloGrow, hugeSize]);
+  }, [tiers, halo, haloStepCount, haloGrow, hugeSize, hugeCore]);
   if (!tiers) return null;
   const sizes =[params.sparklesize ?? 1.5, params.sparklebigsize ?? 3, params.sparklehugesize ?? 4];
   const caps = [params.sparklecap ?? 0, params.sparklecap ?? 0, (params.sparklehugecap ?? 0) > 0 ? (params.sparklehugecap as number) : (params.sparklecap ?? 0)];
   // S120 (A, arms.sparklehugehalo): the brightest tier as standout stars - each brightness step on its own sprite of a
   // sharp core and a soft glow, the brighter steps larger (haloSteps); 0 the tier as S115 drew it.
-  const drawn: ({ positions: Float32Array; flux: Float32Array; size: number; cap: number; psf: SpritePsf | null } | null)[] = tiers.map((t, i) =>
+  const drawn: ({ positions: Float32Array; flux: Float32Array; size: number; cap: number; psf: SpritePsf | null; after?: boolean } | null)[] = tiers.map((t, i) =>
     t ? { positions: t.positions, flux: t.flux, size: sizes[i], cap: caps[i], psf: null } : null,
   );
   if (haloDrawn) {
     drawn[2] = null;
-    for (const d of haloDrawn) drawn.push({ ...d, cap: caps[2] });
+    for (const d of haloDrawn) drawn.push({ ...d, cap: caps[2], after: hugeAfter });
   }
   return (
     <group ref={group} visible={showNow() && graze > 0}>
       {drawn.map((t, i) =>
         t ? (
+          <group key={i} userData={t.after ? { illAfterBloom: true } : undefined}>
           <FluxPoints
             key={i}
             positions={t.positions}
@@ -258,6 +280,7 @@ export default function ArmsSparkle({ params, runtime, context, knotsGain, dust 
             dust={(dust as PointDust | null) ?? null}
             ill={grazed as never}
           />
+          </group>
         ) : null,
       )}
     </group>

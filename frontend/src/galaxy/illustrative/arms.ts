@@ -424,6 +424,18 @@ export const arms: IllFeature = {
       about: "With the glow on, the faintest step's sprite as this share of the tier's size (the steps between evenly); 1 one size. Illustrative (S120).",
     },
     {
+      key: "sparklehugecore", label: "brightest sparkle core", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0 },
+      about: "With the glow on, the core's gaussian sigma as this share of the sprite's half side, so the core grows with the step's sprite; 0 a fixed 0.6 px. Illustrative (S120, second pass).",
+    },
+    {
+      key: "sparklehugeafter", label: "brightest sparkle unbloomed", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0 },
+      about: "1: the glowing stars drawn after the bloom (afterBloom.ts), so the bloom does not spread a bright core into a wide faint skirt - the glow is the sprite's alone; 0 drawn with the rest. Illustrative (S120, second pass).",
+    },
+    {
+      key: "sparklehugespace", label: "brightest sparkle spacing", min: 0, max: 1, step: 0.005, unit: "kpc", default: 0, perTemplate: { milky_way: 0 },
+      about: "Above 0 the brightest tier chosen by the brightness before the bunches' lift and spread: no two within this distance in the plane, so the large stars run along the arms rather than knot in the bunches; 0 the brightest as drawn (S115). Illustrative (S120, second pass).",
+    },
+    {
       key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40, ngc_4414: 0 },
       about: "The brightest a sparkle point may be drawn (its largest channel, in the frame's linear light before the bloom): up close the grain's points grow bright as 1 / distance^2 and the bloom spreads the brightest into soft round discs; capped they stay crisp points. 0 no cap (S108). Illustrative.",
     },
