@@ -528,8 +528,27 @@ export function patched(source: string, patches: readonly Patch[], glsl: string 
 
 /** The illustrative march fragment: fieldFragment()'s text with the march's patches. */
 export const illustrativeFragment = (fieldFragment: string): string => patched(fieldFragment, MARCH_PATCHES);
-/** The illustrative points' vertex shader: FluxPoints' with the points' patches. */
-export const illustrativePointsVertex = (vertex: string): string => patched(vertex, POINTS_PATCHES);
+/**
+ * S120 (lane D, the cold link time): FluxPoints' main calls dustTo in three branches, and the D3D compiler inlines a
+ * function at every call site - three copies of the 48-step dust loop with the layer's illDustAv inside each (142 s of
+ * link cold, 14 s with illDustAv stubbed). Under the illustrative look the column is computed ONCE, at the top of the
+ * lit branch (where the first of the three is always taken while the dust is on: no extra work), and the three
+ * branches read it - the same value, the same light, one copy of the loop.
+ */
+export const DUST_ONCE_ANCHOR = "      // The area of sky one pixel covers at the point, pc² (flux.ts pixelArea), and the sprite's unit sum.";
+export const DUST_ONCE_CALL = "light *= exp(-dustTo(position));";
+export function dustOnce(vertex: string): string {
+  if (occurrences(vertex, DUST_ONCE_ANCHOR) !== 1) throw new Error("illustrative points: the dust-once anchor has moved");
+  const calls = occurrences(vertex, DUST_ONCE_CALL);
+  if (calls !== 3) throw new Error(`illustrative points: dustTo called ${calls} times in main, not 3`);
+  return vertex
+    .replace(DUST_ONCE_ANCHOR, () => `      vec3 illDustTau = dustOn > 0.5 ? dustTo(position) : vec3(0.0);\n${DUST_ONCE_ANCHOR}`)
+    .split(DUST_ONCE_CALL)
+    .join("light *= exp(-illDustTau);");
+}
+
+/** The illustrative points' vertex shader: FluxPoints' with the points' patches (and its dust column once, S120). */
+export const illustrativePointsVertex = (vertex: string): string => dustOnce(patched(vertex, POINTS_PATCHES));
 
 /**
  * The layer's live state (one per Galaxy view under the illustrative look): the composed GLSL, the uniform objects every
