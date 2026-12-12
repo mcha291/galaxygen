@@ -400,16 +400,28 @@ export const arms: IllFeature = {
       about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
     },
     {
-      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 12, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 2.2 },
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 2.2 },
       about: "The brightest tier's sprite, pixels. Illustrative (S115).",
     },
     {
-      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 100, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 5 },
+      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 2000, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 5 },
       about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
     },
     {
       key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 20 },
       about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
+    },
+    {
+      key: "sparklehugehalo", label: "brightest sparkle glow", min: 0, max: 1, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0 },
+      about: "Above 0 the brightest tier is drawn as standout stars: a sharp white core with a soft white glow round it (this share of the centre's light at the glow's own width), on sprites that grow with the star's light (the steps below); 0 the tier's plain sprite, as since S115. Illustrative (S120).",
+    },
+    {
+      key: "sparklehugesteps", label: "brightest sparkle steps", min: 1, max: 5, step: 1, unit: "", default: 3,
+      about: "With the glow on, the brightest tier split by brightness into this many sizes - each step half as many stars as the one below, on a larger sprite - up to the tier's size above. Illustrative (S120).",
+    },
+    {
+      key: "sparklehugegrow", label: "brightest sparkle smallest", min: 0.1, max: 1, step: 0.01, unit: "×", default: 0.5,
+      about: "With the glow on, the faintest step's sprite as this share of the tier's size (the steps between evenly); 1 one size. Illustrative (S120).",
     },
     {
       key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40, ngc_4414: 0 },
