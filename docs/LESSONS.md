@@ -2738,3 +2738,25 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   Way's full frame, smooth at S117, shows a soft darker arc and a lighter one beyond the outermost arm since the arms
   were lengthened; three readers named it three ways ("secondary ring", "radial streaks") and none at a glance. Crop
   the outer third at every change of the arms' reach. (S118, D289; the documents' writer's reading)
+
+## From S119 (BUILD_VIII rows 167-170: three Opus lanes, two early readers, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [close] **A brief with an END works.** Two lanes stopped and said "not reached" instead of turning things up, one
+  left every default off, and the first reading found nothing to take out of the dust or to undo wholesale - against
+  S118, where four "nearer" hand-backs merged into four stands further. The cost of a failed attempt fell from a
+  session's picks to a paragraph of findings. (S119, D290, ruling 184)
+- [viewer] **A builder's own measure can agree with the goal while the picture does not.** Lane A's dust matched the
+  goal's darkness ratio (0.81 against 0.83) and a reader measured its colour as lighter and BLUER, not browner. Ask
+  for the colour of the thing itself in the frame (the pixels' RGB), not only a ratio. (S119, D290)
+- [viewer] **An offline prototype finds the kind; the viewer's own compositing can still undo it.** A tint that was
+  brown over a captured frame turned blue-grey inside the march. Carry ONE prototype candidate into the viewer early
+  and compare the two images before building the rest. (S119, D290, ruling 182)
+- [viewer] **Two features that read one map are one feature for the purpose of tuning.** The dust's width moved the
+  pink and the stars along every arm (and explains S118's pink re-placing itself at every dust round). Before tuning
+  a map key, list who reads the map. (S119, D290)
+- [close] **The lead's first pick overshot again.** Too few stars became salt: between a reading that says "too
+  little" and the pick, the step should be HALF of what the variants make look right on a sheet - a sheet of small
+  tiles flatters brightness and density. (S119, D290)
+- [infra] **A background capture that hangs leaves a builder waiting for a notification that never comes.** Lane A
+  lost 80 minutes (a rebuild while the fast capture tool was loading: its chunks 404). The lead's hourly check must
+  look at each agent's last file time, not only at whether it is "running". (S119, D290)
