@@ -99,7 +99,7 @@ export const brights: IllFeature = {
   label: "bright stars",
   about: "A sprinkle of single sharp bright white stars along the arms, drawn after the bloom so each stays a point.",
   controls: [
-    { key: "count", label: "bright stars", min: 0, max: 6000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 500, ngc_4414: 0 }, about: "How many single sharp bright stars lie along the arm skeleton; 0 none. Display-only, of the viewer's own (S113). Illustrative." },
+    { key: "count", label: "bright stars", min: 0, max: 6000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 0, ngc_4414: 0 }, about: "How many single sharp bright stars lie along the arm skeleton; 0 none. Display-only, of the viewer's own (S113). Illustrative." },
     { key: "gain", label: "bright star brightness", min: 1e4, max: 1e10, step: 0.01, log: true, unit: "L☉", default: 5e7, perTemplate: { milky_way: 2e5 }, about: "The faintest bright star's light, L☉ over the white point (with the exposure). (S113) Illustrative." },
     { key: "range", label: "bright star range", min: 1, max: 1000, step: 0.01, log: true, unit: "×", default: 30, perTemplate: { milky_way: 1000 }, about: "The brightest over the faintest. (S113) Illustrative." },
     { key: "slope", label: "bright star slope", min: 0.3, max: 4, step: 0.05, unit: "", default: 1.2, perTemplate: { milky_way: 0.6 }, about: "The brightness law's index: smaller, more bright ones. (S113) Illustrative." },
