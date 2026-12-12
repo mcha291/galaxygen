@@ -2117,3 +2117,93 @@ the frame; the outer arms stay bright to their ends; the pink is fewer and, clos
 **NGC 4414** is S116's picture with warm brown bands in place of near-black ones: the colour of its dust is nearer the
 photograph's; its fine web of dust lanes is still missing, its bright points are a quarter of the photograph's, its
 rim is crisp where the photograph's fades, and it is redder inside.
+
+# Part S118 — the Milky Way's longer arms and dust on every arc, NGC 4414's inner whorl; most of the new drawing taken back (D289)
+
+## 81. What S118 changed in the frames
+
+BUILD_VIII rows 162 to 166 (D289), viewer-only (model hash 5a862a70..., no model byte moved; the two physical frames
+byte for byte). Four lanes were merged and the first independent reading called four of six stands FURTHER from the
+goals than S117's close; two rounds of the lead's picks, each read again, took most of the new drawing's strength back
+out. What is left in the frames: **the Milky Way's** arms carried further out and fading by turns at their ends (the
+left rim's stray glows gone); dust on every arc, of S117's kind; a small brighter core to the bar; 500 bright stars
+on the ribbons and thinly over the disc; the outer disc a little greyer; the edge-on disc inside its frame. **NGC
+4414's** fine warm whorl of dust round the nucleus; its sparks placed with every member off the dust; a faint glow past
+the rim. On sliders at low strength or off: the dust's tatter, the outer grey tint, the bright stars' glints, NGC
+4414's grouped knots, its halo. The four frames of the closing head 47fc96e8 are committed as plain pictures in
+`docs/pictures/s118/` (sha256 in D289).
+
+## 82. The yardstick on S118's frames
+
+`tools/goal_metrics.py --table` re-run by the documents' writer on the final head's full frames (`s118/m3/`, the same
+head as the gates' capture) and on the baseline's capture of S117's close (`s118/base/`, the bytes of
+`docs/pictures/s117/`): the Milky Way with `--axis-ratio 1`, NGC 4414 at the tool's own geometry. The lead's run
+without `--axis-ratio` gives the Milky Way's final frame 1.776 for the arm contrast and −0.986 for the outer colour
+(S117 1.708 and −0.961): the tool's arguments, not a difference in the frame. The S117 row here is the baseline's
+capture of S117's closing head 8bf022a0; Part S117's row was 533ceeea, one pick earlier.
+
+| picture | D(B−R) (in / out) | A₁ | A₂ | A₃ | A₄ | m | arm / inter-arm | dark | slope | points in | q | a (px) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GOAL `milky_way` | −0.354 (−0.459 / −0.813) | 0.052 | 0.194 | 0.059 | 0.107 | 2 | 1.83 | 0.0066 | −1.99 | 518 | 1 (set) | 2006 |
+| illustrative, S117 final (base capture) | −0.486 (−0.492 / −0.978) | 0.046 | 0.054 | 0.060 | 0.155 | 4 | 1.72 | 0.0335 | −2.59 | 505 | 1 (set) | 356 |
+| **illustrative, S118 final (47fc96e8)** | −0.400 (−0.595 / −0.995) | 0.044 | 0.048 | 0.059 | 0.159 | 4 | 1.77 | 0.0314 | −2.57 | 429 | 1 (set) | 377 |
+| GOAL `ngc_4414` (the tool's geometry) | −0.274 (+0.508 / +0.234) | 0.099 | 0.068 | 0.055 | 0.068 | 1 | 2.72 | 0.157 | −2.09 | 97 | 0.512 | 664 |
+| illustrative, S117 final (base capture) | −0.516 (+0.736 / +0.220) | 0.085 | 0.104 | 0.069 | 0.039 | 2 | 2.71 | 0.234 | −2.53 | 22 | 0.558 | 396 |
+| **illustrative, S118 final (47fc96e8)** | −0.605 (+0.795 / +0.189) | 0.083 | 0.107 | 0.071 | 0.041 | 2 | 2.76 | 0.240 | −2.48 | 30 | 0.557 | 406 |
+
+On the way (the lead's sheet, without `--axis-ratio`): the first merge d55ff171 gave the Milky Way 1.796 and −0.956,
+NGC 4414 2.959 and +0.079 (its halo); the first picks 1.814 and −0.954, NGC 4414 2.790 and +0.184.
+
+**The Milky Way.** Nearer than S117 on the colour step (−0.400 against −0.486) and a little on the arm contrast (1.77
+against the goal's 1.83) and the dark fraction (0.0314, 4.8 times the goal's). Further on both colours (bluer: −0.595
+inside, −0.995 outside against −0.459 and −0.813), on A₂ (0.048 against 0.194) and on the bright points (429 against
+518; S117 505). The disc's radius by the tool grew from 356 to 377 px: the longer arms. The outer grey tint had moved
+the outer colour toward the goal's at full strength while two readers called the picture greyer: the number and the
+eye disagree, and the eye was followed (ruling 168).
+
+**NGC 4414.** About S117's: the arm contrast 2.76 (2.72; S117 2.71), the outer colour +0.189 (+0.234; S117 +0.220, the
+faint halo's cost), the points 30 against 97 (S117 22). Further on the inner colour (+0.795 against +0.508) and the
+dark fraction (0.240 against 0.157).
+
+## 83. The writer's reading (the fourth pair of eyes, on the final frames)
+
+The writer read the final head's six illustrative look frames (both physical ones the baseline's sha256) at full size
+beside the baseline's and beside the goals, with crops at about 2x: the Milky Way's full frame at its lower left and
+right, its close stand's top left, NGC 4414's close stand round the nucleus. Places are in pixels of the 1024-px
+frames. Three readers had read this session's heads before; the third read this same head. The arms MOVED this session
+(longer, and everything on them re-placed), so the Milky Way is read as a picture beside the goal and beside the
+baseline's quality, not place by place.
+
+- **The Milky Way's full frame: nearer.** The arms run further and each outermost arc tapers into a thin wisp; the
+  baseline's lone glow and dot spray at the left rim are gone (answered from Part S117); the bar's core a little
+  brighter and more compact. Against it: the disc a little greyer and flatter; the bright stars soft pale-blue (and a
+  few yellow) discs; the dust a little fainter than S117's at this range; the outer haze at the lower left (x 150 to
+  330, y 560 to 860) BANDED - a soft darker arc and a lighter one beyond the outermost arm, where S117's haze falls
+  smoothly (on a crop); the pink as even beads on the left inner arm and in a short straight row of four or five dots
+  on the right arc (about x 812, y 345 to 385).
+- **The Milky Way's close stand: the same.** The bottom arc fuller and running further right; dust on every arc, but
+  S117's kind - smooth brown strokes on the spine, a little thinner and broken - not the goal's ragged threads; the
+  outer right arc (x 650 to 1000, y 250 to 560) barer than S117's; S117's large pink blot on the third arc gone (dots
+  now), a ragged pink cluster at the top kept; soft blue discs and one yellow one (about (620, 255)); a little greyer.
+  The hard curved pale seam at the top left (x 0 to 165, y 95 to 110) is S117's, unchanged.
+- **The Milky Way edge-on: the same.** Inside its frame (the first merge had run it off the right edge: answered); the
+  specks in the dark band a little sparser.
+- **NGC 4414's full frame: the same.** The whorl's finer arcs round the nucleus; a few more same-size white points over
+  the dark bands than S117's; the glow past the rim mild, without grain (answered).
+- **NGC 4414's close stand: slightly nearer.** Warmer, finer brown mottling round the nucleus; on a 2.5x crop a few of
+  the whorl's arcs are hard thin dark hairlines with sharp ends (x 560 to 760, y 690 to 1000) - pen scratches more
+  than dust. The sky clean (answered).
+- **NGC 4414 edge-on: the same.**
+- No flake or blown-out blob in any frame; the one hard edge is the Milky Way close stand's pale seam, which S117's
+  frame had too.
+
+## 84. The distance, plainly
+
+**The Milky Way** has the goal's composition (four arms winding once round a lit disc, a cream bar), and now its
+arms reach further and end the way the goal's do. What keeps it from the goal is no longer where things are but what
+they are: the goal's arms are broad bright blue-white ribbons standing off a smooth lavender disc, with ragged
+red-brown threads of dust and frequent ragged pink blots woven through them; ours are narrower and fainter on a
+slightly greyer disc, their dust smooth brown strokes, their pink small dots, their brightest stars soft blue discs.
+**NGC 4414** is S117's picture with a finer warm whorl round its nucleus: broad dark-brown bands over a blotchy
+pale-gold field where the photograph has an even warm grey disc under a fine dust web; its knots single white points
+where the photograph's are blue-white patches with stars in them; redder inside.
