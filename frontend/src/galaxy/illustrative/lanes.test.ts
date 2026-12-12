@@ -8,7 +8,7 @@ import { fieldFragment } from "../FieldVolume";
 import { ILL_MAP, type IllFrame } from "./feature";
 import { features, illArrays, illContextFor, illDefaults, illEffective, illGlsl, illMapPlanes, illStale, illUniformValues, illustrativeFragment, paramsOf } from "./index";
 import { currentSkeleton, skeletonKey } from "./armsSkeleton";
-import { lanes, shapeOf, smudgeUniform } from "./lanes";
+import { lanes, shapeOf, smudge2Uniform, smudgeUniform } from "./lanes";
 import { LANE_ARRAYS, LANE_MAP, SHAPE_KEYS, type LaneGeometry, type LaneShape, type Piece, barAngle, barRidges, buildLaneMap, chainRidge, geometryOf, laneLateral, pieceLength, piecePoint, shapeAt } from "./lanesMap";
 
 const DEG = Math.PI / 180;
@@ -439,6 +439,31 @@ describe("the lanes' smudge (S119, A)", () => {
     expect(g).toContain("float u = clamp(0.5 + illLanesSmudge.w * (n - 0.5), 0.0, 1.0);");
     expect(g.indexOf("vec3 illLanesVeil(vec2 rp) {")).toBeLessThan(g.indexOf("if (illLanesSmudge.x > 0.0) {"));
     expect(g.indexOf("if (illLanesSmudge.x > 0.0) {")).toBeLessThan(g.indexOf("vec3 law ="));
+  });
+});
+
+describe("the smudge's filter law and width taps (S120, B)", () => {
+  const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
+  it("are uniforms, no keys of the map's; NGC 4414 keeps both off", () => {
+    for (const k of ["smudgeLaw", "smudgeWidth"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
+    expect(smudge2Uniform(on("ngc_4414"))).toEqual([0, 0, 0, 0]);
+    const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
+    expect(mw.illLanesSmudge2).toEqual(smudge2Uniform(on("milky_way")));
+  });
+
+  it("clamps the law to 0-1 and reads the width in kpc", () => {
+    expect(smudge2Uniform({ smudgeLaw: 3, smudgeWidth: -5 })).toEqual([1, 0, 0, 0]);
+    expect(smudge2Uniform({ smudgeLaw: 0.5, smudgeWidth: 60 })).toEqual([0.5, 0.06, 0, 0]);
+  });
+
+  it("filters only inside the smudge, and widens only the veil's read (the dust's layer and the paint keep the stroke)", () => {
+    const g = lanes.glsl ?? "";
+    expect(g).toContain("uniform vec4 illLanesSmudge2;");
+    const veil = g.slice(g.indexOf("vec3 illLanesVeil(vec2 rp) {"), g.indexOf("vec3 illLanesGlow(vec2 rp) {"));
+    expect(veil).toContain("if (illLanesSmudge2.y > 0.0) {");
+    expect(veil).toContain("sh = illLanesShapeOf(rp, s);");
+    expect(veil).toContain("pow(max(mix(vec3(0.45), vec3(1.0, 0.4, 0.15), illLanesSmudge.y), vec3(0.02)), vec3(a))");
+    expect(g.slice(g.indexOf("float illLanesAv(vec2 rp) {"), g.indexOf("vec3 illLanesVeil(vec2 rp) {"))).not.toContain("illLanesSmudge2");
   });
 });
 
