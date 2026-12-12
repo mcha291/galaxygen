@@ -254,7 +254,8 @@ describe("the regions on the skeleton (S106, K: knots.ts place = 1, knotsPlace.t
     }
     // (S117 B: total 600 -> 400 and bunches of 3.5 - the bar ends' complexes, whose inner members are these, are as many
     // as before among fewer regions: 10 of 476, so 2.5 %, not 2 %.)
-    // (S119 B: total 400 -> 300 - the same bar-end complexes among fewer regions: 9 of 331, so 3 %.)
+    // (S119: the Milky Way's total 550 -> 300 (lane B) -> 500 (the lead's picks); the bound was widened to 3 % at 300, when
+    // the same bar-end complexes sat among fewer regions - 9 of 331 - and holds at 500.)
     expect(inside).toBeLessThan(0.03 * nebulae.length);
     // (S107: the Milky Way's regions scattered 0.4 widths across, not 0.15: still mostly on the inner side.)
     expect(inner / nebulae.length).toBeGreaterThan(0.65);
