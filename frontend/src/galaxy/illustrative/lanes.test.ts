@@ -418,7 +418,7 @@ describe("the lanes' tatter (S118, A)", () => {
 describe("the lanes' smudge (S119, A)", () => {
   const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
   it("is a uniform, no key of the map's; NGC 4414 keeps the veil and S118's tatter contrast", () => {
-    for (const k of ["smudge", "smudgeWarm", "tatterContrast"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
+    for (const k of ["smudge", "smudgeWarm", "smudgeSpread", "tatterContrast"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
     const ngc = smudgeUniform(on("ngc_4414"));
     expect(ngc[0]).toBe(0);
     expect(ngc[3]).toBe(3);
@@ -428,8 +428,8 @@ describe("the lanes' smudge (S119, A)", () => {
   });
 
   it("clamps its values and reads the warmth from grey to brown", () => {
-    expect(smudgeUniform({ smudge: 2, smudgeWarm: -1, tatterContrast: 0.1 })).toEqual([1, 0, 0, 0.5]);
-    expect(smudgeUniform({ smudge: 0.5, smudgeWarm: 1, tatterContrast: 1.2 })).toEqual([0.5, 1, 0, 1.2]);
+    expect(smudgeUniform({ smudge: 2, smudgeWarm: -1, smudgeSpread: 0, tatterContrast: 0.1 })).toEqual([1, 0, 0.2, 0.5]);
+    expect(smudgeUniform({ smudge: 0.5, smudgeWarm: 1, smudgeSpread: 3, tatterContrast: 1.2 })).toEqual([0.5, 1, 3, 1.2]);
   });
 
   it("replaces the veil's law in the GLSL only when on, and stretches the tatter's noise by its contrast", () => {

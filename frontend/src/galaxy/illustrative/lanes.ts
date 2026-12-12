@@ -171,6 +171,7 @@ const CONTROLS: readonly IllControl[] = [
   // nearly passed, so a smudge over the blue cloud reads brown with the cloud showing through - not a dark stroke.
   { key: "smudge", label: "smudge", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "The ink drawn as a translucent smudge: its opacity where a lane is full (fading softly with the lane's own shape to its margins); the smudge passes the red and takes the green and blue by the warmth below, so it reads brown over the blue cloud, the cloud and its stars showing through; 0 the veil above. Colour for appearance (S119)." },
   { key: "smudgeWarm", label: "smudge: warmth", min: 0, max: 1, step: 0.01, unit: "", default: 1, about: "The smudge's tint from grey (0: all channels taken alike) to a warm brown (1: at full opacity the red passed whole, the green to 0.4, the blue to 0.15). Colour for appearance (S119)." },
+  { key: "smudgeSpread", label: "smudge: spread", min: 0.2, max: 8, step: 0.1, unit: "", default: 1.6, about: "How fast the smudge's opacity rises with the lane's shape (1 - exp(-spread shape), 1 where a strand is full): 1.6 a soft stroke with a darker heart; higher the smudge spread wider and flatter over the stroke's faint margins (the lanes' line does not move). Colour for appearance (S119)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -317,11 +318,12 @@ const MAX = LANE_MAP.shapeMax.toFixed(1);
 
 /**
  * S119 (A): the smudge's uniform - x its opacity (0 off), y its warmth (the passes at full opacity y times (1, 0.4, 0.15):
- * 0 grey, every channel taken alike), z unused, w the tatter's contrast (3 as S118 drew it).
+ * 0 grey, every channel taken alike), z its spread (the opacity's rise with the strand's shape), w the tatter's contrast
+ * (3 as S118 drew it).
  */
 export function smudgeUniform(p: IllParams): [number, number, number, number] {
   const warm = Math.min(1, Math.max(0, p.smudgeWarm ?? DEFAULTS.smudgeWarm));
-  return [Math.min(1, Math.max(0, p.smudge ?? DEFAULTS.smudge)), warm, 0, Math.max(0.5, p.tatterContrast ?? DEFAULTS.tatterContrast)];
+  return [Math.min(1, Math.max(0, p.smudge ?? DEFAULTS.smudge)), warm, Math.max(0.2, p.smudgeSpread ?? DEFAULTS.smudgeSpread), Math.max(0.5, p.tatterContrast ?? DEFAULTS.tatterContrast)];
 }
 
 export const lanes: IllFeature = {
@@ -343,7 +345,8 @@ export const lanes: IllFeature = {
   uniform vec2 illLanesFollowDisc;
   uniform vec4 illLanesTatter;
   uniform vec2 illLanesTatter2;
-  // S119 (A): x the smudge's opacity (0 off), y its warmth (the passes at full opacity y (1, 0.4, 0.15)), w the tatter's contrast.
+  // S119 (A): x the smudge's opacity (0 off), y its warmth (the passes at full opacity y (1, 0.4, 0.15)), z its spread, w the
+  // tatter's contrast.
   uniform vec4 illLanesSmudge;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
@@ -447,13 +450,13 @@ export const lanes: IllFeature = {
   // The ink: the grains' own depth per magnitude in each channel, its spread about the middle channel's times the
   // redness (0 grey, 1 the grains' own).
   vec3 illLanesVeil(vec2 rp) {
-    // S119 (A): the smudge - a translucent tint over the light: opacity x where a strand is full (1 - exp(-1.6 shape),
-    // over 0.8, so a crossing or a swell of the tatter is a darker heart, a margin a faint wash), the red passed and the
+    // S119 (A): the smudge - a translucent tint over the light: opacity x where a strand is full (1 - exp(-z shape), over
+    // its value at 1, so a crossing or a swell of the tatter is a darker heart; a higher z spreads it toward the margins), the red passed and the
     // green and blue taken to their passes: brown over the blue cloud, never black (at most 0.95 opaque).
     if (illLanesSmudge.x > 0.0) {
       float sh = illLanesShape(rp);
       if (sh <= 0.0) return vec3(1.0);
-      float a = min(0.95, illLanesSmudge.x * (1.0 - exp(-1.6 * sh)) / 0.8);
+      float a = min(0.95, illLanesSmudge.x * (1.0 - exp(-illLanesSmudge.z * sh)) / (1.0 - exp(-illLanesSmudge.z)));
       return vec3(1.0) - a * (vec3(1.0) - illLanesSmudge.y * vec3(1.0, 0.4, 0.15));
     }
     float av = illLanesDepth * illLanesInk * illLanesShape(rp);
