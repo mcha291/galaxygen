@@ -408,6 +408,17 @@ describe("the complexes and ragged regions (S107, MW2)", () => {
     expect(Math.abs(blobs[0][0])).toBeGreaterThan(5 * Math.abs(blobs[0][1]));
   });
 
+  it("turns a region's core toward its own pink by corePink (S119 B: a brighter heart of the same hue, no white ball)", () => {
+    const regions = [{ id: 3, kind: 0, x: 5, y: 0, tx: 0, ty: 1, radius: 40, light: 1 }] as unknown as Parameters<typeof skeletonAttributes>[0];
+    const p = { pink: 1, magenta: 0.1, coreShare: 1, coreBlue: 0 };
+    const white = skeletonAttributes(regions, p, 1);
+    const pink = skeletonAttributes(regions, { ...p, corePink: 1 }, 1);
+    // 0 leaves the white core as before; 1 gives the core the lobe's own colour.
+    expect(Array.from(white.core)).toEqual([1, 1, 1]);
+    for (let ch = 0; ch < 3; ch++) expect(pink.core[ch]).toBeCloseTo(pink.light[ch], 6);
+    expect(pink.core[0]).toBeGreaterThan(pink.core[1]);
+  });
+
   it("draws a spur's regions onto its crest", () => {
     const spurs = sk.arms.map((a, k) => (a.kind === "spur" ? k : -1)).filter((k) => k >= 0);
     const offCrest = (crest: number) => {

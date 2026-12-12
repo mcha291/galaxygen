@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { brights, placeBrights } from "./brights";
+import { brights, placeBrights, whiten } from "./brights";
 import { illDefaults } from "./index";
 import { buildSkeleton } from "./skeleton";
 
@@ -47,5 +47,17 @@ describe("the bright stars on the arms (S113, lane D)", () => {
     // The lean raises the draws: the mean weight not lower.
     const mean = (w: Float32Array) => w.reduce((a, b) => a + b, 0) / Math.max(1, w.length);
     expect(mean(placeBrights(sk, { ...p, lean: 4 }, 5).weight)).toBeGreaterThanOrEqual(mean(plain.weight));
+  });
+
+  it("whitens each star toward its own luminance by brights.white (S119 B), 0 leaving it", () => {
+    const f = new Float32Array([0.74, 0.94, 1.4, 1.25, 0.95, 0.62]);
+    const same = f.slice();
+    whiten(same, 0);
+    expect(Array.from(same)).toEqual(Array.from(f));
+    const w = f.slice();
+    whiten(w, 1);
+    const l = 0.3 * 0.74 + 0.59 * 0.94 + 0.11 * 1.4;
+    for (let c = 0; c < 3; c++) expect(w[c]).toBeCloseTo(l, 6);
+    expect(w[3]).toBeCloseTo(w[5], 6);
   });
 });
