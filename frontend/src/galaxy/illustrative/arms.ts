@@ -400,7 +400,7 @@ export const arms: IllFeature = {
       about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
     },
     {
-      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 11 },
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 8 },
       about: "The brightest tier's sprite, pixels. Illustrative (S115).",
     },
     {
