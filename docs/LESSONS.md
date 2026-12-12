@@ -2706,3 +2706,35 @@ repository's tooling, `all` everyone. One bullet per lesson; tags first.
   much less dust: at the full frame only the inner windings carry flecks, where the goal has a lane along every arm.
   Read the amount beside the goal, not only the kind beside the last reader's word. (S117, D288; the documents'
   writer's reading)
+
+## From S118 (BUILD_VIII rows 162-166: four Opus lanes, three early readers, a reviewer and a documents' writer; the Fable lead and gate)
+
+- [close] **Four lanes each "nearer at both ranges" made a head further on four of six stands.** Each lane judged its
+  change against a baseline the other lanes were also changing, and each pushed its own item hard to see it (4000
+  stars, a full-strength tatter, a 21 kpc haze, 900 sparks, a 0.12 halo). A lane hands back at the LEAST strength that
+  shows its change, the strength named as the lead's to raise; the first thing done with a merged head is a reading,
+  not a pick. (S118, D289)
+- [close] **"Softer", "more", "wider" in a brief are directions without an end.** Three of the first reading's losses
+  were a lane doing exactly what its brief said past the point where it helped (the softer pink "nearly lost"; the
+  disc filling its frame became a fog). A brief gives the end to stop at: a picture, or "no further than X". (S118,
+  D289)
+- [close] **A reader's words are relative to what is beside the frame.** S117's reader called its dust "small twigs";
+  S118's reader, beside the new dust, called the same strokes "smoky wisps". Keep the last close's frames as the
+  baseline every reader sees, and read a complaint about the baseline as "not yet the goal", not "anything else is
+  better". (S118, D289)
+- [close] **Taking a change back is a pick like any other, and it works.** Each reading named its losses, the lead moved
+  only the values behind them toward the last close's, and the next reading was better (four stands further, then two,
+  then none). What survives three readings is small and real. (S118, D289, ruling 178)
+- [viewer] **A statistic can move toward the goal while the picture moves away.** The outer colour under the grey tint;
+  the points count under 900 sparks. The tool's numbers rank nothing by themselves: read them beside a reader's words.
+  (S118, D289, ruling 168)
+- [infra] **Take the time from the machine when writing it down.** The lead's own notes ran two hours out for half the
+  session (times carried in memory across a context summary). (S118, D289)
+- [viewer] **Re-placing what sits on a curve changes its kind, not only its place.** Longer arms re-drew the random
+  sequence that places the pink: the same amount of pink (2921 px against 2935) came back as small dots and even beads,
+  the largest blot 342 px -> 99 px. After a change to the ridges, read the things placed on them as new drawing.
+  (S118, D289; the third reader's and the documents' writer's readings)
+- [viewer] **A smooth fall turned into bands is a loss even when each band is faint.** The outer haze of the Milky
+  Way's full frame, smooth at S117, shows a soft darker arc and a lighter one beyond the outermost arm since the arms
+  were lengthened; three readers named it three ways ("secondary ring", "radial streaks") and none at a glance. Crop
+  the outer third at every change of the arms' reach. (S118, D289; the documents' writer's reading)
