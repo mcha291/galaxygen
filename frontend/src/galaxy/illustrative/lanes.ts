@@ -182,6 +182,7 @@ const CONTROLS: readonly IllControl[] = [
   { key: "smudgeWidth", label: "smudge: width taps", min: 0, max: 150, step: 1, unit: "pc", default: 0, about: "The smudge widened across its stroke in the shader: the lanes' map read at five points along the radius this far apart and blurred, once per ray (the map, its line and what else reads it unmoved); 0 the stroke's own width. Illustrative (S120)." },
   { key: "smudgeScatter", label: "smudge: scatter", min: 0, max: 200, step: 1, unit: "pc", default: 0, about: "The smudge read from the lanes' map this far off its line, either way along the radius, by a noise over the plane (its grain below): the stroke broken into pieces that wander across the arm, once per ray (the map and what else reads it unmoved); 0 on its line. Illustrative (S120)." },
   { key: "smudgeScatterGrain", label: "smudge: scatter grain", min: 10, max: 600, step: 1, unit: "pc", default: 80, about: "The size of the scatter's patches, parsecs: small, the stroke torn into blotches scattered across the arm; large, a slow wander. Illustrative (S120)." },
+  { key: "smudgeEdgeGrey", label: "smudge: grey edge", min: 0, max: 1, step: 0.01, unit: "", default: 0, about: "Under the filter law, the smudge's thin margins dimmed grey rather than tinted (the tint rising to its full brown only toward the heart): its edge smoky, not gold where the grade warms lighter light; 0 the same tint throughout. Colour for appearance (S120)." },
   { key: "stepScale", label: "spot spacing", min: 1, max: 3, step: 0.05, unit: "x", default: 1, perTemplate: { milky_way: 1.5 }, about: "The lanes' drawing: their spots this many times as far apart as the thinnest spot's width (1.5 the same lane within 0.1 %, two thirds of the work); 1 as before. Illustrative: a cost, not a look (S118)." },
   { key: "seed", label: "lane seed", min: 0, max: 999, step: 1, unit: "", default: 7, about: "The seed of the lanes' wander, breaks and feathers: another number, another drawing of the same lanes. Illustrative." },
 ];
@@ -366,8 +367,8 @@ export const lanes: IllFeature = {
   uniform vec4 illLanesSmudge;
   // S120 (B): x the smudge's filter law (0 the mix), y its width taps' spacing, kpc (0 none), z, w the filter's green and blue passes.
   uniform vec4 illLanesSmudge2;
-  // S120 (B): x the smudge's scatter off its line, kpc (0 none), y the scatter's grain, kpc.
-  uniform vec2 illLanesSmudge3;
+  // S120 (B): x the smudge's scatter off its line, kpc (0 none), y the scatter's grain, kpc, z its grey edge.
+  uniform vec3 illLanesSmudge3;
   // (A prototype: the arms' drawn light multiplier, defined in arms.ts's GLSL after this feature's; S114.)
   vec3 illArmsShaped(vec2 rp);
   // A lattice hash (lowbias32 over the two cell numbers) and smooth value noise in [0, 1] over the plane, kpc: the
@@ -507,6 +508,8 @@ export const lanes: IllFeature = {
       // light smudge as at a dark one.
       if (illLanesSmudge2.x <= 0.0) return mixed;
       vec3 filt = pow(max(mix(vec3(0.45), vec3(1.0, illLanesSmudge2.z, illLanesSmudge2.w), illLanesSmudge.y), vec3(0.01)), vec3(a));
+      // The grey edge (illLanesSmudge3.z): the filter's colour drawn to its own grey where the smudge is thin.
+      if (illLanesSmudge3.z > 0.0) filt = mix(filt, vec3(dot(filt, vec3(0.2126, 0.7152, 0.0722))), illLanesSmudge3.z * (1.0 - a / 0.95));
       return mix(mixed, filt, illLanesSmudge2.x);
     }
     float av = illLanesDepth * illLanesInk * illLanesShape(rp);
@@ -570,7 +573,7 @@ export const lanes: IllFeature = {
       illLanesTatter2: [Math.max(1, p.tatterStretch ?? DEFAULTS.tatterStretch), Math.max(0.02, p.tatterSoft ?? DEFAULTS.tatterSoft)] as [number, number],
       illLanesSmudge: smudgeUniform(p),
       illLanesSmudge2: smudge2Uniform(p),
-      illLanesSmudge3: [Math.max(0, p.smudgeScatter ?? DEFAULTS.smudgeScatter) * 1e-3, Math.max(10, p.smudgeScatterGrain ?? DEFAULTS.smudgeScatterGrain) * 1e-3] as [number, number],
+      illLanesSmudge3: [Math.max(0, p.smudgeScatter ?? DEFAULTS.smudgeScatter) * 1e-3, Math.max(10, p.smudgeScatterGrain ?? DEFAULTS.smudgeScatterGrain) * 1e-3, Math.min(1, Math.max(0, p.smudgeEdgeGrey ?? DEFAULTS.smudgeEdgeGrey))] as [number, number, number],
       illLanesDepth: p.depth ?? DEFAULTS.depth,
       illLanesInk: p.ink ?? DEFAULTS.ink,
       illLanesRed: p.redness ?? DEFAULTS.redness,
