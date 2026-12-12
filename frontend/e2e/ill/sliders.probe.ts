@@ -93,6 +93,21 @@ const MOVES: Move[] = [
         { template: "ngc_4414", label: "flocculent network: inner whorl: texture size", filter: "inner whorl: texture size", values: [0.4, 0.7, 0.55] },
       ].map((m) => ({ ...m, extra: true })) as Move[])
     : []),
+  // R119 (reviewer): S119's new controls - the lanes' smudge and the tatter's contrast (uniforms), the regions' pink core
+  // (the regions re-placed on the main thread, as coreBlue), the bright stars' white (re-placed; after R118's count
+  // moves, which leave stars to whiten) and glow (a uniform), NGC 4414's puffs (uniforms). Skipped where the build has none.
+  ...(process.env.R119_EXTRA === "1"
+    ? ([
+        { template: "milky_way", label: "dust lanes: smudge", filter: "smudge", values: [0.5, 1, 0] },
+        { template: "milky_way", label: "dust lanes: tatter: contrast", filter: "tatter: contrast", values: [2, 1, 3] },
+        { template: "milky_way", label: "HII regions: core: toward the pink", filter: "toward the pink", values: [0.5, 0.8, 1] },
+        { template: "milky_way", label: "bright stars: bright stars white", filter: "bright stars white", values: [0.5, 1, 0] },
+        { template: "milky_way", label: "bright stars: bright stars' glow", filter: "bright stars' glow", values: [1, 2, 0] },
+        { template: "ngc_4414", label: "flocculent network: dust bands: puffs through", filter: "puffs through", values: [0.5, 1, 0.85] },
+        { template: "ngc_4414", label: "flocculent network: dust bands: puffs lit", filter: "puffs lit", values: [0.8, 0, 0.4] },
+        { template: "ngc_4414", label: "flocculent network: dust bands: puff size", filter: "puff size", values: [200, 300, 250] },
+      ].map((m) => ({ ...m, extra: true })) as Move[])
+    : []),
 ];
 
 const BOUND = Number(process.env.GALAXYGEN_ILL_STALL_MS ?? "Infinity");
@@ -139,7 +154,7 @@ const rebuilding = (page: Page) => page.getByRole("status").filter({ hasText: "r
 for (const template of ["milky_way", "ngc_4414"] as const) {
   test(`the illustrative sliders' stall on ${template}`, async ({ page }) => {
     // R116: the extra moves lengthen the Milky Way's run past the config's 600 s.
-    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1" || process.env.R117_EXTRA === "1" || process.env.R118_EXTRA === "1") test.setTimeout(1_500_000);
+    if (process.env.R115_EXTRA === "1" || process.env.R116_EXTRA === "1" || process.env.R117_EXTRA === "1" || process.env.R118_EXTRA === "1" || process.env.R119_EXTRA === "1") test.setTimeout(1_500_000);
     await page.addInitScript(
       ([lookKey, tuningKey]) => {
         localStorage.setItem(lookKey, "illustrative");
