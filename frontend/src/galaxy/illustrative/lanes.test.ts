@@ -445,15 +445,15 @@ describe("the lanes' smudge (S119, A)", () => {
 describe("the smudge's filter law and width taps (S120, B)", () => {
   const on = (t: string) => Object.fromEntries(lanes.controls.map((c) => [c.key, c.perTemplate?.[t] ?? c.default]));
   it("are uniforms, no keys of the map's; NGC 4414 keeps both off", () => {
-    for (const k of ["smudgeLaw", "smudgeWidth"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
-    expect(smudge2Uniform(on("ngc_4414"))).toEqual([0, 0, 0, 0]);
+    for (const k of ["smudgeLaw", "smudgeWidth", "smudgeGreen", "smudgeBlue"]) expect((SHAPE_KEYS as readonly string[]).includes(k)).toBe(false);
+    expect(smudge2Uniform(on("ngc_4414"))).toEqual([0, 0, 0.4, 0.15]);
     const mw = lanes.uniforms!(on("milky_way"), { template: "milky_way", frame: null }) as Record<string, number[]>;
     expect(mw.illLanesSmudge2).toEqual(smudge2Uniform(on("milky_way")));
   });
 
   it("clamps the law to 0-1 and reads the width in kpc", () => {
-    expect(smudge2Uniform({ smudgeLaw: 3, smudgeWidth: -5 })).toEqual([1, 0, 0, 0]);
-    expect(smudge2Uniform({ smudgeLaw: 0.5, smudgeWidth: 60 })).toEqual([0.5, 0.06, 0, 0]);
+    expect(smudge2Uniform({ smudgeLaw: 3, smudgeWidth: -5, smudgeGreen: 0, smudgeBlue: 2 })).toEqual([1, 0, 0.02, 1]);
+    expect(smudge2Uniform({ smudgeLaw: 0.5, smudgeWidth: 60, smudgeGreen: 0.5, smudgeBlue: 0.1 })).toEqual([0.5, 0.06, 0.5, 0.1]);
   });
 
   it("filters only inside the smudge, and widens only the veil's read (the dust's layer and the paint keep the stroke)", () => {
@@ -462,7 +462,7 @@ describe("the smudge's filter law and width taps (S120, B)", () => {
     const veil = g.slice(g.indexOf("vec3 illLanesVeil(vec2 rp) {"), g.indexOf("vec3 illLanesGlow(vec2 rp) {"));
     expect(veil).toContain("if (illLanesSmudge2.y > 0.0) {");
     expect(veil).toContain("sh = illLanesShapeOf(rp, s);");
-    expect(veil).toContain("pow(max(mix(vec3(0.45), vec3(1.0, 0.4, 0.15), illLanesSmudge.y), vec3(0.02)), vec3(a))");
+    expect(veil).toContain("pow(max(mix(vec3(0.45), vec3(1.0, illLanesSmudge2.z, illLanesSmudge2.w), illLanesSmudge.y), vec3(0.01)), vec3(a))");
     expect(g.slice(g.indexOf("float illLanesAv(vec2 rp) {"), g.indexOf("vec3 illLanesVeil(vec2 rp) {"))).not.toContain("illLanesSmudge2");
   });
 });
