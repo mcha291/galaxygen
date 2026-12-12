@@ -43,6 +43,10 @@ const drawable = (o: Object3D): boolean => {
   return !!(k.isMesh || k.isPoints || k.isLine || k.isSprite);
 };
 
+/** When each renderer was first asked about (its context's age), and the age before which nothing is linked, ms. */
+const born = new WeakMap<WebGLRenderer, number>();
+export const LINK_GRACE_MS = 1500;
+
 /** Whether the renderer can ask a program's status without waiting (cached per renderer). */
 const parallel = new WeakMap<WebGLRenderer, boolean>();
 function canAsk(gl: WebGLRenderer): boolean {
@@ -50,8 +54,46 @@ function canAsk(gl: WebGLRenderer): boolean {
   if (p === undefined) {
     p = gl.extensions.get("KHR_parallel_shader_compile") !== null;
     parallel.set(gl, p);
+    if (p) deferDeletes(gl.getContext?.() as WebGL2RenderingContext | undefined);
   }
   return p;
+}
+
+/**
+ * A program deleted while it still links (a canvas remade, a material disposed, before its link is done) makes Chrome
+ * poll a deleted program: "GL_INVALID_VALUE: glGetProgramiv: Program object expected", once per program (the program
+ * probe). With links issued ahead that can now happen, so on such a context a delete of a program not yet complete is
+ * held until its link is done (asked every 250 ms; dropped with the context if it is lost first). Nothing else changes:
+ * three has let go of the program already.
+ */
+export function deferDeletes(ctx: WebGL2RenderingContext | undefined): void {
+  if (!ctx || typeof ctx.deleteProgram !== "function") return;
+  const ext = ctx.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
+  if (!ext) return;
+  const own = ctx.deleteProgram.bind(ctx);
+  const waiting: WebGLProgram[] = [];
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const sweep = () => {
+    if (ctx.isContextLost()) waiting.length = 0;
+    for (let i = waiting.length - 1; i >= 0; i -= 1) {
+      if (ctx.getProgramParameter(waiting[i], ext.COMPLETION_STATUS_KHR)) {
+        own(waiting[i]);
+        waiting.splice(i, 1);
+      }
+    }
+    if (waiting.length === 0 && timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+  ctx.deleteProgram = (program: WebGLProgram | null) => {
+    if (program && !ctx.isContextLost() && !ctx.getProgramParameter(program, ext.COMPLETION_STATUS_KHR)) {
+      waiting.push(program);
+      timer ??= setInterval(sweep, 250);
+      return;
+    }
+    own(program);
+  };
 }
 
 /**
@@ -62,6 +104,16 @@ export function unlinked(gl: WebGLRenderer, root: Object3D, camera: Camera, scen
   if (!canAsk(gl)) return [];
   const props = (gl as unknown as { properties: Properties }).properties;
   const out: Object3D[] = [];
+  // A context's first moments (LINK_GRACE_MS): nothing is linked yet - every drawn object held - so a canvas remade at
+  // once (the landing's framing remount, S107) dies with no link in flight; a context lost while its programs link in
+  // parallel raises Chrome's glGetProgramiv warnings (the program probe, e2e/switch/glprogram.probe.ts).
+  if (!born.has(gl)) born.set(gl, performance.now());
+  if (performance.now() - born.get(gl)! < LINK_GRACE_MS) {
+    root.traverseVisible((o) => {
+      if (drawable(o) && materialsOf(o).length > 0) out.push(o);
+    });
+    return out;
+  }
   root.traverseVisible((o) => {
     if (!drawable(o)) return;
     for (const m of materialsOf(o)) {

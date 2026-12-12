@@ -1,9 +1,10 @@
 import { BufferGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from "three";
 import { describe, expect, it, vi } from "vitest";
 
-import { linkAheadReady, linkPending, unlinked, withLinked } from "./linkAhead";
+import { LINK_GRACE_MS, linkAheadReady, linkPending, unlinked, withLinked } from "./linkAhead";
 
 // S120 (lane D, ruling 186): links issued ahead and asked after, never waited on.
+const camera = new PerspectiveCamera();
 type Prog = { isReady(): boolean };
 function fakeRenderer(parallel: boolean) {
   const props = new Map<object, { currentProgram?: Prog }>();
@@ -21,6 +22,10 @@ function fakeRenderer(parallel: boolean) {
     getRenderTarget: () => target,
     setRenderTarget: (t: unknown) => (target = t),
   };
+  // Past the context's first moments (LINK_GRACE_MS): born at now 0, asked from then on at a later time.
+  const now = vi.spyOn(performance, "now").mockReturnValue(0);
+  unlinked(gl as never, new Scene(), camera);
+  now.mockReturnValue(LINK_GRACE_MS + 10_000);
   return { gl: gl as never, ready, compiled, target: () => target };
 }
 
@@ -30,8 +35,6 @@ const sceneOf = (n: number) => {
   scene.add(...meshes);
   return { scene, meshes };
 };
-const camera = new PerspectiveCamera();
-
 describe("linking ahead (S120)", () => {
   it("holds nothing without KHR_parallel_shader_compile (three's own path)", () => {
     const { gl } = fakeRenderer(false);
@@ -75,5 +78,24 @@ describe("linking ahead (S120)", () => {
     meshes[1].visible = false;
     expect(unlinked(gl, scene, camera)).toEqual([meshes[0]]);
     expect(compiled).toEqual([meshes[0].material]);
+  });
+});
+
+describe("a context's first moments (S120)", () => {
+  it("links nothing and holds every drawn object until the context is LINK_GRACE_MS old", () => {
+    const props = new Map<object, { currentProgram?: { isReady(): boolean } }>();
+    const gl = {
+      extensions: { get: () => ({}) },
+      properties: { get: (m: object) => (props.get(m) ?? props.set(m, {}).get(m))! },
+      compile: vi.fn(),
+    };
+    const now = vi.spyOn(performance, "now").mockReturnValue(5);
+    const { scene, meshes } = sceneOf(2);
+    expect(unlinked(gl as never, scene, camera)).toEqual(meshes);
+    expect(gl.compile).not.toHaveBeenCalled();
+    now.mockReturnValue(5 + LINK_GRACE_MS + 1);
+    unlinked(gl as never, scene, camera);
+    expect(gl.compile).toHaveBeenCalled();
+    now.mockRestore();
   });
 });
