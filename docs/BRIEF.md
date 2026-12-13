@@ -1,4 +1,4 @@
-# BRIEF — after S120: the Milky Way's stars given a bright end; the viewer opens in about 20 s; the dust's blue-grey explained (D291, BUILD_VIII 171-174)
+# BRIEF — after S120: the Milky Way's stars given a bright end; the viewer opens in under a minute; the dust's blue-grey explained (D291, BUILD_VIII 171-174)
 
 **First, plainly: only the Milky Way's stars changed in the picture.** About three dozen now stand out as crisp white
 points on the arms (S119 had none) - still far too few (the goal has many times as many, between the arms too), only
@@ -6,8 +6,8 @@ on the arm crests, strung like beads on two thin arms, and close up a touch too 
 "frosted" (a step bluer, a step less sparkle) where the goal's are thin cyan ribbons. Full view slightly nearer than
 S119; close view slightly nearer to one reader, the same at a glance to another; edge-on the same. **The dust** was tried again and did not reach its goal: it is off, the picture
 S119's. But the cause of S119's blue-grey dust is found: the Milky Way's colour grade tints faint light blue. **NGC
-4414** is untouched (S119's bytes). **The viewer now opens the Milky Way in about twenty seconds instead of four to
-five minutes** from a fresh browser, and no longer freezes when a layer is turned on. You will SEE a change: while the
+4414** is untouched (S119's bytes). **The viewer now opens the Milky Way in under a minute instead of four to
+five minutes** from a fresh browser (stars at about 20 s, the whole frame at 43 to 53 s by the review), and no longer freezes when a layer is turned on. You will SEE a change: while the
 shaders link, PART of a frame can show (an object not yet linked is left out) and fills in as the rest links -
 expected, not a fault. NGC 4414's first view still about three minutes (halved). Frames: `docs/pictures/s120/`.
 
@@ -40,8 +40,8 @@ model byte moved**; register 117 open = 50 + 67, 104 discharged. GitHub: S120's 
 1-186 stand (some values re-ruled by later rulings). S120's: 187. the Milky Way's stars have a bright end (crisp points
 after the bloom, spaced): too few, only on the crests. 188. the sparkle blue-white, a step dimmer: the frost eased, not
 cured. 189. the dust's kind NOT achieved; the cause of the blue-grey found (the grade); the filter built and off.
-190. shaders linked ahead and side by side: the Milky Way in about 20 s; part of a frame can show while linking.
-191. first-frame times read at every close. 192. a reader naming a KIND gets a second pass on the cause, not a value.
+190. shaders linked ahead and side by side: the Milky Way complete in under a minute; part of a frame can show while linking.
+191. first-frame times read at every close. 192. a reader naming a KIND gets a second pass on the cause, not a value. 193. the held frame stays while a shader links (the review's half-drawn frame). 194. a floc slider on the Milky Way relinks everything once, minutes (not mended). 195. first-load worker jobs to be timed quiet.
 
 ## Parked, waiting on your word (nothing here touched them)
 `batch-r` 699629c (S104, D274: green, stacked on `batch-q`, one stage-B re-read of `test_s100_bar_length` owed; it needs

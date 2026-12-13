@@ -22506,8 +22506,8 @@ a skirt - and redrew them as points after the bloom; the third reader chose thei
 build. Final: the Milky Way's full frame slightly nearer than S119's close, its close stand slightly nearer by the
 third reader and the same at a glance by the documents' writer (a hair nearer on a crop), edge-on the same, NGC 4414
 untouched (its frames are S119's bytes). The dust lane again did not reach its end and left everything off, but
-explained why its predecessor failed. And the viewer now opens the Milky Way in about twenty seconds instead of four to
-five minutes from a fresh browser.
+explained why its predecessor failed. And the viewer now opens the Milky Way in under a minute instead of four to
+five minutes from a fresh browser (its stars at about twenty seconds; the whole frame at 43 to 53 s by the review).
 
 **What of each lane is left in the defaults.** Lane A (the Milky Way's stars and arms): KEPT - a bright end to the star
 population (about three dozen larger stars at the close stand, crisp white points drawn after the bloom, spaced at
@@ -22711,10 +22711,70 @@ arm contrast and the slope are nearer the goal; the colour step closed only beca
 bluer sparkle), the outer colour a hair further. The numbers rank nothing by themselves (ruling 168).**
 
 **The review.**
-PLACEHOLDER (the review): the lead replaces this line with the independent reviewer's paragraph.
+An independent reviewer (Opus; it had none of the builders' reports) built `main`'s viewer (6a423d65) from `git
+archive` and compared the two builds on the final code head 22ecd658; lane D's link path, which reaches outside the
+illustrative layer, was its first business. **No blocker.** *The physical look is `main`'s byte for byte wherever a
+frame has settled*: 24 stands each captured twice and a warm-up, 48 of 49 identical (S119's list and this session's
+new sparkle, smudge and floc keys set under the physical look); the one difference was a settled frame with no field
+drawn, complete five seconds later, and it REPEATS ON `main`'s BUILD under GPU load (1 of 12 there, 3 of 12 on the
+head, 0 of 20 quiet): an old race in the capture's settle (the field's mesh is not counted as pending), not this
+session's. Swap paths 12 of 13 identical, the odd one on `main`'s side. A copy of the look tool WITHOUT its
+synchronous link wrapper - the look tool and the fast capture tool both wait on every link, so neither had run the
+new parallel path - gave all eight look frames the gates' bytes. A lost context came back to the same picture in
+6.9 s; a program that fails to link behaves as on `main`. Nothing outside the layer changed but the link path's
+files (`linkAhead.ts` and its test, `FieldVolume.tsx`, `FluxPoints.tsx`, `GalaxyView.tsx`, `psfTableClient.ts`); the
+dust-once rewrite is exact; floc's inert check covers every term of its five hooks as far as it read them. *The
+first complete Milky Way illustrative frame from a fresh browser*: 52.7 s and 42.8 s on the head against 4.5 and
+6.2 min on `main`'s build - the builder's "about 20 s" is when the POINTS appear; the field's program (161,755
+characters) still takes about 40 to 85 s to link, with the page responsive. Turning the bright stars on from 0:
+the longest task 2.54 s on the head (147 s at S119). *Two should-mends in the new link path.* (1) A HALF-DRAWN
+FRAME ON A LOOK SWITCH: the composited frames showed one points-only frame of about a quarter of a second on a
+switch from the illustrative to the physical look (none in six switches on `main`'s build), and the look-switch
+probe failed on the head in both directions (5 and 12 dark reads of the field while a generation was pending; 0
+on `main`'s) - the field is left out of the frame while its program links, and the held copy of the last frame
+could let go on a canvas with only its points drawn. MENDED BY THE LEAD at the close (93c43945; ruling 193): the held copy is no longer let go while any
+program is still linking - only at the hold's own limit (`frameHold.tsx` `letGo`, unit-tested); on the mended build
+the blank-frame probe (every composited frame round each look switch) passes, and the look-switch probe still counts
+5 and 8 dark reads of the FIELD while its program links - by design now; the probe needs a linking flag.
+(2) A STALE FRAME ON A FLOC SLIDER, NOT mended (ruling 194): on the Milky Way, where the flocculent network is
+inert and left out of the programs, moving `floc.depth` off 0 took 275.7 s to show on the head against 5.8 s on
+`main`'s build (a shared GPU): every large program is rebuilt and relinked; the old picture stays meanwhile and
+nothing goes blank; once per browser session. *Low*: a template switch from the Milky Way to NGC 4414 took minutes
+on both builds - `main`'s frozen for 199 s, the head responsive but showing only the sharp sparks on black
+meanwhile; back again 67 s on the head against 9.8 s. The ready signal can read 0 for about 30 s while the field's
+program still links (captures are guarded by the look tool's network-quiet check only). The large stars' sprite
+textures are cached for good, one per size, glow and core value; `sparklehugecap` sits at the top of its range;
+`smudgeScatter` can read the map at a negative radius (clamped). *The probes*: the slider probe's Milky Way run
+with this session's moves passed - no map plane built on the main thread over 40 moves, the new moves 17 ms but
+the large stars' spacing (166 to 172 ms, worked out on the main thread) and `floc.depth` back to 0 (one 1.86 s
+task); its first full Milky Way run failed on BOTH builds on a 30 s wait under load; NGC 4414's passed. The
+program probe passes on both builds. The reroll probe passes on the head (both templates, no ring). *Cost, one
+run each at a first load on a shared machine*: the head's worker jobs read about 9.5 times dearer (arms 9257 ms
+against 975, lanes 2146 against 219, sparkle 3054 against 368) - probably the CPU shared with the links running
+side by side; it could not say the head is dearer and asks for a quiet re-take (ruling 195); the march 82.0 / 51.5
+ms at the Milky Way's full / close stands against 267.1 / 89.4, and 437.0 / 149.5 against 170.2 / 164.2 on NGC
+4414 (one run, loaded). The touched test files pass; `skeleton.test.ts` misses its time budget on both builds
+under load. Its one commit (the slider probe's new moves) is merged. Not checked: `main`'s reroll, NGC 4414's
+first-frame times, the march's cost with the smudge's taps on, a second cost run, the full serial vitest.
 
 **The gates.**
-PLACEHOLDER (the gates): the lead replaces this line with the fast gates' paragraph (the final head 22ecd658, `s120/final/SUMMARY.txt`; the look capture's first-frame times, ruling 191).
+The lead's fast gates ran twice (D245: the local full suite does not run unprompted). On the final code head of the
+lanes and picks, 22ecd658 (`galaxygen-lead/s120/final/SUMMARY.txt`, 21:25Z to about 22:15Z on 2026-12-12, the
+reviewer and the writer sharing the machine): no byte under `model/` moved against `main`, typecheck, build, the
+eight-frame look capture, the picture test 16 passed (the nine committed physical frames byte for byte), the
+documents' fast tests - green; vitest serial 1074 passed, 1 skipped, ONE FAILED: `skeleton.test.ts`'s slider budget,
+822 ms against its 600 ms bound, a wall-clock budget that failed the same way that evening on S119's own code in
+another worktree (846 ms) and on 6a423d65's source (837 ms). Again on a3e98d65, the head with these documents, the
+lead's held-frame mend and the review's probe commit merged, the machine quiet (`s120/final2/`, 23:35Z to 00:15Z):
+ALL GREEN - vitest serial 1076 passed 1 skipped (the budget test passes), the picture test 16 passed, and all eight
+look frames the same bytes as the first run's: the mend moves no pixel. Both physical look frames are the baseline's
+bytes (9de9b23b..., bca52b22...). Outside the illustrative layer the session changed `frontend/src/galaxy/linkAhead.ts`
+and its test (new), `FieldVolume.tsx`, `FluxPoints.tsx`, `GalaxyView.tsx`, `psfTableClient.ts` (lane D's link path),
+`frameHold.tsx` and its test (the mend) and the probe `frontend/e2e/ill/sliders.probe.ts`. The look capture's
+first-frame times (ruling 191; the look tool waits on every link, so these are sums of links, not what a viewer
+waits): the Milky Way's first illustrative frame 58 s and 24 s in the two runs (S119's gates: 7.0 and 4.4 min), NGC
+4414's 7.6 min (the machine heavily shared) and 2.8 min (3.1 and 2.0 min at S119). The GitHub full suite on `main` at
+S119's close (run 48992795336) is GREEN, 1860 passed, 35 skipped, 10 xfailed; S120's is dispatched at the close.
 
 **Not mended, carried in `BRIEF.md` and `BUILD_VIII.md` section 6.** (a) The owner's tuning pass and rulings (#238,
 #239), the Milky Way's bloom (ruling 152), every slider left at low strength or off (S118's, S119's and this

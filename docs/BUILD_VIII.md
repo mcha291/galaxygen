@@ -53,8 +53,8 @@ S119's method and three readings before the close: only the Milky Way's stars mo
 about three dozen crisp white points drawn after the bloom and spaced along the arms (a second pass found the bloom
 spreading them into puffs), the sparkle blue-white instead of lavender-white; the dust tried again as a brown filter,
 the END not reached and every control off, but the cause of S119's blue-grey dust found (the Milky Way's grade); the
-shaders linked ahead and side by side, so the Milky Way's first frame comes in about 20 s instead of 4 to 5 minutes
-from a fresh browser (a view can show part of a frame while the rest links); the Milky Way's full frame slightly
+shaders linked ahead and side by side, so the Milky Way's first complete frame comes in under a minute (its stars at
+about 20 s; 43 to 53 s to the whole frame by the review) instead of 4 to 5 minutes from a fresh browser (a view can show part of a frame while the rest links); the Milky Way's full frame slightly
 nearer than S119's close, its close stand slightly nearer (the third reader) or the same (the writer), edge-on the
 same, NGC 4414 untouched; NOT achieved: the dust's kind, enough
 standout stars (too few, only on the arm crests), the inner arms' cyan (still frosted), NGC 4414's web of threads.**
@@ -376,6 +376,9 @@ restarted on another model rather than resumed into the same overload (D277).
 | 190 | The shaders' link time | linked ahead, side by side, and never waited on (`linkAhead.ts`); the illustrative points' dust column computed once per vertex; a feature that is inert for a template has its hooks left out of the programs' text (floc on the Milky Way) and is relinked once in the background if switched on. Ruling 186's cost is answered for the Milky Way (a first frame in about 20 s from a fresh browser, measured on a shared machine, against 216 to 297 s) and halved for NGC 4414 (about 156 to 176 s against 314 to 325 s: its own march and its sparks' veil remain - the flocculent network's veil is about 80 % of a march's link, and no single part of it carries the time). A consequence the owner will see: while programs link, a view can show part of a frame (an object whose program is not ready is left out) instead of a frozen page (D291) |
 | 191 | First-frame times | the look capture's first-frame times are read at every close (ruling 186) from the gates' log; a timing is compared only between runs from a fresh browser (D291) |
 | 192 | A pick on a sprite wrong in kind | a pick by the lead that changes a thing's size or brightness on a sprite that is wrong in KIND trades one loss for another (the halving at S120: "lamps" became "puffs"): when a reader names a kind ("lamps", "puffs", "discs"), the answer is a second pass by the builder on the cause, not a value (D291) |
+| 193 | The held frame and the link path, on the review's finding | the held copy of the last frame is not let go while any program is still linking, only at the hold's own 8 s limit (`frameHold.tsx` `letGo`, reading `linkAhead.ts`'s pending count): with programs linked ahead the field is left out of the frame until its program is in, and a look switch showed one points-only frame of about a quarter of a second. The look-switch probe's dark reads of the FIELD while a program links are by design now and the probe needs a linking flag: open (rulings 154, 165, 179 extended) (D291) |
+| 194 | An inert feature switched on, on the review's finding | NOT mended: on the Milky Way, where the flocculent network is inert and left out of the programs' text (ruling 190), moving a floc slider off 0 rebuilds and relinks every large program - the old picture stayed 275.7 s on a shared GPU against 5.8 s before; nothing goes blank; once per browser session. The price of the Milky Way's quick start; the owner may re-rule it (a floc slider on the Milky Way is rare). A template switch to NGC 4414 shows only its sparks on black while its programs link (the page responsive; `main` froze 199 s there) (D291) |
+| 195 | The first load's worker jobs, on the review's cost table | to be re-taken quiet: at a first load on a shared machine the head's worker jobs read about 9.5 times dearer than `main`'s (arms 9257 ms against 975) - probably the CPU shared with the links now running side by side; one run, loaded; not settled (D291) |
 
 ## 5. What done means
 
@@ -473,7 +476,7 @@ many times too few, only on the arm crests and strung like beads on two thin arm
 frosted; its close stand is slightly nearer by the third reader and the same at a glance by the writer (a few dozen
 crisp larger stars at 2x, against a string of small flat discs on the top arm and a step less sparkle on the arms);
 its edge-on frame is S119's. NGC 4414 is S119's picture byte for byte. The dust is S118's (this session's attempt built
-and off). The Milky Way's first frame now comes in about 20 s from a fresh browser. The owner's eye has still not
+and off). The Milky Way's first complete frame now comes in under a minute from a fresh browser (its stars at about 20 s). The owner's eye has still not
 ruled** (Part S120).
 
 ## 6. What is left, in the order of what a viewer would gain
@@ -527,7 +530,10 @@ ruled** (Part S120).
    Way's lane (the sparkle's bunching, back with `sparklegrazeout` 0.5); a browser without float colour buffers draws
    nothing (ruling 146); the remount probe's warnings (ruling 147); the look switch's held frame (rulings 154, 165,
    179); `stepScale` 1.5's ripple inside 3 kpc not checked at a close inner stand.
-9. **Cost and the rest**: the shaders' cold link time is answered for the Milky Way (ruling 190: about 20 s to a first
+9. **Cost and the rest**: the link path's open ends (rulings 193 to 195: the look-switch probe needs a linking flag; a
+   floc slider on the Milky Way relinks everything once, minutes; a template switch shows sparks on black while
+   NGC 4414 links; the first load's worker jobs to be timed quiet; the capture's settle does not count the field's
+   mesh as pending - an old race, on `main` too); the shaders' cold link time is answered for the Milky Way (ruling 190: about 20 s to a first
    frame) but NGC 4414's first frame still takes about 2.6 to 2.9 min from a fresh browser - its march (floc draws
    there; floc's veil is about 80 % of the link, and no single part of it carries the time) and its sharp sparks (103 to
    111 s); the next lever is the size of floc's veil call tree; a quiet re-take of lane D's tables was not done; while

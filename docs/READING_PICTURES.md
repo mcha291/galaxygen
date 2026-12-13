@@ -2304,7 +2304,7 @@ drawn after the bloom (so it cannot spread them into puffs), spaced along the ar
 chose; the arms' sparkle blue-white instead of lavender-white and a step dimmer. **Nothing else moved.** NGC 4414's
 three illustrative frames are S119's bytes (no lane, no value). **Not in the frames:** lane B's brown filter dust
 (built and off: it measures brown, but reads as torn crisp patches with gold margins) and lane D's work, which
-changes no pixel - it changes how fast the frames come: the Milky Way's first frame in about 20 s instead of 4 to 5
+changes no pixel - it changes how fast the frames come: the Milky Way's first complete frame in under a minute (its stars at about 20 s) instead of 4 to 5
 minutes from a fresh browser, and while programs link a view can show part of a frame. The final Milky Way full and
 close frames are the bytes of the third reader's chosen variant (`s120/lead/v2v/z1-full.png`, `z1-close.png`; sha256
 3b52667a... and d9ab4ad5...). The four frames of the final head 22ecd658 are committed as plain pictures in
