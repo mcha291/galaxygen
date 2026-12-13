@@ -344,7 +344,7 @@ export const arms: IllFeature = {
     { key: "sparklegrazeout", label: "sparkle's per-point fade: outer", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 }, about: "The same per-point fade's share from the radius below outward (the disc's grain): below 1 a thin scatter of stars stays in the edge-on midplane. Illustrative (S117)." },
     { key: "sparklegrazer", label: "sparkle's per-point fade: radius", min: 0.5, max: 15, step: 0.1, unit: "kpc", default: 4, perTemplate: { milky_way: 5 }, about: "Where the per-point fade's share passes from the inner to the outer one (over 0.6 of it to it), kpc. Illustrative (S117)." },
     {
-      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 90000, ngc_4414: 10000 },
+      key: "sparklegain", label: "sparkle brightness", min: 10, max: 1e7, step: 0.01, log: true, unit: "L☉", default: 300000, perTemplate: { milky_way: 65000, ngc_4414: 10000 },
       about: "The faintest sparkle point's light, L☉ over the white point (on the field's scale, with the exposure). Illustrative.",
     },
     {
@@ -396,20 +396,44 @@ export const arms: IllFeature = {
       about: "The bright sparkle points' sprite, pixels (S106). Illustrative.",
     },
     {
-      key: "sparklehuge", label: "brightest sparkle share", min: 0, max: 0.2, step: 0.001, unit: "", default: 0, perTemplate: { milky_way: 0 },
+      key: "sparklehuge", label: "brightest sparkle share", min: 0, max: 0.2, step: 0.0005, unit: "", default: 0, perTemplate: { milky_way: 0.0015 },
       about: "The very brightest share of the arms' sparkle points drawn as a third tier - white, on the largest sprite below - so a few bright stars stand in the grain; 0 none (two tiers, as since S106). Illustrative (S115).",
     },
     {
-      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 12, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 2.2 },
+      key: "sparklehugesize", label: "brightest sparkle size", min: 0.5, max: 32, step: 0.1, unit: "px", default: 4, perTemplate: { milky_way: 8 },
       about: "The brightest tier's sprite, pixels. Illustrative (S115).",
     },
     {
-      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 100, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 5 },
+      key: "sparklehugegain", label: "brightest sparkle gain", min: 0.1, max: 2000, step: 0.01, log: true, unit: "x", default: 1, perTemplate: { milky_way: 3 },
       about: "The brightest tier's light multiplied (a larger sprite spreads a point's light thinner). Illustrative (S115).",
     },
     {
-      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 20 },
+      key: "sparklehugecap", label: "brightest sparkle cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 5000 },
       about: "The brightest tier's own brightness cap (as the sparkle's cap; above it the bloom gives the point a soft halo); 0 the sparkle's cap. Illustrative (S115).",
+    },
+    {
+      key: "sparklehugehalo", label: "brightest sparkle glow", min: 0, max: 1, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.3 },
+      about: "Above 0 the brightest tier is drawn as standout stars: a sharp white core with a soft white glow round it (this share of the centre's light at the glow's own width), on sprites that grow with the star's light (the steps below); 0 the tier's plain sprite, as since S115. Illustrative (S120).",
+    },
+    {
+      key: "sparklehugesteps", label: "brightest sparkle steps", min: 1, max: 5, step: 1, unit: "", default: 3,
+      about: "With the glow on, the brightest tier split by brightness into this many sizes - each step half as many stars as the one below, on a larger sprite - up to the tier's size above. Illustrative (S120).",
+    },
+    {
+      key: "sparklehugegrow", label: "brightest sparkle smallest", min: 0.1, max: 1, step: 0.01, unit: "×", default: 0.5, perTemplate: { milky_way: 0.6 },
+      about: "With the glow on, the faintest step's sprite as this share of the tier's size (the steps between evenly); 1 one size. Illustrative (S120).",
+    },
+    {
+      key: "sparklehugecore", label: "brightest sparkle core", min: 0, max: 0.5, step: 0.005, unit: "", default: 0, perTemplate: { milky_way: 0.22 },
+      about: "With the glow on, the core's gaussian sigma as this share of the sprite's half side, so the core grows with the step's sprite; 0 a fixed 0.6 px. Illustrative (S120, second pass).",
+    },
+    {
+      key: "sparklehugeafter", label: "brightest sparkle unbloomed", min: 0, max: 1, step: 1, unit: "", default: 0, perTemplate: { milky_way: 1 },
+      about: "1: the glowing stars drawn after the bloom (afterBloom.ts), so the bloom does not spread a bright core into a wide faint skirt - the glow is the sprite's alone; 0 drawn with the rest. Illustrative (S120, second pass).",
+    },
+    {
+      key: "sparklehugespace", label: "brightest sparkle spacing", min: 0, max: 1, step: 0.005, unit: "kpc", default: 0, perTemplate: { milky_way: 0.25 },
+      about: "Above 0 the brightest tier chosen by the brightness before the bunches' lift and spread: no two within this distance in the plane, so the large stars run along the arms rather than knot in the bunches; 0 the brightest as drawn (S115). Illustrative (S120, second pass).",
     },
     {
       key: "sparklecap", label: "sparkle brightness cap", min: 0, max: 5000, step: 1, unit: "", default: 0, perTemplate: { milky_way: 40, ngc_4414: 0 },
@@ -440,7 +464,7 @@ export const arms: IllFeature = {
       about: "The gaps' soft step either side of their level, in the noise's units: small a clean clump edge, large a thinning. Illustrative (S110).",
     },
     {
-      key: "sparklelav", label: "sparkle lavender", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0.5 },
+      key: "sparklelav", label: "sparkle lavender", min: 0, max: 1, step: 0.01, unit: "", default: 0, perTemplate: { milky_way: 0 },
       about: "The fine grain's colour from the sparkle's blue-white toward the goal's lavender-white by this share (its brightness kept); the bright share (the clumps' cores) keeps the blue-white. Illustrative (S110).",
     },
     {
@@ -484,7 +508,7 @@ export const arms: IllFeature = {
     { key: "sparklefieldrange", label: "field stars' range", min: 0, max: 2000, step: 1, unit: "×", default: 0, perTemplate: { milky_way: 8 }, about: "The field stars' brightest against their faintest; 0 the arms' sparkle range at most 20, as before. Illustrative (S117)." },
     { key: "sparklefieldbig", label: "field stars on the bright sprite", min: 0, max: 0.5, step: 0.001, unit: "", default: 0, about: "The brightest share of the field stars drawn on the bright sparkle's larger sprite; 0 every field star on the fine sprite, as before. Illustrative (S117)." },
     {
-      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 2, ngc_4414: 3 },
+      key: "sparklefall", label: "sparkle falloff", min: 0, max: 10, step: 0.1, unit: "× h", default: 2, perTemplate: { milky_way: 3, ngc_4414: 3 },
       about: "The sparkle's brightness falls outward as exp(-R / (this times the published thin-disc scale length)) from the arms' start, as the disc's own light does; 0 no falloff. Illustrative.",
     },
     {
@@ -492,7 +516,7 @@ export const arms: IllFeature = {
       about: "The outermost radius of the sparkle, kpc, its density tapered to nothing over the outer 30 % (so no lone points stand beyond the fading disc). Illustrative.",
     },
     {
-      key: "sparkleblue", label: "sparkle blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.7, perTemplate: { milky_way: 0, ngc_4414: 0.15 },
+      key: "sparkleblue", label: "sparkle blue", min: 0, max: 1.5, step: 0.01, unit: "", default: 0.7, perTemplate: { milky_way: 0.5, ngc_4414: 0.15 },
       about: "The sparkle's colour from white toward blue-white by this share. Illustrative.",
     },
     {

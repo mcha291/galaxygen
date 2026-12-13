@@ -12,6 +12,7 @@
 
 import { addAfterEffect, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
+import { linkPending } from "./linkAhead";
 
 /** The side of the sample a frame's light is read from, px. */
 const SAMPLE = 16;
@@ -74,6 +75,16 @@ export function steadied(count: number, last: number | null, light: number | nul
 }
 
 /**
+ * S120 review: whether the held copy goes at this frame. While a program is still linking (linkAhead.ts: an object
+ * whose program is not in yet is left out of the frame) the new canvas can be lit and steady with only its points
+ * drawn, so neither the steady count nor the light's share lets the copy go then - only the hold's own limit does.
+ */
+export function letGo(linking: boolean, steady: number, held: { light: number; at: number }, light: number | null, now: number): boolean {
+  if (linking) return now - held.at >= HOLD_MS;
+  return (steady >= STEADY_FRAMES && now - held.at >= STEADY_MS) || released(held, light, now);
+}
+
+/**
  * Inside the canvas: keeps a copy of its frame every COPY_EVERY frames (offered as `keep.grab`), and while a copy of
  * the previous canvas is held, reads each frame this canvas draws until `released`, then calls `onRelease`.
  */
@@ -97,10 +108,11 @@ export function FrameKeeper({ keep, onRelease }: { keep: { current: FrameKeep };
         if (!held) waiting = false;
         else {
           const light = lightOf(canvas, canvas.width, canvas.height);
-          steady = steadied(steady, last, light);
+          const linking = linkPending() > 0;
+          steady = linking ? 0 : steadied(steady, last, light);
           last = light;
           const now = performance.now();
-          if ((steady >= STEADY_FRAMES && now - held.at >= STEADY_MS) || released(held, light, now)) {
+          if (letGo(linking, steady, held, light, now)) {
             waiting = false;
             release.current();
           }

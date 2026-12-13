@@ -1304,6 +1304,23 @@ ${HEAP_GLSL}
   arrays: FLOC_ARRAYS,
   layer: FlocLayer,
   map: { channels: ILL_MAP_CHANNELS.floc, build: (p, context) => [flocChannel(p, context.frame)] },
+  // S120 (lane D, the cold link time; feature.ts inert): every hook at its identity - no network dust (depth 0: illFlocAv
+  // and every A_V of the veil are 0), the plain style (the styled branch skipped), and each multiplier the veil, the
+  // young light and the points read outside it at its off value, no disc glow. Read from the uniforms themselves, so a
+  // missing value reads as not inert. The Milky Way's preset is inert; NGC 4414's is not.
+  inert: (p, context) => {
+    const u = floc.uniforms!(p, context);
+    const n = (k: string, i = -1): number => {
+      const v = u[k];
+      return (Array.isArray(v) ? v[i] : v) as number;
+    };
+    return (
+      n("illFlocDepth") <= 0 && n("illFlocStyle") <= 0.5 && n("illFlocPatch") === 0 && n("illFlocClump") === 0 &&
+      n("illFlocYoungGain") <= 0 && n("illFlocFall", 0) <= 0 && n("illFlocFallB", 1) <= 0 && n("illFlocDiscA", 0) <= 0 &&
+      n("illFlocDiscB", 0) <= 0 && n("illFlocWarm") <= 0 && n("illFlocNuc") <= 0 && n("illFlocNucPt", 2) <= 0 &&
+      n("illFlocGlow", 1) <= 0 && n("illFlocHot", 0) <= 0 && n("illFlocLitDim", 3) <= 0 && n("illFlocTan", 0) <= 0
+    );
+  },
   uniforms: (p, context) => {
     return {
       illFlocDepth: p.depth ?? DEFAULTS.depth,

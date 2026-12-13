@@ -59,13 +59,14 @@ import { type MeshRequest, meshRequest, meshTexels } from "./meshTexelsJob";
 import type { Axis } from "../preview/axes";
 import { type DustPaintShown, FIELD_LAYERS, type MarchLayers, WHERE_STOPS, dustLevels, dustRamp, ringDepths, whereLevel } from "./components";
 import { useContextGeneration } from "./contextLoss";
+import { linkAheadReady } from "./linkAhead";
 import { DUST_TOP_HEIGHTS, tallestLayer } from "./flux";
 import type { PointDust } from "./FluxPoints";
 import { gpuTimer } from "./gpuTimer";
 import { partRings, renderRings } from "./ringProfile";
 import { MOVING_SETTLE_MS, STEPS, SUB_SAMPLES_MOVING, type Tuning, TUNING_DEFAULTS, marchSubSamples } from "./tuning";
 import { NOISE_GLSL, NOISE_UNIFORMS } from "./noise.glsl";
-import { type IllRuntime, illustrativeFragment } from "./illustrative";
+import { type IllRuntime, illTrack, illustrativeFragment } from "./illustrative";
 import {
   type ClusteringTables,
   type GasTables,
@@ -1218,11 +1219,13 @@ export function FieldVolume({
         ...(illNow.current ? illNow.current.uniforms : {}),
       },
       vertexShader: VERTEX,
-      fragmentShader: illNow.current ? illustrativeFragment(fieldFragment()) : fieldFragment(),
+      fragmentShader: illNow.current ? illustrativeFragment(fieldFragment(), illNow.current.inert) : fieldFragment(),
       side: BackSide, // the far faces, so it draws with the camera outside the box or inside it
       depthTest: false,
       depthWrite: false,
     });
+    // S120 (lane D): the text leaves the layer's inert features out; a feature coming back on rebuilds it (one relink).
+    if (illNow.current) illTrack(illNow.current, material, (inert) => (material.fragmentShader = illustrativeFragment(fieldFragment(), inert)));
     const box = new Mesh(new BoxGeometry(2 * R.hi, 2 * halfHeight, 2 * R.hi), material);
     if (paint) box.userData.dustPaint = paint;
     // What the star-first mode's points read for the dust in front of them (T20): the march's own textures.
@@ -1518,6 +1521,14 @@ export function FieldVolume({
     (uniforms.whereStops.value as Vector3[]).forEach((v, i) => v.set(...shown.whereStops[i]));
     const before = gl.getRenderTarget();
     gl.setRenderTarget(offscreen.target);
+    // S120 (linkAhead.ts): the march waits for its program to link (the link issued, not waited on) - the last march
+    // kept and nothing recorded, so it marches as soon as the program is in; the view counts as pending meanwhile.
+    if (!linkAheadReady(gl, offscreen.scene, camera)) {
+      gl.setRenderTarget(before);
+      // Owed: no generation is -1, so the next frame tries again whatever else moved.
+      last.generation = -1;
+      return;
+    }
     gl.setClearColor(0x000000, 0);
     gl.clear(true, false, false);
     const started = performance.now();

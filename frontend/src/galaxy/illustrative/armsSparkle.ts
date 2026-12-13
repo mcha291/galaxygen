@@ -465,6 +465,63 @@ export function topTier(tiers: Uint8Array, weight: ArrayLike<number>, count: num
   return tiers;
 }
 
+/**
+ * S120 (A, second pass; arms.sparklehugespace): the brightest `share` of the first `count` points set to tier 2 as
+ * topTier does, but ranked by `rank` (the weight before the bunches' lift) and SPREAD: a point is taken only if no point
+ * already taken lies within `spacing` (scene units, kpc) of it in the plane (x, z of `positions`), walking down the
+ * ranking until the share is filled or the points run out. So the large stars spread along the arms rather than knot
+ * where the bunching lifts every weight. spacing 0 or less: topTier on `rank`.
+ */
+export function spacedTop(tiers: Uint8Array, rank: ArrayLike<number>, count: number, share: number, positions: ArrayLike<number>, spacing: number): Uint8Array {
+  const n = Math.max(0, Math.min(count, tiers.length, rank.length));
+  if (!(share > 0) || n === 0) return tiers;
+  if (!(spacing > 0)) return topTier(tiers, rank, n, share);
+  const want = Math.floor(n * Math.min(1, share));
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => rank[b] - rank[a] || a - b);
+  const cell = spacing;
+  const grid = new Map<string, number[]>();
+  const s2 = spacing * spacing;
+  let taken = 0;
+  for (const i of order) {
+    if (taken >= want) break;
+    const x = positions[3 * i];
+    const z = positions[3 * i + 2];
+    const cx = Math.floor(x / cell);
+    const cz = Math.floor(z / cell);
+    let near = false;
+    for (let dx = -1; dx <= 1 && !near; dx++) {
+      for (let dz = -1; dz <= 1 && !near; dz++) {
+        const list = grid.get(`${cx + dx},${cz + dz}`);
+        if (list) for (const j of list) if ((positions[3 * j] - x) ** 2 + (positions[3 * j + 2] - z) ** 2 < s2) { near = true; break; }
+      }
+    }
+    if (near) continue;
+    const key = `${cx},${cz}`;
+    const list = grid.get(key);
+    if (list) list.push(i);
+    else grid.set(key, [i]);
+    tiers[i] = 2;
+    taken++;
+  }
+  return tiers;
+}
+
+/**
+ * S120 (A, second pass): each point's weight with the bunches' brightness lift (buildSparkle's lift2) divided out, read
+ * back from its scene position - the ranking spacedTop spreads the large stars by. bunchBright 0: the weights as given.
+ */
+export function unlifted(weight: ArrayLike<number>, positions: ArrayLike<number>, count: number, bunchBright: number, bunchPc: number): Float32Array {
+  const out = Float32Array.from(Array.prototype.slice.call(weight, 0, count) as number[]);
+  if (!(bunchBright > 0)) return out;
+  const lattice = Math.max(0.01, bunchPc / 1000);
+  for (let i = 0; i < out.length; i++) {
+    const x = positions[3 * i];
+    const y = -positions[3 * i + 2];
+    out[i] /= Math.max(0.2, 1 + bunchBright * (2 * bunchNoise(x / lattice, y / lattice) - 1));
+  }
+  return out;
+}
+
 /** S110 (A2): the k-th smallest value (0-based) of `a`, which is reordered in place (quickselect, middle pivot). */
 export function kthSmallest(a: Float32Array, k: number): number {
   let lo = 0;
@@ -489,6 +546,38 @@ export function kthSmallest(a: Float32Array, k: number): number {
     else return a[k];
   }
   return a[k];
+}
+
+/**
+ * S120 (A, arms.sparklehugehalo): the standout stars' sprite profile at r (0 the centre, 1 the sprite's edge): a sharp
+ * gaussian core (sigma `core`) over a soft wide glow (a Moffat wing of width `wing`, its share `halo` of the centre),
+ * tapered to nothing at the edge (no hard ring). 1 at the centre. halo 0: the core alone.
+ */
+export function haloProfile(r: number, halo: number, core = 0.07, wing = 0.22): number {
+  const h = Math.min(1, Math.max(0, halo));
+  const g = Math.exp(-(r * r) / (2 * core * core));
+  const m = (1 + (r / wing) ** 2) ** -1.5;
+  const edge = Math.max(0, 1 - r) ** 2;
+  return Math.min(1, ((1 - h) * g + h * m) * edge);
+}
+
+/**
+ * S120 (A): the standout stars split by brightness into `steps` sub-tiers, the faintest first (each drawn on a larger
+ * sprite than the one before): the members `idx` ranked by `weight`, sub-tier s holding 2^(steps-1-s) / (2^steps - 1)
+ * of them - the brightest sub-tier the fewest (a steep bright end: few large stars, more middling ones).
+ */
+export function haloSteps(idx: ArrayLike<number>, weight: ArrayLike<number>, steps: number): Uint32Array[] {
+  const n = Math.max(1, Math.floor(steps));
+  const order = Array.from(idx).sort((a, b) => weight[a] - weight[b] || a - b);
+  const whole = 2 ** n - 1;
+  const out: Uint32Array[] = [];
+  let from = 0;
+  for (let s = 0; s < n; s++) {
+    const to = s === n - 1 ? order.length : Math.round((order.length * (whole + 1 - 2 ** (n - 1 - s))) / whole);
+    out.push(Uint32Array.from(order.slice(from, Math.max(from, to))));
+    from = Math.max(from, to);
+  }
+  return out;
 }
 
 /** The members of one tier: the indices whose tier is `tier`. */
